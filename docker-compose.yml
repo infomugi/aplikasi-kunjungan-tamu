@@ -1,0 +1,77 @@
+# KORMI Starterkit - aplikasi yang menempel ke server MySQL yang sudah ada.
+# Jalankan: docker compose --env-file .env.docker up -d --build
+#
+# Nilai konkret (host, port, database, kredensial) hidup di .env.docker — berkas itu
+# ter-ignore oleh pola ".env*" di .gitignore, jadi rahasia tidak masuk git.
+# Prefiks KORMI_ wajib: docker compose memakai .env root untuk interpolasi ${...},
+# sementara .env instalasi lokal berisi path database + kredensial mesin host.
+#
+# Deployment lewat Coolify? Berkas ini tidak dipakai — Coolify membangun image
+# langsung dari Dockerfile (build pack "Dockerfile") dan membaca konfigurasi dari
+# Variables. Setelan yang harus dipilih ada di README bagian "Coolify".
+#
+# Ingin MySQL sementara milik compose sendiri? Pakai docker-compose.bundled.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.bundled.yml up -d --build
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kormi-app
+    restart: unless-stopped
+    ports:
+      # host : port di dalam container (nginx listen pada ${PORT})
+      - "${KORMI_APP_PORT:-8080}:${KORMI_CONTAINER_PORT:-80}"
+    # .env dipakai untuk MAIL_*, MINIO_*, Evolution, dsb. Semua kunci DB_* di blok
+    # environment menimpanya: .env lokal menunjuk DB_HOST ke 127.0.0.1 (isi
+    # container ini sendiri) dan DB_DATABASE ke path berkas di mesin host.
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${KORMI_APP_URL:-http://localhost:8080}
+      # Port dengar nginx di dalam container. docker/entrypoint.sh merender
+      # docker/nginx.conf dari nilai ini; di Coolify PORT diisi otomatis dari
+      # "Ports Exposes", jadi blok ini tidak perlu ditiru di sana.
+      PORT: ${KORMI_CONTAINER_PORT:-80}
+      # Kosong => docker/entrypoint.sh membangkitkan kunci sementara. Isi nilainya
+      # supaya sesi dan data terenkripsi bertahan antar rebuild.
+      APP_KEY: ${KORMI_APP_KEY:-}
+      RUN_MIGRATIONS: ${KORMI_RUN_MIGRATIONS:-true}
+      # Data dummy saat container naik (lihat docker/entrypoint.sh). Seeder punya
+      # penjaga "database sudah berisi", jadi flag ini boleh dibiarkan true untuk
+      # deployment demo; jangan nyalakan di database production.
+      RUN_SEEDERS: ${KORMI_RUN_SEEDERS:-false}
+      SEED_DUMMY_PAKSA: ${KORMI_SEED_DUMMY_PAKSA:-false}
+      DB_CONNECTION: mysql
+      DB_HOST: ${KORMI_DB_HOST:?KORMI_DB_HOST belum diisi di .env.docker}
+      DB_PORT: ${KORMI_DB_PORT:-3306}
+      DB_DATABASE: ${KORMI_DB_DATABASE:-default}
+      DB_USERNAME: ${KORMI_DB_USERNAME:-mysql}
+      DB_PASSWORD: ${KORMI_DB_PASSWORD:?KORMI_DB_PASSWORD belum diisi di .env.docker}
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+    # Server MySQL dikelola di luar project ini, jadi tidak ada depends_on:
+    # docker/entrypoint.sh yang menunggu koneksinya siap (30 percobaan).
+    # Bila MySQL-nya adalah service Coolify dan container ini dijalankan manual di
+    # host yang sama, uncomment blok berikut supaya nama host-nya bisa di-resolve
+    # (lihat README bagian Docker; cek nama jaringan dengan `docker network ls`).
+    # networks:
+    #   - default
+    #   - coolify
+    healthcheck:
+      # Script yang sama dipakai HEALTHCHECK di Dockerfile: mengenali PORT dan
+      # punya timeout per request. start_period harus menutupi probe database
+      # (maks. ±60 dtk) + migrate + config/route/view cache saat boot pertama.
+      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+
+# networks:
+#   coolify:
+#     name: coolify
+#     external: true

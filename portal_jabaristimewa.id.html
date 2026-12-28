@@ -1,0 +1,3230 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth overflow-x-hidden">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jabaristimewa.id — Portal Berita Terkini, Akurat &amp; Berkarakter Jawa Barat</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          colors: {
+            forest: {
+              DEFAULT: '#13522D',
+              dark: '#0E3D22',
+              hover: '#1A6B3C',
+              charcoal: '#09120D',
+              card: '#111F17',
+              border: '#1D3326',
+            },
+            gold: {
+              DEFAULT: '#C5933A',
+              light: '#D9A84E',
+              tint: '#FBF6EC',
+            },
+            alabaster: '#F6F7F5',
+            line: '#E4E8E3',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Prevent any accidental horizontal overflow */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbars cleanly for horizontal strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth Breaking News Marquee */
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerScroll 42s linear infinite;
+    }
+    .ticker-wrapper:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    /* Editorial Outlined Playfair Numerals for Terpopuler */
+    .rank-numeral {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 800;
+      line-height: 0.95;
+      color: rgba(197, 147, 58, 0.16);
+      -webkit-text-stroke: 1.25px #C5933A;
+    }
+    .dark .rank-numeral {
+      color: rgba(217, 168, 78, 0.14);
+      -webkit-text-stroke: 1.25px #D9A84E;
+    }
+
+    /* Skeleton Shimmer Effect */
+    @keyframes shimmer {
+      0% { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #E8ECE7 25%, #F4F6F3 50%, #E8ECE7 75%);
+      background-size: 800px 100%;
+      animation: shimmer 1.3s infinite linear;
+    }
+    .dark .skeleton-shimmer {
+      background: linear-gradient(90deg, #15261C 25%, #1E3628 50%, #15261C 75%);
+      background-size: 800px 100%;
+    }
+
+    /* Line Clamp Utilities */
+    .line-clamp-1 {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Header compact state on scroll */
+    header.is-scrolled {
+      box-shadow: 0 4px 20px -4px rgba(14, 61, 34, 0.12);
+    }
+    header.is-scrolled .brand-logo-svg {
+      transform: scale(0.94);
+    }
+
+    /* Drawer & Bottom Sheet Transitions */
+    .sheet-transition {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-slate-900 dark:bg-forest-charcoal dark:text-[#F1F5F2] font-sans antialiased transition-colors duration-200 selection:bg-gold/30 selection:text-forest-dark overflow-x-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP UTILITY & LIVE BREAKING NEWS BAR (#0E3D22)                     -->
+  <!-- ===================================================================== -->
+  <div id="top" class="bg-forest-dark text-[#F1F5F2] border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-7 md:h-9 flex items-center justify-between gap-2 md:gap-3 min-w-0">
+      <!-- Left: Date (Desktop) & Live Breaking Ticker -->
+      <div class="flex items-center gap-2 md:gap-3 min-w-0 flex-1">
+        <span class="hidden lg:inline-flex items-center gap-1.5 text-xs text-emerald-100/80 font-medium shrink-0 pr-3 border-r border-white/15">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-gold-light"></i>
+          Minggu, 22 November 2026
+        </span>
+
+        <!-- Live Pulsing TERKINI Badge -->
+        <span class="inline-flex items-center gap-1 px-1.5 md:px-2 py-0.5 rounded bg-gold text-forest-dark font-extrabold text-[9.5px] md:text-[10px] tracking-wider uppercase shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping"></span>
+          TERKINI
+        </span>
+
+        <!-- Smooth Clickable Breaking News Ticker (pauses on hover) -->
+        <div class="ticker-wrapper overflow-hidden flex-1 min-w-0 relative">
+          <div id="breakingTickerTrack" class="ticker-track items-center gap-6 md:gap-8 text-[11px] md:text-xs font-medium text-emerald-50/95">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Weather Summary & Dark Mode Toggle (Desktop Only to keep Mobile ultra-slim) -->
+      <div class="hidden md:flex items-center gap-3 shrink-0 pl-2 border-l border-white/15 text-xs">
+        <button
+          onclick="scrollToSection('weatherWidget')"
+          class="inline-flex items-center gap-1.5 text-emerald-100 hover:text-gold-light transition"
+          title="Lihat Prakiraan Cuaca Jabar"
+        >
+          <i data-lucide="cloud-sun" class="w-3.5 h-3.5 text-gold-light"></i>
+          <span class="font-semibold">Bandung 23°C</span>
+        </button>
+
+        <button
+          id="topThemeToggle"
+          onclick="toggleDarkMode()"
+          class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white transition"
+          title="Ubah Mode Gelap / Terang"
+        >
+          <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block text-gold-light"></i>
+          <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden text-gold-light"></i>
+          <span class="text-[11px] font-semibold" id="themeLabelText">Gelap</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. ULTRA-COMPACT GLASSMORPHIC STICKY HEADER & CATEGORY NAV            -->
+  <!-- ===================================================================== -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/92 dark:bg-forest-card/92 backdrop-blur-md border-b border-line dark:border-forest-border transition-all duration-200">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+      <div class="header-main-row h-[52px] md:h-16 flex items-center justify-between gap-2 md:gap-4 min-w-0">
+        <!-- Custom Faithful Ji JABAR ISTIMEWA SVG Logo -->
+        <a href="#top" onclick="resetAllFilters(); return false;" class="flex items-center gap-2 shrink-0 group focus:outline-none">
+          <div class="brand-logo-svg flex items-center gap-2 transition-transform duration-200 origin-left">
+            <!-- Monogram Ji with Mountain & Waves -->
+            <svg viewBox="0 0 64 68" class="w-8 h-8 md:w-10 md:h-10 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="31" cy="8.5" r="4.8" fill="#C5933A"/>
+              <circle cx="44" cy="14.5" r="3.8" fill="#C5933A"/>
+              <path d="M35.5 14.5C32.5 16 27 16 23.5 16.5C19 17 16.5 19.5 17 22.8C17.4 25.5 20.5 26 22 24.5C21 23 22 21.2 25 21.2H27.8V36.5C27.8 43.2 23.8 46.8 18.8 46.8C14.5 46.8 12.2 43.2 13.5 39.2C14.3 36.8 16.8 35.2 20 35C14 34 8.2 38.2 8.2 45.2C8.2 54.5 17 61 28.8 61C34.5 61 39.5 59.5 43.5 57C37.5 57.8 31.2 57.5 25.2 55.2C19.5 53 16.5 49.5 16.5 45.5C24.5 47.5 34.5 44 34.5 33.5V17.5C34.5 16.2 35 15.2 35.5 14.5Z" fill="#13522D" class="dark:fill-[#2B8A50]"/>
+              <path d="M38.5 22.8C41.5 22.2 45 21 47.5 19.8C46.5 22.5 46.2 26 46.2 30.5V41.5C46.2 44.5 47 46.8 48.2 48.5C44.5 47.2 41.2 44.8 41.2 40.5V27.5C41.2 25.2 40.2 23.5 38.5 22.8Z" fill="#C5933A"/>
+              <path d="M21 50.5C27.5 49.2 32.8 45.2 37.2 39.5L41.8 45.2L44.5 42.8L51.5 49.5C53.2 49.8 54.5 49.6 55.5 49.2C52.5 53 46.5 54.8 39.5 53.2C32.5 51.6 26.5 51.2 21 50.5Z" fill="#13522D" class="dark:fill-[#2B8A50]"/>
+              <path d="M36.8 42.5L34.5 46.2L37.5 44.8L38.2 46.5L36.8 42.5Z" fill="#F6F7F5"/>
+              <path d="M44.3 44.8L47.2 47.5L45.5 47.2L44.3 44.8Z" fill="#F6F7F5"/>
+              <path d="M22.5 54C30.5 52.5 39.5 53.2 47.5 57.5L44.8 59.5C38.2 55.8 30.2 55 22.5 54Z" fill="#13522D" class="dark:fill-[#2B8A50]"/>
+              <path d="M26.5 57.8C32.5 57.2 38.5 58.2 43.2 61.5L40 63.5C36.2 60.5 31.5 59.2 26.5 57.8Z" fill="#C5933A"/>
+            </svg>
+
+            <!-- Wordmark JABAR — ISTIMEWA — .id -->
+            <div class="flex flex-col leading-none">
+              <div class="flex items-center gap-1">
+                <span class="font-serif text-[17px] md:text-2xl font-extrabold tracking-[0.05em] text-forest dark:text-emerald-400">JABAR</span>
+                <span class="px-1 py-0.5 rounded bg-gold text-forest-dark text-[9px] md:text-[10px] font-extrabold tracking-wider uppercase">.id</span>
+              </div>
+              <div class="flex items-center gap-1 mt-0.5">
+                <span class="h-[1px] w-2 md:w-3 bg-gold"></span>
+                <span class="text-[8px] md:text-[9.5px] font-extrabold tracking-[0.22em] text-gold uppercase">ISTIMEWA</span>
+                <span class="h-[1px] w-2 md:w-3 bg-gold"></span>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Center Command-Style Search Trigger (Desktop Only) -->
+        <div class="hidden md:flex flex-1 max-w-xl min-w-0">
+          <button
+            onclick="openSearchOverlay()"
+            class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-full border border-line dark:border-forest-border bg-alabaster dark:bg-forest-charcoal/80 hover:border-gold/70 text-left transition group"
+          >
+            <div class="flex items-center gap-2.5 text-slate-500 dark:text-slate-400 min-w-0">
+              <i data-lucide="search" class="w-4 h-4 text-forest dark:text-gold-light shrink-0"></i>
+              <span class="text-sm truncate">Cari berita Jawa Barat, Persib, Tol Getaci, wisata...</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <kbd class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-white dark:bg-forest-card border border-line dark:border-forest-border text-slate-500 dark:text-slate-300">/</kbd>
+              <span class="px-3.5 py-1 rounded-full bg-forest group-hover:bg-forest-hover text-white text-xs font-bold tracking-wide transition">CARI</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Right Action Controls: Clean 3-Icon Set on Mobile (Search, Dark Mode, Saved) -->
+        <div class="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
+          <!-- Mobile Search Icon -->
+          <button
+            onclick="openSearchOverlay()"
+            aria-label="Cari Berita"
+            class="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-alabaster dark:hover:bg-forest-border transition"
+          >
+            <i data-lucide="search" class="w-[18px] h-[18px]"></i>
+          </button>
+
+          <!-- Mobile Dark Mode Icon -->
+          <button
+            onclick="toggleDarkMode()"
+            aria-label="Mode Gelap"
+            class="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-alabaster dark:hover:bg-forest-border transition"
+          >
+            <i data-lucide="sun" class="w-[18px] h-[18px] hidden dark:block text-gold-light"></i>
+            <i data-lucide="moon" class="w-[18px] h-[18px] block dark:hidden text-forest"></i>
+          </button>
+
+          <!-- Saved Articles Trigger (Mobile Bottom Sheet / Desktop Slide-Over Drawer) -->
+          <button
+            onclick="openSavedDrawer()"
+            title="Berita Tersimpan"
+            class="relative w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-alabaster dark:hover:bg-forest-border transition"
+          >
+            <i data-lucide="bookmark" class="w-[18px] h-[18px] md:w-5 md:h-5"></i>
+            <span id="savedBadgeCount" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-gold text-forest-dark text-[9px] font-extrabold flex items-center justify-center shadow">0</span>
+          </button>
+
+          <!-- Lapor Jabar CTA (Desktop Header Only) -->
+          <button
+            onclick="openCitizenModal()"
+            class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-white text-sm font-bold transition shadow-sm border border-gold/40"
+          >
+            <i data-lucide="megaphone" class="w-4 h-4 text-gold-light"></i>
+            <span>Lapor Jabar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Horizontal Scrollable Category Navigation Bar (Slim 38px on Mobile) -->
+    <nav class="border-t border-line dark:border-forest-border bg-white/85 dark:bg-forest-card/85">
+      <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <ul id="categoryNavList" class="h-[38px] sm:h-11 flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar snap-x text-[12.5px] sm:text-[13px] font-bold tracking-wide">
+          <!-- Populated dynamically by JS -->
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN PORTAL CONTENT (Tight Mobile Rhythm: space-y-4 sm:space-y-7)     -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 sm:py-6 space-y-4 sm:space-y-7">
+
+    <!-- =================================================================== -->
+    <!-- 3. COMPACT SINGLE-LINE TRENDING BAR                                 -->
+    <!-- =================================================================== -->
+    <section aria-label="Topik Trending" class="bg-gold-tint dark:bg-forest-card border border-gold/30 dark:border-forest-border rounded-xl sm:rounded-2xl px-2.5 sm:px-3.5 py-2 flex items-center flex-nowrap gap-2 sm:gap-3 overflow-x-auto no-scrollbar snap-x">
+      <div class="flex items-center gap-1 text-forest dark:text-gold-light font-extrabold text-[11px] sm:text-xs shrink-0 pr-2 border-r border-gold/30 dark:border-forest-border">
+        <i data-lucide="trending-up" class="w-3.5 h-3.5 text-gold"></i>
+        <span>Trending</span>
+      </div>
+      <div id="trendingTagsContainer" class="flex items-center flex-nowrap gap-1.5 sm:gap-2 shrink-0">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. HERO CAROUSEL (8 COLS) + COMPACT TERPOPULER 1-5 (4 COLS)         -->
+    <!-- =================================================================== -->
+    <section id="heroSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+      <!-- Left 8 Cols: Headline Carousel + 3 Sub-Headlines -->
+      <div class="lg:col-span-8 bg-white dark:bg-forest-card rounded-xl sm:rounded-2xl border border-line dark:border-forest-border shadow-2xs overflow-hidden min-w-0">
+        <!-- Carousel Container -->
+        <div class="relative group" id="heroCarouselContainer">
+          <div id="heroSlideStage" class="cursor-pointer">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <!-- Carousel Controls Overlay -->
+          <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10 flex items-center gap-1">
+            <button
+              id="heroAutoPlayToggle"
+              onclick="toggleHeroAutoPlay(event)"
+              title="Jeda / Lanjutkan Slide Otomatis"
+              class="hidden sm:flex p-2 rounded-full bg-black/55 hover:bg-forest text-white backdrop-blur-sm transition border border-white/15"
+            >
+              <i id="heroAutoPlayIcon" data-lucide="pause" class="w-3.5 h-3.5"></i>
+            </button>
+            <button
+              onclick="stepHeroSlide(-1, event)"
+              aria-label="Headline Sebelumnya"
+              class="p-1.5 sm:p-2 rounded-full bg-black/50 hover:bg-gold hover:text-forest-dark text-white backdrop-blur-sm transition border border-white/15"
+            >
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            </button>
+            <button
+              onclick="stepHeroSlide(1, event)"
+              aria-label="Headline Berikutnya"
+              class="p-1.5 sm:p-2 rounded-full bg-black/50 hover:bg-gold hover:text-forest-dark text-white backdrop-blur-sm transition border border-white/15"
+            >
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            </button>
+          </div>
+
+          <!-- Minimalist Dot Indicators -->
+          <div id="heroDotsContainer" class="absolute bottom-2.5 right-3 sm:bottom-3.5 sm:right-4 z-10 flex items-center gap-1.5">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- 3 Sub-Headlines: Compact Vertical List w/ Right Thumb on Mobile, 3-Col Grid on Desktop -->
+        <div id="subHeadlinesGrid" class="border-t border-line dark:border-forest-border divide-y sm:divide-y-0 sm:grid sm:grid-cols-3 sm:divide-x divide-line dark:divide-forest-border bg-white dark:bg-forest-card sm:bg-alabaster/50 sm:dark:bg-forest-charcoal/40">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Right 4 Cols: Compact Terpopuler 1-5 -->
+      <aside id="terpopulerSection" class="lg:col-span-4 bg-white dark:bg-forest-card rounded-xl sm:rounded-2xl border border-line dark:border-forest-border shadow-2xs p-3.5 sm:p-5 min-w-0">
+        <div class="flex items-center justify-between mb-2.5 sm:mb-4 pb-2 sm:pb-3 border-b border-line dark:border-forest-border">
+          <div class="flex items-center gap-2">
+            <span class="w-1 h-5 rounded-full bg-gold"></span>
+            <h2 class="text-base sm:text-lg font-extrabold text-forest dark:text-white tracking-tight">Terpopuler</h2>
+          </div>
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-forest dark:text-gold-light bg-gold-tint dark:bg-forest-charcoal px-2 py-0.5 rounded-full border border-gold/30">
+            Top 5 Jabar
+          </span>
+        </div>
+
+        <ol id="terpopulerList" class="divide-y divide-line dark:divide-forest-border">
+          <!-- Populated dynamically by JS -->
+        </ol>
+      </aside>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. ISTIMEWA+ VIDEO SPOTLIGHT & COMPACT JABAR SHORTS                 -->
+    <!-- =================================================================== -->
+    <section id="istimewaPlusSection" class="rounded-xl sm:rounded-2xl overflow-hidden bg-gradient-to-br from-forest-dark via-[#0F3F23] to-[#082414] text-white shadow-md border border-gold/30">
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <!-- Main Featured Video Stage (7 cols) -->
+        <div class="lg:col-span-7 relative aspect-video lg:aspect-auto lg:min-h-[340px] overflow-hidden cursor-pointer group" onclick="openVideoModal(state.featuredSpotlightId)">
+          <img
+            id="spotlightImg"
+            src=""
+            alt="Video Unggulan ISTIMEWA+"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/20"></div>
+
+          <!-- Broadcast Badges -->
+          <div class="absolute top-3 left-3 sm:top-4 sm:left-4 flex items-center gap-1.5 sm:gap-2">
+            <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded bg-gold text-forest-dark text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1 shadow">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
+              ISTIMEWA+
+            </span>
+            <span id="spotlightTag" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded bg-black/55 backdrop-blur-sm text-gold-light text-[10px] sm:text-[11px] font-bold border border-white/15">
+              PERSIB &amp; BOLA
+            </span>
+          </div>
+
+          <!-- Gold-Rimmed Play Button -->
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-12 h-12 sm:w-18 sm:h-18 rounded-full bg-forest/90 border-2 border-gold text-gold-light flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:bg-gold group-hover:text-forest-dark transition-all duration-300">
+              <i data-lucide="play" class="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5"></i>
+            </div>
+          </div>
+
+          <!-- Bottom Broadcast Title (2 lines max on mobile) -->
+          <div class="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4">
+            <p id="spotlightDurationViews" class="text-[11px] sm:text-xs font-semibold text-gold-light mb-0.5">Durasi 04:32 • 184rb tayangan</p>
+            <h3 id="spotlightTitle" class="text-sm sm:text-xl font-extrabold leading-snug text-white drop-shadow line-clamp-2"></h3>
+          </div>
+        </div>
+
+        <!-- Right Showcase Info + 3 Compact Horizontal Switcher Thumbnails (5 cols) -->
+        <div class="lg:col-span-5 p-3.5 sm:p-6 flex flex-col justify-between gap-3 sm:gap-5">
+          <div class="hidden sm:block space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="inline-flex items-baseline gap-1">
+                <span class="font-serif text-2xl sm:text-3xl font-extrabold tracking-wide text-white">ISTIMEWA</span>
+                <span class="text-2xl sm:text-3xl font-extrabold text-gold-light">+</span>
+              </div>
+              <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded-full bg-gold/20 text-gold-light border border-gold/40">
+                Video Pilihan
+              </span>
+            </div>
+
+            <p id="spotlightDesc" class="text-sm text-emerald-100/85 leading-relaxed line-clamp-3"></p>
+
+            <div class="pt-1">
+              <button
+                onclick="openVideoModal(state.featuredSpotlightId)"
+                class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gold hover:bg-gold-light text-forest-dark font-extrabold text-xs sm:text-sm transition shadow-md"
+              >
+                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                <span>Tonton Tayangan Penuh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Quick-Switch Mini Video Thumbnails -->
+          <div class="space-y-1.5 sm:pt-3 sm:border-t sm:border-white/15">
+            <div class="flex items-center justify-between">
+              <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-gold-light/90">Playlist Sorotan:</p>
+              <button onclick="openVideoModal(state.featuredSpotlightId)" class="sm:hidden text-[11px] font-bold text-gold-light underline">Tonton Penuh &rarr;</button>
+            </div>
+            <div id="spotlightSwitcherList" class="grid grid-cols-3 gap-2">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Jabar Shorts Vertical 9:16 Carousel (Compact w-[124px] sm:w-[158px]) -->
+    <section id="shortVideosSection" class="space-y-2.5 sm:space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-1 h-5 rounded-full bg-forest dark:bg-gold"></span>
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Jabar Shorts
+            <span class="ml-1 px-1.5 py-0.5 rounded bg-gold-tint dark:bg-forest-card border border-gold/30 text-[9.5px] font-extrabold text-gold uppercase align-middle">9:16</span>
+          </h2>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-2">
+          <button
+            onclick="scrollShortVideos(-340)"
+            aria-label="Geser Kiri"
+            class="w-8 h-8 rounded-full border border-line dark:border-forest-border bg-white dark:bg-forest-card hover:border-gold flex items-center justify-center transition"
+          >
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button
+            onclick="scrollShortVideos(340)"
+            aria-label="Geser Kanan"
+            class="w-8 h-8 rounded-full border border-line dark:border-forest-border bg-white dark:bg-forest-card hover:border-gold flex items-center justify-center transition"
+          >
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="shortVideosCarousel" class="flex gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar snap-x pb-1 scroll-smooth">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. MAIN CONTENT FEED (8 COLS) + MOBILE-OPTIMIZED SIDEBAR (4 COLS)   -->
+    <!-- =================================================================== -->
+    <section id="newsFeedSection" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <!-- Left 8 Cols: Main Feed -->
+      <div class="lg:col-span-8 space-y-3 sm:space-y-4 min-w-0">
+        <!-- Feed Header & Single-Row Compact Filter Controls -->
+        <div class="bg-white dark:bg-forest-card rounded-xl sm:rounded-2xl border border-line dark:border-forest-border p-3 sm:p-4 space-y-2.5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-1 h-5 rounded-full bg-gold shrink-0"></span>
+              <h2 id="feedHeading" class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+                Berita Terbaru
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <div id="activeFilterBar" class="hidden items-center gap-1.5">
+                <span id="activeFilterLabel" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-gold-tint dark:bg-forest-charcoal text-forest dark:text-gold-light border border-gold/40 max-w-[120px] sm:max-w-none truncate"></span>
+                <button onclick="resetAllFilters()" class="text-[11px] font-bold text-gold hover:underline flex items-center gap-0.5">
+                  <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Reset
+                </button>
+              </div>
+
+              <!-- View Mode Toggle (Desktop / Tablet Only) -->
+              <div class="hidden sm:inline-flex items-center p-1 rounded-xl bg-alabaster dark:bg-forest-charcoal border border-line dark:border-forest-border">
+                <button id="viewListBtn" onclick="setViewMode('list')" title="Tampilan Daftar" class="p-1.5 rounded-lg transition">
+                  <i data-lucide="list" class="w-4 h-4"></i>
+                </button>
+                <button id="viewGridBtn" onclick="setViewMode('grid')" title="Tampilan Grid Ringkas" class="p-1.5 rounded-lg transition">
+                  <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Single-Row Filter Tabs + Compact Region Dropdown -->
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-line dark:border-forest-border min-w-0">
+            <div id="feedTabsContainer" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar min-w-0">
+              <!-- Populated by JS -->
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0 pl-1.5 border-l border-line dark:border-forest-border">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gold shrink-0 hidden sm:block"></i>
+              <select
+                id="regionSelectDropdown"
+                onchange="selectFeedRegion(this.value)"
+                aria-label="Filter Wilayah Jawa Barat"
+                class="text-[11px] sm:text-xs font-bold bg-alabaster dark:bg-forest-charcoal border border-line dark:border-forest-border rounded-lg px-2 py-1 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold/50 max-w-[118px] sm:max-w-none"
+              >
+                <option value="Semua Wilayah">Semua Wilayah</option>
+                <option value="Bandung Raya">Bandung Raya</option>
+                <option value="Priangan Timur">Priangan Timur</option>
+                <option value="Bodebek">Bodebek</option>
+                <option value="Pantura">Pantura</option>
+                <option value="Ciayumajakuning">Ciayumajakuning</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- News Feed List / Grid Container -->
+        <div id="newsFeedContainer">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyFeedState" class="hidden bg-white dark:bg-forest-card rounded-xl sm:rounded-2xl border border-line dark:border-forest-border p-8 text-center space-y-2.5">
+          <div class="w-11 h-11 rounded-full bg-gold-tint dark:bg-forest-charcoal text-gold mx-auto flex items-center justify-center">
+            <i data-lucide="search-x" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Berita tidak ditemukan</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Coba kata kunci, kategori, atau wilayah Jawa Barat lainnya.</p>
+          <button onclick="resetAllFilters()" class="px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-white text-xs font-bold transition">
+            Tampilkan Semua Berita
+          </button>
+        </div>
+
+        <!-- Load More Button -->
+        <div id="loadMoreWrapper" class="pt-1 text-center">
+          <button
+            onclick="loadMoreArticles()"
+            class="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-forest dark:border-gold text-forest dark:text-gold-light hover:bg-forest hover:text-white dark:hover:bg-gold dark:hover:text-forest-dark text-xs sm:text-sm font-bold transition"
+          >
+            <span>Muat Lebih Banyak</span>
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right 4 Cols: Mobile-Optimized Compact Sidebar -->
+      <aside id="sidebarSection" class="lg:col-span-4 space-y-4 sm:space-y-5 lg:sticky lg:top-28 min-w-0">
+
+        <!-- Sidebar Widget A: Info Persib & Klasemen Mini (Compact) -->
+        <div class="bg-gradient-to-br from-forest-dark to-forest text-white rounded-xl sm:rounded-2xl border border-gold/40 p-3.5 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-gold-light"></span>
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">Info Persib &amp; Klasemen</h3>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-gold/20 text-gold-light text-[10px] font-bold border border-gold/30">LIGA 1 2026</span>
+          </div>
+
+          <!-- Latest Match Compact Strip -->
+          <div class="bg-black/25 backdrop-blur-sm rounded-xl p-2.5 sm:p-3 border border-white/10 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] text-emerald-200 font-semibold">
+              <span>STADION GBLA</span>
+              <span class="text-gold-light font-bold">FT • 22 NOV</span>
+            </div>
+            <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
+              <div class="flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[9px] flex items-center justify-center border border-gold">PB</span>
+                <span>PERSIB</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-md bg-gold text-forest-dark text-sm font-extrabold tracking-widest">3 - 1</span>
+              <div class="flex items-center gap-1.5">
+                <span>PERSEBAYA</span>
+                <span class="w-5 h-5 rounded-full bg-emerald-700 text-white text-[9px] flex items-center justify-center border border-white/30">PS</span>
+              </div>
+            </div>
+            <p class="text-[10.5px] text-emerald-100/80 text-center pt-1 border-t border-white/10">
+              Berikutnya: <strong>Persib vs Borneo FC</strong> • 29 Nov, 19:00 WIB
+            </p>
+          </div>
+
+          <!-- Tight 4-Team Mini Standings -->
+          <div class="text-xs">
+            <div class="grid grid-cols-12 text-[10px] font-bold uppercase text-emerald-200/80 pb-1 border-b border-white/15">
+              <span class="col-span-1">#</span>
+              <span class="col-span-7">Klub</span>
+              <span class="col-span-2 text-center">M</span>
+              <span class="col-span-2 text-right">Poin</span>
+            </div>
+            <div class="divide-y divide-white/10">
+              <div class="grid grid-cols-12 py-1 font-extrabold text-gold-light">
+                <span class="col-span-1">1</span>
+                <span class="col-span-7 truncate">Persib Bandung</span>
+                <span class="col-span-2 text-center">12</span>
+                <span class="col-span-2 text-right">29</span>
+              </div>
+              <div class="grid grid-cols-12 py-1 text-emerald-50/90">
+                <span class="col-span-1">2</span>
+                <span class="col-span-7 truncate">Borneo FC</span>
+                <span class="col-span-2 text-center">12</span>
+                <span class="col-span-2 text-right">26</span>
+              </div>
+              <div class="grid grid-cols-12 py-1 text-emerald-50/90">
+                <span class="col-span-1">3</span>
+                <span class="col-span-7 truncate">Persebaya</span>
+                <span class="col-span-2 text-center">12</span>
+                <span class="col-span-2 text-right">24</span>
+              </div>
+              <div class="grid grid-cols-12 py-1 text-emerald-50/90">
+                <span class="col-span-1">4</span>
+                <span class="col-span-7 truncate">Persija Jakarta</span>
+                <span class="col-span-2 text-center">12</span>
+                <span class="col-span-2 text-right">22</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Widget B: Cuaca & AQI 5 Kota Jabar (Horizontal Strip on Mobile, Vertical on Desktop) -->
+        <div id="weatherWidget" class="bg-white dark:bg-forest-card rounded-xl sm:rounded-2xl border border-line dark:border-forest-border p-3.5 sm:p-5 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="cloud-sun" class="w-4 h-4 text-gold"></i>
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">Cuaca &amp; AQI 5 Kota Jabar</h3>
+            </div>
+            <span class="text-[9.5px] font-bold uppercase tracking-wider text-forest dark:text-gold-light bg-gold-tint dark:bg-forest-charcoal px-2 py-0.5 rounded-full">BMKG Live</span>
+          </div>
+
+          <!-- Mobile Horizontal Scrollable Mini Cards -->
+          <div id="weatherMobileStrip" class="flex md:hidden gap-2.5 overflow-x-auto no-scrollbar snap-x pb-0.5">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Desktop Tabbed Weather View -->
+          <div class="hidden md:block space-y-3">
+            <div id="weatherCityTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+            <div id="weatherActiveCard" class="rounded-xl bg-alabaster dark:bg-forest-charcoal p-4 border border-line dark:border-forest-border"></div>
+          </div>
+        </div>
+
+        <!-- Sidebar Widget C: Kanal Wilayah Jabar (Interactive Compact Chips) -->
+        <div id="daerahSection" class="bg-white dark:bg-forest-card rounded-xl sm:rounded-2xl border border-line dark:border-forest-border p-3.5 sm:p-5 shadow-2xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="map" class="w-4 h-4 text-gold"></i>
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">Kanal Wilayah Jabar</h3>
+            </div>
+            <span class="text-[10.5px] font-semibold text-slate-400">27 Kab/Kota</span>
+          </div>
+          <div id="sidebarRegionGrid" class="flex flex-wrap gap-1.5 sm:gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Sidebar Widget D: Lapor Jabar (Compact CTA Banner on Mobile, Inline Form on Desktop) -->
+        <div class="bg-gold-tint dark:bg-forest-card rounded-xl sm:rounded-2xl border border-gold/40 dark:border-gold/30 p-3.5 sm:p-5 shadow-2xs">
+          <!-- Mobile Compact Clickable CTA Banner -->
+          <div onclick="openCitizenModal()" class="flex md:hidden items-center justify-between gap-3 cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-forest text-gold-light flex items-center justify-center shrink-0">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-xs font-extrabold text-forest dark:text-white">Lapor Jabar • Jurnalisme Warga</h3>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 truncate">Kirim info lalu lintas &amp; peristiwa sekitar Anda</p>
+              </div>
+            </div>
+            <span class="px-3 py-1.5 rounded-full bg-forest text-white text-[11px] font-extrabold shrink-0">Kirim</span>
+          </div>
+
+          <!-- Desktop Inline Form with Photo Preview -->
+          <div class="hidden md:block space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-forest text-gold-light flex items-center justify-center shrink-0">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-forest dark:text-white">Lapor Jabar</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400">Kirim berita warga langsung ke redaksi</p>
+              </div>
+            </div>
+            <form onsubmit="handleDesktopCitizenSubmit(event)" class="space-y-2.5">
+              <input type="text" required placeholder="Nama Pelapor" class="w-full px-3 py-2 rounded-lg border border-line dark:border-forest-border bg-white dark:bg-forest-charcoal text-xs focus:outline-none focus:ring-2 focus:ring-gold/50" />
+              <select class="w-full px-3 py-2 rounded-lg border border-line dark:border-forest-border bg-white dark:bg-forest-charcoal text-xs focus:outline-none focus:ring-2 focus:ring-gold/50">
+                <option>Bandung Raya</option>
+                <option>Priangan Timur</option>
+                <option>Bodebek</option>
+                <option>Pantura</option>
+                <option>Ciayumajakuning</option>
+              </select>
+              <textarea rows="2" required placeholder="Ringkasan peristiwa &amp; lokasi..." class="w-full px-3 py-2 rounded-lg border border-line dark:border-forest-border bg-white dark:bg-forest-charcoal text-xs focus:outline-none focus:ring-2 focus:ring-gold/50"></textarea>
+              <div>
+                <input type="file" accept="image/*" onchange="previewDesktopCitizenPhoto(event)" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-forest/10 file:text-forest" />
+                <img id="desktopCitizenPreview" src="" alt="Pratinjau" class="hidden mt-2 w-full h-24 object-cover rounded-lg border border-line dark:border-forest-border" />
+              </div>
+              <button type="submit" class="w-full py-2 rounded-xl bg-forest hover:bg-forest-hover text-white text-xs font-extrabold tracking-wide transition">
+                Kirim Laporan Sekarang
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </aside>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- COMPACT MULTI-COLUMN FOOTER (2-Col Mobile, 4-Col Desktop, pb-20 safe) -->
+  <!-- ===================================================================== -->
+  <footer class="mt-8 sm:mt-12 bg-forest-dark text-emerald-50 border-t-4 border-gold pb-20 md:pb-8">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-8 sm:pt-10">
+      <div class="grid grid-cols-2 md:grid-cols-12 gap-6 sm:gap-8 pb-7 border-b border-white/15">
+        <!-- Brand Column (Full width on mobile, 4 cols desktop) -->
+        <div class="col-span-2 md:col-span-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-white/10 border border-gold/40 flex items-center justify-center">
+              <span class="font-serif text-lg font-extrabold text-gold-light">Ji</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-serif text-lg font-extrabold tracking-wider text-white">JABAR</span>
+                <span class="px-1.5 py-0.5 rounded bg-gold text-forest-dark text-[9px] font-extrabold">.id</span>
+              </div>
+              <p class="text-[8.5px] font-bold tracking-[0.24em] text-gold-light uppercase">— ISTIMEWA —</p>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">
+            Portal berita terdepan, akurat, dan berkarakter untuk masyarakat Jawa Barat. Dari Bandung Raya hingga Cirebon dan Pangandaran.
+          </p>
+          <div class="flex items-center gap-2">
+            <button onclick="showToast('Mengikuti Instagram @jabaristimewa.id')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-gold hover:text-forest-dark flex items-center justify-center transition" aria-label="Instagram">
+              <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="showToast('Mengikuti X / Twitter @jabaristimewa')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-gold hover:text-forest-dark flex items-center justify-center transition" aria-label="Twitter">
+              <i data-lucide="twitter" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="showToast('Membuka YouTube Jabar Istimewa TV')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-gold hover:text-forest-dark flex items-center justify-center transition" aria-label="YouTube">
+              <i data-lucide="youtube" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Jaringan Wilayah Jabar (1 col mobile, 3 cols desktop) -->
+        <div class="col-span-1 md:col-span-3 space-y-2.5">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-gold-light">Jaringan Wilayah</h4>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-emerald-100/80">
+            <li><button onclick="filterByRegionAndScroll('Bandung Raya')" class="hover:text-gold-light transition">Bandung Raya</button></li>
+            <li><button onclick="filterByRegionAndScroll('Priangan Timur')" class="hover:text-gold-light transition">Priangan Timur</button></li>
+            <li><button onclick="filterByRegionAndScroll('Bodebek')" class="hover:text-gold-light transition">Bodebek</button></li>
+            <li><button onclick="filterByRegionAndScroll('Pantura')" class="hover:text-gold-light transition">Pantura</button></li>
+            <li><button onclick="filterByRegionAndScroll('Ciayumajakuning')" class="hover:text-gold-light transition">Ciayumajakuning</button></li>
+          </ul>
+        </div>
+
+        <!-- Informasi Redaksi (1 col mobile, 2 cols desktop) -->
+        <div class="col-span-1 md:col-span-2 space-y-2.5">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-gold-light">Redaksi</h4>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-emerald-100/80">
+            <li><button onclick="showToast('Susunan Redaksi jabaristimewa.id')" class="hover:text-gold-light transition">Tentang Kami</button></li>
+            <li><button onclick="showToast('Pedoman Pemberitaan Media Siber')" class="hover:text-gold-light transition">Pedoman Siber</button></li>
+            <li><button onclick="showToast('Info Kerja Sama &amp; Iklan')" class="hover:text-gold-light transition">Info Iklan</button></li>
+            <li><button onclick="showToast('Kebijakan Privasi &amp; Disclaimer')" class="hover:text-gold-light transition">Disclaimer</button></li>
+          </ul>
+        </div>
+
+        <!-- Kantor Redaksi (Full width mobile, 3 cols desktop) -->
+        <div class="col-span-2 md:col-span-3 space-y-2">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-gold-light">Kantor Redaksi</h4>
+          <p class="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">
+            Graha Pasundan Media Lt. 5, Jl. Asia Afrika No. 88, Kota Bandung, Jawa Barat 40261
+          </p>
+          <p class="text-xs font-semibold text-gold-light">redaksi@jabaristimewa.id • (022) 423-8899</p>
+        </div>
+      </div>
+
+      <div class="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] sm:text-xs text-emerald-200/75 text-center sm:text-left">
+        <p>&copy; 2026 <strong class="text-white">jabaristimewa.id</strong> — PT Jabar Istimewa Media Nusantara.</p>
+        <p class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold-light"></span>
+          Terverifikasi Dewan Pers
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 8. NATIVE-APP MOBILE BOTTOM NAVIGATION BAR (58px Frosted Glass)       -->
+  <!-- ===================================================================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 h-[58px] bg-white/92 dark:bg-forest-card/92 backdrop-blur-md border-t border-line dark:border-forest-border px-1.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+    <div class="grid grid-cols-5 h-full items-center text-[10px] font-bold">
+      <button onclick="mobileNavTo('top', this)" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-forest dark:text-gold-light">
+        <i data-lucide="home" class="w-[19px] h-[19px]"></i>
+        <span>Beranda</span>
+      </button>
+      <button onclick="mobileNavTo('terpopulerSection', this)" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <i data-lucide="flame" class="w-[19px] h-[19px]"></i>
+        <span>Populer</span>
+      </button>
+      <button onclick="mobileNavTo('shortVideosSection', this)" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <i data-lucide="clapperboard" class="w-[19px] h-[19px]"></i>
+        <span>Shorts</span>
+      </button>
+      <button onclick="openRegionSheet()" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <i data-lucide="map-pin" class="w-[19px] h-[19px]"></i>
+        <span>Wilayah</span>
+      </button>
+      <button onclick="openSavedDrawer()" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400">
+        <i data-lucide="bookmark" class="w-[19px] h-[19px]"></i>
+        <span id="mobileSavedBadge" class="hidden absolute top-1 right-3 min-w-[15px] h-[15px] px-1 rounded-full bg-gold text-forest-dark text-[9px] font-extrabold flex items-center justify-center">0</span>
+        <span>Simpan</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Floating Back-to-Top Button -->
+  <button
+    id="backToTopBtn"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    aria-label="Kembali ke atas"
+    class="hidden fixed bottom-[70px] md:bottom-6 right-4 z-30 w-10 h-10 rounded-full bg-forest hover:bg-forest-hover text-gold-light border border-gold/50 shadow-xl flex items-center justify-center transition-all duration-300"
+  >
+    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+  </button>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE OVERLAYS, BOTTOM SHEETS & MODALS                          -->
+  <!-- ===================================================================== -->
+
+  <!-- A. COMMAND-STYLE SEARCH OVERLAY (Shortcut '/') -->
+  <div id="searchOverlay" class="hidden fixed inset-0 z-50 bg-forest-charcoal/75 backdrop-blur-sm flex items-start justify-center pt-4 sm:pt-20 px-3 sm:px-4" onclick="if(event.target===this) closeSearchOverlay()">
+    <div class="bg-white dark:bg-forest-card w-full max-w-2xl rounded-2xl shadow-2xl border border-line dark:border-forest-border overflow-hidden">
+      <div class="flex items-center gap-2.5 px-3.5 sm:px-4 py-3 border-b border-line dark:border-forest-border">
+        <i data-lucide="search" class="w-4 h-4 sm:w-5 sm:h-5 text-forest dark:text-gold-light shrink-0"></i>
+        <input
+          id="overlaySearchInput"
+          type="text"
+          autocomplete="off"
+          placeholder="Cari berita Jawa Barat, Persib, wilayah..."
+          class="flex-1 min-w-0 bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
+        />
+        <button id="clearSearchBtn" onclick="clearOverlaySearch()" class="hidden p-1 rounded-full hover:bg-alabaster dark:hover:bg-forest-border text-slate-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <button onclick="closeSearchOverlay()" class="px-2 py-1 rounded-md text-[10px] font-bold bg-alabaster dark:bg-forest-charcoal text-slate-500 border border-line dark:border-forest-border">TUTUP</button>
+      </div>
+
+      <div class="px-3.5 sm:px-4 py-2.5 bg-alabaster/70 dark:bg-forest-charcoal/50 border-b border-line dark:border-forest-border flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-[11px] font-bold text-slate-500 shrink-0">Populer:</span>
+        <div id="overlayTrendingChips" class="flex items-center gap-1.5 shrink-0"></div>
+      </div>
+
+      <div id="overlaySearchResults" class="max-h-[55vh] overflow-y-auto divide-y divide-line dark:divide-forest-border"></div>
+
+      <div class="px-3.5 sm:px-4 py-2.5 bg-alabaster dark:bg-forest-charcoal text-[11px] text-slate-500 flex items-center justify-between border-t border-line dark:border-forest-border">
+        <span class="hidden sm:inline">Tekan <strong>Enter</strong> untuk menerapkan filter ke halaman utama</span>
+        <button onclick="applyOverlaySearchToFeed()" class="font-bold text-forest dark:text-gold-light hover:underline ml-auto">Terapkan ke Feed &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B. SAVED ARTICLES (BOTTOM SHEET ON MOBILE / SLIDE-OVER DRAWER ON DESKTOP) -->
+  <div id="savedDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs" onclick="if(event.target===this) closeSavedDrawer()">
+    <aside id="savedDrawerPanel" class="sheet-transition translate-y-full md:translate-y-0 md:translate-x-full fixed bottom-0 inset-x-0 md:inset-x-auto md:top-0 md:right-0 w-full md:max-w-md max-h-[82vh] md:max-h-none md:h-full rounded-t-2xl md:rounded-none bg-white dark:bg-forest-card shadow-2xl border-t md:border-t-0 md:border-l border-line dark:border-forest-border flex flex-col">
+      <!-- Mobile Bottom Sheet Handle Bar -->
+      <div class="md:hidden pt-2.5 pb-1 flex justify-center shrink-0">
+        <span class="w-10 h-1 rounded-full bg-slate-300 dark:bg-forest-border"></span>
+      </div>
+
+      <div class="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-line dark:border-forest-border bg-alabaster/60 dark:bg-forest-charcoal/50 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-forest text-gold-light flex items-center justify-center">
+            <i data-lucide="bookmark" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Berita Tersimpan</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Daftar bacaan pribadi Anda</p>
+          </div>
+        </div>
+        <button onclick="closeSavedDrawer()" class="p-1.5 rounded-lg hover:bg-line dark:hover:bg-forest-border transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="savedDrawerList" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-2.5"></div>
+    </aside>
+  </div>
+
+  <!-- B2. MOBILE REGION SELECTOR BOTTOM SHEET -->
+  <div id="regionSheetBackdrop" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs" onclick="if(event.target===this) closeRegionSheet()">
+    <aside id="regionSheetPanel" class="sheet-transition translate-y-full fixed bottom-0 inset-x-0 w-full max-h-[82vh] rounded-t-2xl bg-white dark:bg-forest-card shadow-2xl border-t border-line dark:border-forest-border flex flex-col">
+      <div class="pt-2.5 pb-1 flex justify-center shrink-0">
+        <span class="w-10 h-1 rounded-full bg-slate-300 dark:bg-forest-border"></span>
+      </div>
+      <div class="flex items-center justify-between px-4 py-3 border-b border-line dark:border-forest-border">
+        <div class="flex items-center gap-2">
+          <i data-lucide="map-pin" class="w-4 h-4 text-gold"></i>
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Pilih Wilayah Jawa Barat</h3>
+        </div>
+        <button onclick="closeRegionSheet()" class="p-1.5 rounded-lg hover:bg-alabaster dark:hover:bg-forest-border">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="regionSheetList" class="p-4 space-y-2 overflow-y-auto">
+        <!-- Populated by JS -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- C. FLAGSHIP ARTICLE READER MODAL (Full-screen 100dvh on Mobile) -->
+  <div id="articleModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeArticleModal()">
+    <div class="bg-white dark:bg-forest-card w-full max-w-3xl rounded-none sm:rounded-2xl shadow-2xl overflow-hidden h-[100dvh] sm:h-auto sm:max-h-[92vh] flex flex-col border-0 sm:border border-line dark:border-forest-border">
+      <!-- Sticky Compact Reader Toolbar + Heritage Gold Reading Progress Bar -->
+      <div class="shrink-0 bg-white/95 dark:bg-forest-card/95 backdrop-blur-md border-b border-line dark:border-forest-border relative">
+        <div class="flex items-center justify-between gap-1.5 px-3 sm:px-5 h-12 sm:h-14">
+          <!-- Back Button (Mobile-first) + Category -->
+          <div class="flex items-center gap-2 min-w-0">
+            <button onclick="closeArticleModal()" class="inline-flex items-center gap-1 p-1.5 -ml-1 rounded-lg hover:bg-alabaster dark:hover:bg-forest-charcoal text-slate-700 dark:text-slate-200 transition shrink-0" aria-label="Kembali">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+              <span class="hidden sm:inline text-xs font-bold">Kembali</span>
+            </button>
+            <span id="modalArticleCategory" class="px-2 py-0.5 rounded bg-forest text-gold-light text-[10px] font-extrabold uppercase tracking-wider truncate"></span>
+            <span id="modalArticleRegion" class="hidden sm:inline text-xs font-semibold text-slate-500 dark:text-slate-400 truncate"></span>
+          </div>
+
+          <!-- Compact Reader Controls: A-/A+, TTS, Bookmark, Share -->
+          <div class="flex items-center gap-1 shrink-0">
+            <div class="inline-flex items-center rounded-lg border border-line dark:border-forest-border overflow-hidden text-[11px] font-bold">
+              <button onclick="setReaderFontSize('sm')" class="px-2 py-1 hover:bg-alabaster dark:hover:bg-forest-border" title="Perkecil Teks">A-</button>
+              <button onclick="setReaderFontSize('lg')" class="px-2 py-1 hover:bg-alabaster dark:hover:bg-forest-border border-l border-line dark:border-forest-border" title="Perbesar Teks">A+</button>
+            </div>
+
+            <button
+              id="ttsBtn"
+              onclick="toggleTextToSpeech()"
+              title="Dengarkan Berita (Audio id-ID)"
+              class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-line dark:border-forest-border hover:border-gold text-[11px] font-bold transition"
+            >
+              <i id="ttsIcon" data-lucide="volume-2" class="w-3.5 h-3.5 text-forest dark:text-gold-light"></i>
+              <span id="ttsLabel" class="hidden sm:inline">Dengarkan</span>
+            </button>
+
+            <button id="modalBookmarkBtn" onclick="toggleCurrentArticleBookmark()" title="Simpan Berita" class="p-1.5 rounded-lg border border-line dark:border-forest-border hover:border-gold transition">
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+            </button>
+
+            <button onclick="copyArticleLink()" title="Bagikan Tautan" class="p-1.5 rounded-lg border border-line dark:border-forest-border hover:border-gold transition">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Heritage Gold Reading Progress Bar -->
+        <div class="w-full h-[3px] bg-line dark:bg-forest-charcoal">
+          <div id="readingProgressBar" class="h-full bg-gradient-to-r from-forest via-gold to-gold-light w-0 transition-all duration-100"></div>
+        </div>
+      </div>
+
+      <!-- Scrollable Editorial Content -->
+      <div id="articleModalScrollArea" onscroll="updateReadingProgress()" class="overflow-y-auto flex-1 px-4 py-4 sm:p-8 space-y-5">
+        <div class="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+          <span>Beranda</span>
+          <i data-lucide="chevron-right" class="w-3 h-3"></i>
+          <span id="modalBreadcrumbCat" class="text-forest dark:text-gold-light font-bold"></span>
+          <i data-lucide="chevron-right" class="w-3 h-3"></i>
+          <span id="modalBreadcrumbReg"></span>
+        </div>
+
+        <h1 id="modalArticleTitle" class="text-xl sm:text-3xl font-extrabold leading-snug text-slate-900 dark:text-white"></h1>
+
+        <div class="flex flex-wrap items-center justify-between gap-2.5 py-3 border-y border-line dark:border-forest-border text-xs">
+          <div class="flex items-center gap-2.5">
+            <div id="modalAuthorAvatar" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-forest text-gold-light font-serif text-xs sm:text-sm font-extrabold flex items-center justify-center border border-gold/50">
+              DK
+            </div>
+            <div>
+              <p class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm"><span id="modalArticleAuthor"></span></p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400"><span id="modalArticleTime"></span> • <span id="modalArticleReadTime"></span></p>
+            </div>
+          </div>
+
+          <button onclick="shareWhatsApp()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-forest hover:bg-forest-hover text-white text-[11px] font-bold transition">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5 text-gold-light"></i>
+            <span>WhatsApp</span>
+          </button>
+        </div>
+
+        <figure class="space-y-1.5">
+          <img id="modalArticleImg" src="" alt="" class="w-full aspect-video object-cover rounded-xl bg-slate-200 dark:bg-forest-charcoal" />
+          <figcaption id="modalArticleCaption" class="text-[11px] text-slate-500 dark:text-slate-400 italic"></figcaption>
+        </figure>
+
+        <!-- Comfortable 15px-16px Article Body -->
+        <div id="modalArticleBody" class="space-y-4 text-slate-800 dark:text-slate-200 leading-[1.75] text-[15px] sm:text-base"></div>
+
+        <div id="modalArticleTags" class="pt-3 border-t border-line dark:border-forest-border flex flex-wrap gap-1.5"></div>
+
+        <!-- Reader Reactions -->
+        <div class="bg-alabaster dark:bg-forest-charcoal rounded-xl p-3.5 sm:p-5 border border-line dark:border-forest-border space-y-2.5">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-forest dark:text-gold-light">Reaksi Anda:</p>
+          <div id="readerReactionsBar" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Komentar Pembaca -->
+        <div class="space-y-3 pt-1">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="message-square" class="w-4 h-4 text-gold"></i>
+            <span>Komentar Pembaca</span>
+            <span id="commentCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gold-tint dark:bg-forest-charcoal text-forest dark:text-gold-light">0</span>
+          </h3>
+
+          <form onsubmit="submitArticleComment(event)" class="space-y-2 bg-alabaster dark:bg-forest-charcoal p-3.5 rounded-xl border border-line dark:border-forest-border">
+            <input id="commentAuthorInput" type="text" required placeholder="Nama Anda (misal: Kang Dedi)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-forest-card border border-line dark:border-forest-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
+            <textarea id="commentTextInput" rows="2" required placeholder="Tulis tanggapan santun Anda..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-forest-card border border-line dark:border-forest-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"></textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-1.5 rounded-lg bg-forest hover:bg-forest-hover text-white text-xs font-bold transition">Kirim</button>
+            </div>
+          </form>
+
+          <div id="articleCommentsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Berita Terkait -->
+        <div class="pt-4 border-t border-line dark:border-forest-border space-y-2.5 pb-6">
+          <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-forest dark:text-gold-light">Berita Terkait</h3>
+          <div id="relatedArticlesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D. LANDSCAPE VIDEO PLAYER MODAL (ISTIMEWA+) -->
+  <div id="videoModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeVideoModal()">
+    <div class="bg-forest-charcoal text-white w-full max-w-3xl rounded-2xl border border-gold/40 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="font-serif font-extrabold text-base tracking-wide">ISTIMEWA<span class="text-gold-light">+</span></span>
+          <span class="text-xs text-emerald-200/70">• Tayangan Pilihan Jabar</span>
+        </div>
+        <button onclick="closeVideoModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-red-600 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="relative aspect-video bg-black overflow-hidden">
+        <img id="videoModalThumb" src="" alt="Video Preview" class="w-full h-full object-cover opacity-80" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
+
+        <button onclick="toggleVideoPlay()" class="absolute inset-0 flex items-center justify-center group">
+          <div id="videoPlayIconWrap" class="w-16 h-16 rounded-full bg-forest/90 border-2 border-gold group-hover:scale-110 transition flex items-center justify-center shadow-xl">
+            <i data-lucide="pause" class="w-7 h-7 text-gold-light fill-current"></i>
+          </div>
+        </button>
+
+        <div class="absolute bottom-0 inset-x-0 p-4 space-y-2">
+          <div class="w-full h-1.5 bg-white/25 rounded-full overflow-hidden">
+            <div id="videoProgressBar" class="h-full bg-gold w-1/4 transition-all duration-300"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-emerald-100">
+            <div class="flex items-center gap-3">
+              <button onclick="toggleVideoPlay()" class="font-bold hover:text-gold-light" id="videoStatusText">Sedang Memutar...</button>
+              <span id="videoDurationLabel" class="text-emerald-200/70">04:32</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-gold/20 text-gold-light font-bold text-[10px] border border-gold/40">HD 1080p</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-2">
+        <h3 id="videoModalTitle" class="text-lg font-extrabold text-white"></h3>
+        <p id="videoModalDesc" class="text-sm text-emerald-100/75 leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- E. DEDICATED VERTICAL SHORTS MODAL PLAYER (9:16) -->
+  <div id="shortsModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeShortsModal()">
+    <div class="relative flex items-center gap-4">
+      <!-- Prev Short Button (Desktop) -->
+      <button onclick="stepShortVideo(-1)" aria-label="Short Sebelumnya" class="hidden sm:flex w-11 h-11 rounded-full bg-white/10 hover:bg-gold hover:text-forest-dark text-white items-center justify-center transition">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+
+      <!-- 9:16 Vertical Phone Frame -->
+      <div class="relative w-[320px] sm:w-[360px] h-[580px] sm:h-[640px] max-h-[88vh] rounded-3xl overflow-hidden bg-black border-2 border-gold/40 shadow-2xl">
+        <img id="shortsModalThumb" src="" alt="Jabar Short" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-black/40"></div>
+
+        <!-- Top Progress Bar & Close -->
+        <div class="absolute top-3 inset-x-3 space-y-2">
+          <div class="w-full h-1 bg-white/25 rounded-full overflow-hidden">
+            <div id="shortsProgressBar" class="h-full bg-gold w-1/3 transition-all duration-300"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full bg-forest/80 border border-gold/40 text-[10px] font-extrabold text-gold-light uppercase">Jabar Shorts</span>
+            <button onclick="closeShortsModal()" class="p-1.5 rounded-full bg-black/50 text-white hover:bg-red-600 transition">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Side Action Rail (Like, Share, Next/Prev mobile) -->
+        <div class="absolute right-3 bottom-28 flex flex-col items-center gap-4 text-white">
+          <button onclick="toggleShortLike()" class="flex flex-col items-center gap-1 group">
+            <div id="shortsLikeCircle" class="w-11 h-11 rounded-full bg-black/55 backdrop-blur-sm flex items-center justify-center border border-white/20 group-hover:scale-110 transition">
+              <i data-lucide="heart" class="w-5 h-5"></i>
+            </div>
+            <span id="shortsLikeCount" class="text-[11px] font-bold">1.2rb</span>
+          </button>
+
+          <button onclick="shareCurrentShort()" class="flex flex-col items-center gap-1 group">
+            <div class="w-11 h-11 rounded-full bg-black/55 backdrop-blur-sm flex items-center justify-center border border-white/20 group-hover:scale-110 transition">
+              <i data-lucide="share-2" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-bold">Bagikan</span>
+          </button>
+
+          <div class="flex sm:hidden flex-col gap-2 pt-2">
+            <button onclick="stepShortVideo(-1)" class="w-9 h-9 rounded-full bg-black/60 flex items-center justify-center border border-white/20">
+              <i data-lucide="chevron-up" class="w-4 h-4"></i>
+            </button>
+            <button onclick="stepShortVideo(1)" class="w-9 h-9 rounded-full bg-black/60 flex items-center justify-center border border-white/20">
+              <i data-lucide="chevron-down" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Caption Info -->
+        <div class="absolute bottom-4 left-4 right-16 text-white space-y-1.5">
+          <div class="flex items-center gap-2 text-[11px] text-gold-light font-bold">
+            <span id="shortsViewsLabel">48rb tayangan</span>
+            <span>•</span>
+            <span id="shortsDurationLabel">01:13</span>
+          </div>
+          <h3 id="shortsModalTitle" class="text-sm font-extrabold leading-snug"></h3>
+          <p id="shortsModalDesc" class="text-xs text-slate-300 line-clamp-2"></p>
+        </div>
+      </div>
+
+      <!-- Next Short Button (Desktop) -->
+      <button onclick="stepShortVideo(1)" aria-label="Short Berikutnya" class="hidden sm:flex w-11 h-11 rounded-full bg-white/10 hover:bg-gold hover:text-forest-dark text-white items-center justify-center transition">
+        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- F. LAPOR JABAR (CITIZEN JOURNALISM) MODAL WITH IMAGE PREVIEW -->
+  <div id="citizenModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('citizenModal')">
+    <div class="bg-white dark:bg-forest-card w-full max-w-md rounded-2xl shadow-2xl border border-line dark:border-forest-border p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-forest text-gold-light flex items-center justify-center">
+            <i data-lucide="megaphone" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Lapor Jabar</h3>
+            <p class="text-[11px] text-slate-500">Kirim laporan langsung ke meja redaksi</p>
+          </div>
+        </div>
+        <button onclick="closeModal('citizenModal')" class="p-1.5 rounded-lg bg-alabaster dark:bg-forest-charcoal hover:bg-line transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleCitizenSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold mb-1">Nama Pelapor</label>
+          <input type="text" required placeholder="Contoh: Kang Ridwan" class="w-full px-3 py-2 rounded-xl border border-line dark:border-forest-border bg-alabaster dark:bg-forest-charcoal text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Wilayah Jawa Barat</label>
+          <select class="w-full px-3 py-2 rounded-xl border border-line dark:border-forest-border bg-alabaster dark:bg-forest-charcoal text-sm focus:outline-none focus:ring-2 focus:ring-gold/50">
+            <option>Bandung Raya</option>
+            <option>Priangan Timur</option>
+            <option>Bodebek</option>
+            <option>Pantura</option>
+            <option>Ciayumajakuning</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Ringkasan Peristiwa</label>
+          <textarea rows="3" required placeholder="Tuliskan lokasi, waktu, dan detail peristiwa..." class="w-full px-3 py-2 rounded-xl border border-line dark:border-forest-border bg-alabaster dark:bg-forest-charcoal text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Lampiran Foto (Opsional)</label>
+          <input id="citizenPhotoInput" type="file" accept="image/*" onchange="previewCitizenPhoto(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gold-tint file:text-forest hover:file:bg-gold/30" />
+          <img id="citizenPhotoPreview" src="" alt="Pratinjau Foto" class="hidden mt-2 w-full h-32 object-cover rounded-xl border border-line dark:border-forest-border" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-forest hover:bg-forest-hover text-white font-extrabold text-sm transition shadow">
+          Kirim Laporan ke Redaksi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-6 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // =====================================================================
+    // 1. RICH JAWA BARAT NEWS, VIDEO, WEATHER & REGIONAL DATASET
+    // =====================================================================
+    const CATEGORIES = [
+      'HOME',
+      'BANDUNG RAYA',
+      'JABAR NEWS',
+      'PERSIB & BOLA',
+      'EKONOMI',
+      'WISATA & KULINER',
+      'TEKNOLOGI',
+      'CEK FAKTA',
+      'ISTIMEWA+'
+    ];
+
+    const TRENDING_TAGS = [
+      'Persib Bandung',
+      'Tol Getaci 2026',
+      'KCIC Whoosh',
+      'Wisata Pangandaran',
+      'UMKM Jabar',
+      'Kuliner Sunda',
+      'Cuaca Bandung Raya'
+    ];
+
+    const FEED_TABS = ['Semua', 'Terbaru', 'Pilihan Editor'];
+
+    const REGIONS = [
+      { name: 'Bandung Raya', cities: 'Bandung, Cimahi, KBB' },
+      { name: 'Priangan Timur', cities: 'Garut, Tasik, Ciamis, Pangandaran' },
+      { name: 'Bodebek', cities: 'Bogor, Depok, Bekasi' },
+      { name: 'Pantura', cities: 'Subang, Karawang, Purwakarta' },
+      { name: 'Ciayumajakuning', cities: 'Cirebon, Indramayu, Majalengka, Kuningan' }
+    ];
+
+    const WEATHER_DATA = {
+      Bandung: { temp: '23°C', cond: 'Berawan Sejuk', humidity: '78%', wind: '11 km/j', aqi: 42, aqiLabel: 'Baik', aqiColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300' },
+      Bogor: { temp: '24°C', cond: 'Hujan Ringan', humidity: '86%', wind: '14 km/j', aqi: 38, aqiLabel: 'Baik', aqiColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300' },
+      Bekasi: { temp: '31°C', cond: 'Cerah Berawan', humidity: '68%', wind: '16 km/j', aqi: 74, aqiLabel: 'Sedang', aqiColor: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300' },
+      Cirebon: { temp: '32°C', cond: 'Cerah Pesisir', humidity: '65%', wind: '19 km/j', aqi: 55, aqiLabel: 'Sedang', aqiColor: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300' },
+      Tasikmalaya: { temp: '25°C', cond: 'Cerah Sejuk', humidity: '75%', wind: '10 km/j', aqi: 34, aqiLabel: 'Sangat Baik', aqiColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300' }
+    };
+
+    // 14 Distinct, Authentic Jawa Barat News Articles
+    const ARTICLES = [
+      {
+        id: 'art-1',
+        title: 'Pemprov Jabar Percepat Pembangunan Tol Getaci dan Akses Wisata Priangan Timur',
+        category: 'PEMERINTAHAN',
+        region: 'Priangan Timur',
+        time: '18 menit lalu',
+        readTime: '4 mnt baca',
+        views: '42,8rb',
+        editorPick: true,
+        heroFeatured: true,
+        author: 'Deden Kurniawan',
+        excerpt: 'Konektivitas Gedebage–Tasikmalaya–Cilacap ditargetkan memangkas waktu tempuh Bandung menuju kawasan selatan Jawa Barat hingga 50 persen.',
+        image: 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1200&q=80',
+        caption: 'Panorama jaringan jalan bebas hambatan yang menghubungkan koridor selatan Jawa Barat. (Dok. jabaristimewa.id)',
+        pullQuote: 'Kehadiran Tol Getaci tidak hanya mengurai kemacetan kronis di jalur Nagreg dan Limbangan, tetapi juga membuka gerbang investasi wisata pantai selatan.',
+        tags: ['Tol Getaci 2026', 'Pemprov Jabar', 'Priangan Timur', 'Infrastruktur'],
+        body: [
+          'BANDUNG — Pemerintah Provinsi Jawa Barat terus mengakselerasi pembebasan lahan dan konstruksi proyek strategis nasional Tol Gedebage–Tasikmalaya–Cilacap (Getaci). Proyek ini diproyeksikan menjadi tulang punggung konektivitas baru bagi masyarakat Priangan Timur.',
+          'Koordinasi intensif bersama pemerintah kabupaten/kota mulai dari Garut, Tasikmalaya, Ciamis hingga Pangandaran menunjukkan progres signifikan sepanjang kuartal keempat 2026.',
+          'Selain jalur utama tol, Pemprov Jabar turut menyiapkan simpang susun yang terkoneksi langsung dengan akses wisata unggulan seperti Kawah Talaga Bodas, Kampung Naga, serta pesisir Pantai Pangandaran.',
+          'Pelaku usaha perhotelan dan UMKM di Tasikmalaya menyambut optimis langkah ini karena diyakini mampu mendongkrak kunjungan wisatawan akhir pekan dari Jabodetabek dan Bandung Raya.'
+        ]
+      },
+      {
+        id: 'art-2',
+        title: 'Persib Bandung Bungkam Persebaya 3-1 di GBLA, Maung Bandung Kokoh di Puncak Klasemen',
+        category: 'PERSIB & BOLA',
+        region: 'Bandung Raya',
+        time: '45 menit lalu',
+        readTime: '3 mnt baca',
+        views: '68,4rb',
+        editorPick: true,
+        heroFeatured: true,
+        author: 'Gilang Pratama',
+        excerpt: 'Gol spektakuler jarak jauh di babak kedua memastikan tiga poin penuh Persib di hadapan lebih dari 32 ribu Bobotoh yang memadati GBLA.',
+        image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+        caption: 'Atmosfer pertandingan kandang Persib Bandung di Stadion Gelora Bandung Lautan Api.',
+        pullQuote: 'Bermain di hadapan Bobotoh selalu memberi energi berlipat. Kami menjaga fokus hingga peluit akhir demi mengamankan puncak klasemen.',
+        tags: ['Persib Bandung', 'Liga 1', 'Bandung Raya'],
+        body: [
+          'BANDUNG — Persib Bandung tampil trengginas saat menjamu Persebaya Surabaya dalam lanjutan Liga 1 2026 di Stadion Gelora Bandung Lautan Api (GBLA). Maung Bandung sukses mengunci kemenangan meyakinkan 3-1.',
+          'Sejak peluit awal dibunyikan, skuad asuhan pelatih kepala langsung menerapkan tekanan tinggi dari sektor sayap. Gol pembuka lahir pada menit ke-19 melalui skema umpan silang terukur.',
+          'Memasuki babak kedua, tendangan roket dari luar kotak penalti menggandakan keunggulan sekaligus memicu gemuruh tribun Utara dan Timur GBLA.',
+          'Tambahan tiga poin ini memperkokoh posisi Persib Bandung di puncak klasemen sementara dengan koleksi 29 poin dari 12 pertandingan.'
+        ]
+      },
+      {
+        id: 'art-3',
+        title: 'KCIC Whoosh Tambah 8 Jadwal Kereta Akhir Pekan, Okupansi Stasiun Padalarang & Tegalluar Melonjak',
+        category: 'BANDUNG RAYA',
+        region: 'Bandung Raya',
+        time: '1 jam lalu',
+        readTime: '3 mnt baca',
+        views: '39,1rb',
+        editorPick: true,
+        heroFeatured: true,
+        author: 'Rina Rahmawati',
+        excerpt: 'Integrasi kereta pengumpan menuju Stasiun Bandung dan shuttle wisata Lembang semakin memudahkan mobilitas wisatawan Jakarta–Bandung.',
+        image: 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1200&q=80',
+        caption: 'Layanan kereta cepat modern rute Jakarta–Bandung yang beroperasi penuh di akhir pekan.',
+        pullQuote: 'Integrasi jadwal kereta feeder dan bus wisata membuat perjalanan dari pusat Jakarta menuju kawasan kuliner Bandung kini kurang dari satu jam.',
+        tags: ['KCIC Whoosh', 'Bandung Raya', 'Transportasi'],
+        body: [
+          'BANDUNG BARAT — PT KCIC resmi menambah delapan jadwal perjalanan ekstra Kereta Cepat Whoosh khusus akhir pekan guna mengakomodasi lonjakan penumpang rute Halim–Padalarang–Tegalluar.',
+          'Peningkatan layanan ini juga dibarengi perluasan area parkir terpadu serta penambahan armada shuttle gratis menuju pusat perbelanjaan dan destinasi wisata Bandung Raya.',
+          'Menurut catatan pengelola stasiun, lebih dari 28 ribu penumpang memanfaatkan layanan kereta cepat pada hari Sabtu kemarin dengan tingkat ketepatan waktu mencapai 99,4 persen.'
+        ]
+      },
+      {
+        id: 'art-4',
+        title: 'Ekspor Kopi Java Preanger dan Kerajinan Bambu Tasikmalaya Tembus Pasar Eropa',
+        category: 'EKONOMI & UMKM',
+        region: 'Priangan Timur',
+        time: '2 jam lalu',
+        readTime: '4 mnt baca',
+        views: '24,6rb',
+        editorPick: true,
+        author: 'Siti Nurhaliza',
+        excerpt: 'Sebanyak 18 ton biji kopi arabika dataran tinggi Priangan dan ratusan kontainer kriya bambu resmi dilepas menuju Belanda dan Jerman.',
+        image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=900&q=80',
+        caption: 'Biji kopi arabika Java Preanger hasil panen petani dataran tinggi Jawa Barat.',
+        pullQuote: 'Standar sertifikasi organik dan keberlanjutan menjadi kunci produk UMKM Jawa Barat menembus ritel premium Eropa.',
+        tags: ['UMKM Jabar', 'Ekonomi', 'Priangan Timur'],
+        body: [
+          'TASIKMALAYA — Produk unggulan UMKM Jawa Barat kembali mencatatkan prestasi gemilang di kancah internasional. Sebanyak 18 ton kopi arabika Java Preanger dan kerajinan anyaman bambu asal Tasikmalaya resmi diekspor ke Eropa.',
+          'Program pendampingan kurasi ekspor dari Dinas Perindustrian dan Perdagangan Jabar berhasil membantu petani serta perajin memenuhi standar sertifikasi organik Uni Eropa.',
+          'Para pelaku UMKM berharap kemudahan akses logistik melalui Pelabuhan Patimban di Subang semakin mempercepat pengiriman komoditas lokal ke pasar global.'
+        ]
+      },
+      {
+        id: 'art-5',
+        title: 'BMKG Peringatkan Potensi Hujan Lebat Disertai Angin Kencang di Bandung Raya & Bogor',
+        category: 'JABAR NEWS',
+        region: 'Bodebek',
+        time: '2 jam lalu',
+        readTime: '3 mnt baca',
+        views: '51,2rb',
+        editorPick: false,
+        author: 'Fajar Sidik',
+        excerpt: 'Masyarakat di kawasan perbukitan dan bantaran Sungai Citarum serta Ciliwung diminta meningkatkan kewaspadaan terhadap potensi genangan.',
+        image: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=900&q=80',
+        caption: 'Awan hujan menyelimuti kawasan pegunungan Jawa Barat pada sore hari.',
+        pullQuote: 'Posko siaga bencana di 27 kabupaten/kota telah disiagakan 24 jam penuh untuk mempercepat respons kebencanaan.',
+        tags: ['Cuaca Bandung Raya', 'BMKG', 'Bodebek'],
+        body: [
+          'BANDUNG — Stasiun Klimatologi BMKG Jawa Barat mengeluarkan peringatan dini cuaca ekstrem untuk sebagian wilayah Bandung Raya, Kabupaten Bogor, Sukabumi, dan Cianjur dalam tiga hari ke depan.',
+          'Pertumbuhan awan konvektif yang signifikan pada siang hingga sore hari berpotensi memicu hujan berintensitas sedang hingga lebat disertai petir dan angin kencang.',
+          'BPBD Jawa Barat mengimbau pengendara di jalur Puncak dan Lembang untuk berhati-hati terhadap potensi jalan licin serta kabut tebal.'
+        ]
+      },
+      {
+        id: 'art-6',
+        title: 'Pesona Baru Wisata Garut & Pangandaran: Ekowisata Pantai Selatan Makin Ramah Keluarga',
+        category: 'WISATA & KULINER',
+        region: 'Priangan Timur',
+        time: '3 jam lalu',
+        readTime: '4 mnt baca',
+        views: '33,7rb',
+        editorPick: true,
+        author: 'Nadia Putri',
+        excerpt: 'Penataan promenade tepi pantai, kawasan kuliner laut higienis, dan penginapan glamping kian menarik wisatawan lintas provinsi.',
+        image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80',
+        caption: 'Keindahan bentang alam pegunungan dan pesisir selatan Jawa Barat.',
+        pullQuote: 'Kolaborasi pengelola wisata lokal dan desa adat menghadirkan pengalaman liburan yang asri sekaligus memberdayakan ekonomi warga.',
+        tags: ['Wisata Pangandaran', 'Priangan Timur', 'Kuliner Sunda'],
+        body: [
+          'PANGANDARAN — Kawasan wisata pesisir selatan Jawa Barat mulai dari Santolo Garut hingga Pantai Barat Pangandaran tampil kian tertata rapi menyambut libur akhir tahun 2026.',
+          'Jalur pedestrian tepi pantai kini dilengkapi pencahayaan tematik, spot ramah disabilitas, serta sentra kuliner hasil laut yang mengutamakan kebersihan dan transparansi harga.',
+          'Tingkat hunian hotel dan glamping di kawasan Garut Selatan dan Pangandaran dilaporkan melonjak hingga 89 persen pada akhir pekan ini.'
+        ]
+      },
+      {
+        id: 'art-7',
+        title: 'Cek Fakta: Benarkah Tarif Kereta Cepat Whoosh Bandung–Jakarta Naik 30 Persen Mulai Desember?',
+        category: 'CEK FAKTA',
+        region: 'Bandung Raya',
+        time: '3 jam lalu',
+        readTime: '2 mnt baca',
+        views: '47,9rb',
+        editorPick: false,
+        author: 'Tim Cek Fakta JI',
+        excerpt: 'Beredar unggahan berantai di grup percakapan yang mengklaim kenaikan tarif permanen. Berikut hasil penelusuran resmi redaksi.',
+        image: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=80',
+        caption: 'Ilustrasi mobilitas perkotaan dan transportasi modern di Jawa Barat.',
+        pullQuote: 'Hasil verifikasi memastikan kabar kenaikan tarif permanen 30 persen adalah KELIRU; operator tetap menerapkan skema tarif dinamis.',
+        tags: ['Cek Fakta', 'KCIC Whoosh', 'Bandung Raya'],
+        body: [
+          'BANDUNG — Beredar tangkapan layar pesan berantai di media sosial yang mengklaim tarif Kereta Cepat Whoosh rute Tegalluar–Padalarang–Halim mengalami kenaikan permanen 30 persen.',
+          'Berdasarkan verifikasi Tim Cek Fakta jabaristimewa.id bersama manajemen operator resmi, informasi tersebut adalah KELIRU (Hoaks). Tarif tiket tetap mengikuti skema dinamis (dynamic pricing) sesuai jam sibuk dan akhir pekan.',
+          'Masyarakat diimbau selalu memeriksa harga resmi melalui kanal pemesanan terverifikasi dan tidak meneruskan informasi yang belum jelas sumbernya.'
+        ]
+      },
+      {
+        id: 'art-8',
+        title: 'Startup Agritech Asal Jatinangor Kembangkan Sensor AI untuk Petani Sayur Lembang',
+        category: 'TEKNO',
+        region: 'Bandung Raya',
+        time: '4 jam lalu',
+        readTime: '4 mnt baca',
+        views: '19,4rb',
+        editorPick: true,
+        author: 'Rina Rahmawati',
+        excerpt: 'Teknologi sensor kelembapan tanah dan prediksi cuaca mikro membantu petani hortikultura meningkatkan hasil panen hingga 35 persen.',
+        image: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=900&q=80',
+        caption: 'Lahan pertanian hortikultura modern di kawasan dataran tinggi Bandung Barat.',
+        pullQuote: 'Pertanian presisi berbasis AI bukan lagi monopoli korporasi besar, kini petani desa di Lembang dapat memantaunya lewat ponsel.',
+        tags: ['Tekno', 'UMKM Jabar', 'Bandung Raya'],
+        body: [
+          'SUMEDANG — Tim inovator muda alumni perguruan tinggi di Jatinangor meluncurkan perangkat sensor IoT berbasis kecerdasan buatan yang dirancang khusus untuk lahan hortikultura di Lembang dan Pangalengan.',
+          'Melalui aplikasi seluler berbahasa Indonesia dan Sunda, petani dapat memantau kadar unsur hara tanah, jadwal penyiraman otomatis, hingga estimasi harga pasar secara real-time.',
+          'Hingga November 2026, lebih dari 1.400 petani mitra di Jawa Barat telah mengadopsi sistem ini dan mencatatkan efisiensi biaya pupuk sebesar 22 persen.'
+        ]
+      },
+      {
+        id: 'art-9',
+        title: '5 Rekomendasi Kuliner Sunda Malam Legendaris di Sekitar Jalan Braga & Cibadak Bandung',
+        category: 'WISATA & KULINER',
+        region: 'Bandung Raya',
+        time: '5 jam lalu',
+        readTime: '5 mnt baca',
+        views: '35,8rb',
+        editorPick: true,
+        author: 'Nadia Putri',
+        excerpt: 'Dari nasi tutug oncom hangat, soto Bandung kuah bening, hingga wedang ronde jahe klasik yang selalu jadi buruan penikmat kuliner.',
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
+        caption: 'Sajian kuliner tradisional yang menggugah selera di pusat Kota Bandung.',
+        pullQuote: 'Sejuknya udara malam Kota Kembang berpadu sempurna dengan kehangatan rempah kuliner Sunda klasik.',
+        tags: ['Kuliner Sunda', 'Bandung Raya', 'Wisata'],
+        body: [
+          'BANDUNG — Menikmati sejuknya malam di Kota Bandung tak lengkap tanpa berburu kuliner legendaris di koridor Jalan Braga, Lengkong Kecil, hingga kawasan Cibadak.',
+          'Mulai dari nasi tutug oncom bakar dengan sambal goang, mie kocok kikil yang gurih, hingga wedang ronde jahe yang telah bertahan sejak dekade 1970-an siap memanjakan lidah.',
+          'Pengunjung disarankan datang lebih awal sekitar pukul 18.30 WIB pada akhir pekan agar dapat menikmati suasana dengan lebih leluasa.'
+        ]
+      },
+      {
+        id: 'art-10',
+        title: 'Pelabuhan Patimban Subang Catat Rekor Baru Ekspor Otomotif Kuartal IV 2026',
+        category: 'EKONOMI & UMKM',
+        region: 'Pantura',
+        time: '6 jam lalu',
+        readTime: '3 mnt baca',
+        views: '21,5rb',
+        editorPick: false,
+        author: 'Siti Nurhaliza',
+        excerpt: 'Aktivitas bongkar muat kendaraan di kawasan Rebana Metropolitan tumbuh 24 persen dibandingkan periode yang sama tahun lalu.',
+        image: 'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=900&q=80',
+        caption: 'Aktivitas logistik dan peti kemas di pelabuhan internasional koridor Pantura.',
+        pullQuote: 'Akses tol terintegrasi menuju kawasan industri Karawang–Subang menjadikan Patimban simpul ekspor paling efisien di Jawa.',
+        tags: ['Pantura', 'Ekonomi', 'UMKM Jabar'],
+        body: [
+          'SUBANG — Pelabuhan Internasional Patimban di Kabupaten Subang kembali membukukan rekor baru volume ekspor kendaraan bermotor roda empat tujuan Asia Tenggara dan Amerika Latin.',
+          'Penguatan akses jalan tol menuju kawasan industri Karawang, Purwakarta, dan Subang memangkas waktu distribusi logistik secara signifikan bagi pelaku manufaktur.',
+          'Pemerintah daerah optimistis pertumbuhan kawasan Rebana Metropolitan akan menyerap puluhan ribu tenaga kerja terampil asal Jawa Barat.'
+        ]
+      },
+      {
+        id: 'art-11',
+        title: 'Revitalisasi Alun-Alun Bogor dan Jalur Pedestrian Kebun Raya Rampung, Makin Ramah Difabel',
+        category: 'JABAR NEWS',
+        region: 'Bodebek',
+        time: '6 jam lalu',
+        readTime: '3 mnt baca',
+        views: '18,9rb',
+        editorPick: false,
+        author: 'Fajar Sidik',
+        excerpt: 'Pemkot Bogor menambahkan ubin pemandu, taman baca terbuka, serta penerangan hemat energi di sepanjang jalur pejalan kaki pusat kota.',
+        image: 'https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=900&q=80',
+        caption: 'Ruang terbuka hijau dan jalur pedestrian yang asri di pusat Kota Bogor.',
+        pullQuote: 'Ruang publik yang inklusif adalah hak setiap warga, mulai dari anak-anak, lansia, hingga penyandang disabilitas.',
+        tags: ['Bodebek', 'Pemerintahan', 'Infrastruktur'],
+        body: [
+          'BOGOR — Wajah pusat Kota Bogor kini tampil semakin rapi dan inklusif setelah rampungnya proyek revitalisasi Alun-Alun Bogor dan jalur pedestrian yang mengelilingi Kebun Raya Bogor.',
+          'Fasilitas baru mencakup jalur khusus penyandang disabilitas, bangku taman ergonomis, serta titik isi ulang air minum gratis bagi pejalan kaki dan pelari pagi.',
+          'Warga menyambut antusias perubahan ini dan berharap kebersihan ruang publik terus dijaga bersama.'
+        ]
+      },
+      {
+        id: 'art-12',
+        title: 'Pengrajin Batik Mega Mendung Cirebon Hadirkan Koleksi Pewarna Alami Ramah Lingkungan',
+        category: 'EKONOMI & UMKM',
+        region: 'Ciayumajakuning',
+        time: '7 jam lalu',
+        readTime: '4 mnt baca',
+        views: '16,2rb',
+        editorPick: true,
+        author: 'Hendra Wijaya',
+        excerpt: 'Menggunakan ekstrak daun mangga, kulit manggis, dan kayu secang, batik khas pesisir Jabar ini diminati desainer ibu kota.',
+        image: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=80',
+        caption: 'Koleksi kain tradisional dan fesyen berkelanjutan karya perajin Cirebon.',
+        pullQuote: 'Inovasi pewarna organik menjaga kelestarian sungai sekaligus mengangkat nilai jual Batik Trusmi di pasar internasional.',
+        tags: ['Ciayumajakuning', 'UMKM Jabar', 'Budaya'],
+        body: [
+          'CIREBON — Sentra Batik Trusmi di Kabupaten Cirebon terus berinovasi menjawab tren fesyen berkelanjutan dengan meluncurkan lini Batik Mega Mendung berbahan pewarna alami.',
+          'Proses pewarnaan dari bahan organik menghasilkan gradasi warna lembut yang khas sekaligus mengurangi limbah cair di lingkungan pengrajin.',
+          'Koleksi ini mendapat apresiasi tinggi dalam pameran kerajinan nasional dan mulai dipesan oleh butik di Jakarta, Bali, hingga Singapura.'
+        ]
+      },
+      {
+        id: 'art-13',
+        title: 'Pemprov Jabar Luncurkan Beasiswa Talenta Digital untuk 5.000 Mahasiswa & Pelajar SMK',
+        category: 'PEMERINTAHAN',
+        region: 'Bandung Raya',
+        time: '8 jam lalu',
+        readTime: '3 mnt baca',
+        views: '29,3rb',
+        editorPick: false,
+        author: 'Deden Kurniawan',
+        excerpt: 'Program Jabar Future Leaders 2026 memperluas kuota khusus bidang kecerdasan buatan, keamanan siber, dan kewirausahaan digital.',
+        image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80',
+        caption: 'Generasi muda Jawa Barat mengikuti program pelatihan talenta digital.',
+        pullQuote: 'Investasi terbaik untuk Jawa Barat Istimewa adalah menyiapkan generasi mudanya menguasai teknologi masa depan.',
+        tags: ['Pemprov Jabar', 'Tekno', 'Pendidikan'],
+        body: [
+          'BANDUNG — Pemerintah Provinsi Jawa Barat resmi membuka pendaftaran Beasiswa Talenta Digital 2026 yang menyasar 5.000 mahasiswa berprestasi dan siswa SMK di 27 kabupaten/kota.',
+          'Program ini menggandeng perguruan tinggi ternama di Bandung serta perusahaan teknologi nasional untuk menyediakan kurikulum berbasis proyek industri nyata.',
+          'Pendaftaran dilakukan secara daring tanpa dipungut biaya mulai pekan depan melalui portal resmi Dinas Pendidikan Jawa Barat.'
+        ]
+      },
+      {
+        id: 'art-14',
+        title: 'Festival Budaya Sunda 2026 di Cirebon & Garut Angkat Kolaborasi Angklung dan Tarling',
+        category: 'JABAR NEWS',
+        region: 'Ciayumajakuning',
+        time: '9 jam lalu',
+        readTime: '3 mnt baca',
+        views: '22,1rb',
+        editorPick: false,
+        author: 'Hendra Wijaya',
+        excerpt: 'Ribuan seniman muda dan pelajar berpartisipasi dalam pagelaran seni kolosal yang memadukan tradisi Priangan dan pesisir utara.',
+        image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80',
+        caption: 'Kemeriahan panggung festival budaya dan seni pertunjukan Jawa Barat.',
+        pullQuote: 'Perpaduan harmonis angklung Priangan dan tarling pesisir menunjukkan kekayaan budaya Jawa Barat yang inklusif.',
+        tags: ['Ciayumajakuning', 'Budaya', 'Pemprov Jabar'],
+        body: [
+          'CIREBON — Panggung Festival Budaya Jawa Barat 2026 sukses menyedot perhatian ribuan penonton dengan menampilkan kolaborasi spektakuler antara orkestra angklung Sunda, tari topeng Cirebon, dan musik tarling modern.',
+          'Acara ini bertujuan memperkenalkan warisan leluhur kepada generasi muda melalui pendekatan audio-visual yang segar.',
+          'Selain pertunjukan panggung, tersedia pula pasar kuliner tradisional yang menghadirkan empal gentong, tahu gejrot, hingga surabi oncom.'
+        ]
+      }
+    ];
+
+    // ISTIMEWA+ Featured Spotlight Videos (3 Switchable Videos)
+    const SPOTLIGHT_VIDEOS = [
+      {
+        id: 'spot-1',
+        tag: 'PERSIB & BOLA',
+        title: 'Highlight Persib Vs Persebaya 3-1: Gol Roket & Gemuruh 32 Ribu Bobotoh di GBLA',
+        duration: '04:32',
+        views: '184rb tayangan',
+        thumb: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
+        desc: 'Saksikan rangkuman gol indah, analisis taktik babak kedua, dan selebrasi emosional skuad Maung Bandung langsung dari Stadion Gelora Bandung Lautan Api.'
+      },
+      {
+        id: 'spot-2',
+        tag: 'INFRASTRUKTUR',
+        title: 'Pantauan Udara Progres Tol Getaci & Simpang Susun Garut Utara Akhir 2026',
+        duration: '03:18',
+        views: '92rb tayangan',
+        thumb: 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1200&q=80',
+        desc: 'Laporan visual eksklusif dari udara memperlihatkan kesiapan jalur strategis yang bakal memangkas waktu tempuh Bandung menuju Priangan Timur.'
+      },
+      {
+        id: 'spot-3',
+        tag: 'WISATA & KULINER',
+        title: 'Menjelajah Surga Tersembunyi Pesisir Pangandaran & Kuliner Sunda Legendaris',
+        duration: '05:05',
+        views: '76rb tayangan',
+        thumb: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80',
+        desc: 'Rekomendasi rute liburan akhir pekan paling berkesan di Jawa Barat lengkap dengan ulasan kuliner lokal favorit wisatawan.'
+      }
+    ];
+
+    // Jabar Shorts Vertical 9:16 Videos
+    const SHORT_VIDEOS = [
+      {
+        id: 'short-1',
+        title: 'Detik-Detik Gol Jarak Jauh Persib yang Bikin GBLA Bergemuruh!',
+        duration: '00:54',
+        views: '112rb',
+        likes: 4820,
+        thumb: 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=600&q=80',
+        desc: 'Momen tak terlupakan saat tendangan keras menit ke-67 menggetarkan jala lawan di GBLA.'
+      },
+      {
+        id: 'short-2',
+        title: 'Kabut Pagi Syahdu di Kebun Teh Rancabali Ciwidey, Sejuknya 17°C',
+        duration: '01:08',
+        views: '84rb',
+        likes: 3150,
+        thumb: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80',
+        desc: 'Pemandangan hijau kebun teh Bandung Selatan yang menenangkan untuk melepas penat.'
+      },
+      {
+        id: 'short-3',
+        title: '500 Penari Jaipong Tampil Kolosal di Pelataran Gedung Sate Bandung',
+        duration: '01:32',
+        views: '69rb',
+        likes: 2740,
+        thumb: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80',
+        desc: 'Kolaborasi pelajar se-Jawa Barat dalam memperingati festival seni tradisional Sunda.'
+      },
+      {
+        id: 'short-4',
+        title: 'Berburu Surabi Oncom & Bandrek Hangat di Kawasan Braga Malam Hari',
+        duration: '01:15',
+        views: '95rb',
+        likes: 4120,
+        thumb: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80',
+        desc: 'Jajanan tradisional legendaris yang selalu antre saat akhir pekan di Kota Bandung.'
+      },
+      {
+        id: 'short-5',
+        title: 'Melihat Proses Sangrai Kopi Java Preanger Siap Ekspor ke Belanda',
+        duration: '01:41',
+        views: '53rb',
+        likes: 1890,
+        thumb: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=600&q=80',
+        desc: 'Aroma khas kopi dataran tinggi Priangan yang memikat pasar specialty coffee Eropa.'
+      },
+      {
+        id: 'short-6',
+        title: 'Wajah Baru Jalur Pedestrian Kebun Raya Bogor yang Makin Asri',
+        duration: '00:59',
+        views: '61rb',
+        likes: 2290,
+        thumb: 'https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=600&q=80',
+        desc: 'Fasilitas pejalan kaki ramah difabel dan ruang hijau nyaman di jantung Kota Hujan.'
+      }
+    ];
+
+    // =====================================================================
+    // 2. APPLICATION STATE (WITH LOCALSTORAGE PERSISTENCE)
+    // =====================================================================
+    const safeParse = (key, fallback) => {
+      try {
+        const val = localStorage.getItem(key);
+        return val ? JSON.parse(val) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+
+    const state = {
+      activeCategory: 'HOME',
+      activeFeedTab: 'Semua',
+      activeRegion: 'Semua Wilayah',
+      searchQuery: '',
+      viewMode: 'list', // 'list' | 'grid'
+      visibleFeedCount: 8,
+      heroIndex: 0,
+      heroAutoPlay: true,
+      heroTimer: null,
+      featuredSpotlightId: 'spot-1',
+      activeWeatherCity: 'Bandung',
+      savedIds: safeParse('ji_saved_v2', ['art-1', 'art-2']),
+      reactions: safeParse('ji_reactions_v2', {}),
+      comments: safeParse('ji_comments_v2', {
+        'art-1': [
+          { author: 'Kang Asep (Garut)', text: 'Alhamdulillah, semoga Tol Getaci cepat rampung biar ke Bandung tidak macet lagi di Nagreg.', time: '10 menit lalu' }
+        ],
+        'art-2': [
+          { author: 'Teh Rini (Bobotoh Cimahi)', text: 'Mantap pisan Maung Bandung! Gol babak keduanya kelas dunia!', time: '22 menit lalu' }
+        ]
+      }),
+      likedShorts: safeParse('ji_liked_shorts_v2', []),
+      currentArticleId: null,
+      currentShortIndex: 0,
+      readerFontSize: 'base',
+      isSpeaking: false,
+      videoPlaying: true,
+      videoProgressInterval: null,
+      shortsProgressInterval: null
+    };
+
+    // Helper for reliable placeholder fallback
+    const getFallbackImg = (text) =>
+      `https://placehold.co/800x450/13522D/DFB45F?text=${encodeURIComponent(text || 'Jabar+Istimewa')}`;
+
+    // =====================================================================
+    // 3. INITIALIZATION & GLOBAL LISTENERS
+    // =====================================================================
+    function initApp() {
+      // Restore Dark Mode
+      const savedTheme = localStorage.getItem('ji_theme_v2');
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+      updateThemeLabel();
+
+      renderBreakingTicker();
+      renderCategoryNav();
+      renderTrendingTags();
+      renderHeroSection();
+      startHeroAutoPlay();
+      renderTerpopuler();
+      renderSpotlightBanner();
+      renderShortVideos();
+      renderFeedTabs();
+      updateViewModeButtons();
+      renderNewsFeed(false);
+      renderWeatherWidget();
+      renderSidebarRegions();
+      updateSavedBadges();
+      renderOverlayTrendingChips();
+
+      bindGlobalEvents();
+      lucide.createIcons();
+    }
+
+    function bindGlobalEvents() {
+      // Scroll listener for compact header & Back-to-Top button
+      const header = document.getElementById('mainHeader');
+      const backToTopBtn = document.getElementById('backToTopBtn');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 60) {
+          header.classList.add('is-scrolled');
+        } else {
+          header.classList.remove('is-scrolled');
+        }
+        if (window.scrollY > 420) {
+          backToTopBtn.classList.remove('hidden');
+        } else {
+          backToTopBtn.classList.add('hidden');
+        }
+      }, { passive: true });
+
+      // Keyboard shortcuts: '/' opens search overlay, 'Escape' closes active modals/overlays
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+        if (e.key === '/' && !isTyping) {
+          e.preventDefault();
+          openSearchOverlay();
+        } else if (e.key === 'Escape') {
+          closeSearchOverlay();
+          closeSavedDrawer();
+          closeRegionSheet();
+          closeArticleModal();
+          closeVideoModal();
+          closeShortsModal();
+          closeModal('citizenModal');
+        }
+      });
+
+      // Overlay Search live input
+      const overlayInput = document.getElementById('overlaySearchInput');
+      overlayInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        document.getElementById('clearSearchBtn').classList.toggle('hidden', val.trim() === '');
+        renderOverlaySearchResults(val);
+      });
+      overlayInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyOverlaySearchToFeed();
+        }
+      });
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('ji_theme_v2', isDark ? 'dark' : 'light');
+      updateThemeLabel();
+      showToast(isDark ? 'Mode Gelap Hutan diaktifkan' : 'Mode Terang Alabaster diaktifkan');
+    }
+
+    function updateThemeLabel() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const label = document.getElementById('themeLabelText');
+      if (label) label.textContent = isDark ? 'Terang' : 'Gelap';
+    }
+
+    // =====================================================================
+    // 4. TOP UTILITY TICKER, NAV & TRENDING
+    // =====================================================================
+    function renderBreakingTicker() {
+      const items = ARTICLES.slice(0, 6);
+      const markup = items.map((art) => `
+        <button onclick="openArticleModal('${art.id}')" class="inline-flex items-center gap-2 hover:text-gold-light transition whitespace-nowrap">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+          <span>${art.title}</span>
+        </button>
+      `).join('');
+      // Duplicate for seamless infinite loop
+      document.getElementById('breakingTickerTrack').innerHTML = markup + markup;
+    }
+
+    function renderCategoryNav() {
+      const container = document.getElementById('categoryNavList');
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = state.activeCategory === cat;
+        return `
+          <li class="shrink-0 snap-start h-full flex items-center">
+            <button
+              onclick="selectCategory('${cat}')"
+              class="relative h-full px-2.5 sm:px-3 uppercase flex items-center transition-colors ${
+                isActive
+                  ? 'text-forest dark:text-gold-light'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-forest dark:hover:text-gold-light'
+              }"
+            >
+              ${cat}
+              <span class="absolute bottom-0 left-1.5 right-1.5 h-[2.5px] rounded-t-full bg-forest dark:bg-gold transition-transform duration-200 origin-center ${isActive ? 'scale-x-100' : 'scale-x-0'}"></span>
+            </button>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderTrendingTags() {
+      const container = document.getElementById('trendingTagsContainer');
+      container.innerHTML = TRENDING_TAGS.map((tag) => `
+        <button
+          onclick="applyTrendingTag('${tag}')"
+          class="snap-start px-2.5 py-1 rounded-full bg-white dark:bg-forest-charcoal border border-gold/30 dark:border-forest-border text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-forest hover:text-white hover:border-forest dark:hover:bg-gold dark:hover:text-forest-dark transition whitespace-nowrap"
+        >
+          #${tag}
+        </button>
+      `).join('');
+    }
+
+    // =====================================================================
+    // 5. HERO CAROUSEL, COMPACT SUB-HEADLINES & TERPOPULER
+    // =====================================================================
+    function getHeroArticles() {
+      return ARTICLES.filter((a) => a.heroFeatured);
+    }
+
+    function renderHeroSection() {
+      const heroList = getHeroArticles();
+      const art = heroList[state.heroIndex] || ARTICLES[0];
+
+      document.getElementById('heroSlideStage').innerHTML = `
+        <article onclick="openArticleModal('${art.id}')" class="group">
+          <div class="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-forest-dark">
+            <img
+              src="${art.image}"
+              onerror="this.src='${getFallbackImg(art.category)}'"
+              alt="${art.title}"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+            <div class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 flex items-center gap-1.5">
+              <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded bg-gold text-forest-dark text-[9.5px] sm:text-[11px] font-extrabold uppercase tracking-wider">Headline</span>
+              <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded bg-forest/90 backdrop-blur-sm text-white text-[9.5px] sm:text-[11px] font-bold">${art.category}</span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-14 sm:bottom-4 sm:left-5 sm:right-24 text-white">
+              <div class="flex items-center gap-1.5 text-[10.5px] sm:text-xs text-emerald-100/90 font-semibold mb-1">
+                <span class="text-gold-light uppercase">${art.region}</span>
+                <span>•</span>
+                <span>${art.time}</span>
+              </div>
+              <h1 class="text-[17px] sm:text-2xl md:text-[27px] font-extrabold leading-snug drop-shadow line-clamp-2 group-hover:text-gold-light transition-colors">
+                ${art.title}
+              </h1>
+            </div>
+          </div>
+          <div class="hidden sm:block px-5 py-3 bg-white dark:bg-forest-card">
+            <p class="text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+              ${art.excerpt}
+            </p>
+          </div>
+        </article>
+      `;
+
+      // Minimalist Dot Indicators
+      document.getElementById('heroDotsContainer').innerHTML = heroList.map((_, idx) => `
+        <button
+          onclick="goToHeroSlide(${idx}, event)"
+          aria-label="Slide ${idx + 1}"
+          class="h-1.5 rounded-full transition-all duration-300 ${
+            idx === state.heroIndex ? 'w-5 bg-gold' : 'w-1.5 bg-white/55 hover:bg-white'
+          }"
+        ></button>
+      `).join('');
+
+      // 3 Sub-Headlines: Compact list w/ right thumbnail on mobile, 3-col grid on desktop
+      const subArticles = [ARTICLES[3], ARTICLES[5], ARTICLES[7]];
+      document.getElementById('subHeadlinesGrid').innerHTML = subArticles.map((sub) => `
+        <article onclick="openArticleModal('${sub.id}')" class="p-3 sm:p-4 cursor-pointer hover:bg-gold-tint/60 dark:hover:bg-forest-border/40 transition group flex sm:block items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">
+              <span class="text-forest dark:text-gold-light font-bold uppercase">${sub.region}</span>
+              <span>•</span>
+              <span>${sub.time}</span>
+            </div>
+            <h2 class="mt-1 text-[13px] sm:text-sm font-bold leading-snug text-slate-800 dark:text-slate-100 group-hover:text-forest dark:group-hover:text-gold-light transition-colors line-clamp-2">
+              ${sub.title}
+            </h2>
+          </div>
+          <img
+            src="${sub.image}"
+            onerror="this.src='${getFallbackImg('JI')}'"
+            alt="${sub.title}"
+            class="sm:hidden w-16 h-12 rounded-md object-cover shrink-0 bg-forest-dark"
+          />
+        </article>
+      `).join('');
+    }
+
+    function stepHeroSlide(delta, e) {
+      if (e) e.stopPropagation();
+      const len = getHeroArticles().length;
+      state.heroIndex = (state.heroIndex + delta + len) % len;
+      renderHeroSection();
+    }
+
+    function goToHeroSlide(index, e) {
+      if (e) e.stopPropagation();
+      state.heroIndex = index;
+      renderHeroSection();
+    }
+
+    function startHeroAutoPlay() {
+      clearInterval(state.heroTimer);
+      if (!state.heroAutoPlay) return;
+      state.heroTimer = setInterval(() => {
+        stepHeroSlide(1);
+      }, 6500);
+    }
+
+    function toggleHeroAutoPlay(e) {
+      if (e) e.stopPropagation();
+      state.heroAutoPlay = !state.heroAutoPlay;
+      const btn = document.getElementById('heroAutoPlayToggle');
+      btn.innerHTML = `<i data-lucide="${state.heroAutoPlay ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>`;
+      lucide.createIcons();
+      if (state.heroAutoPlay) startHeroAutoPlay();
+      else clearInterval(state.heroTimer);
+    }
+
+    function renderTerpopuler() {
+      const top5 = [ARTICLES[1], ARTICLES[4], ARTICLES[6], ARTICLES[0], ARTICLES[8]];
+      document.getElementById('terpopulerList').innerHTML = top5.map((art, idx) => `
+        <li onclick="openArticleModal('${art.id}')" class="py-2.5 sm:py-3.5 first:pt-0.5 last:pb-0 flex items-start gap-3 cursor-pointer group">
+          <span class="rank-numeral text-2xl sm:text-[40px] w-6 sm:w-8 text-center shrink-0 select-none pt-0.5">${idx + 1}</span>
+          <div class="space-y-0.5 sm:space-y-1 min-w-0 flex-1">
+            <h3 class="text-[13.5px] sm:text-sm font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-forest dark:group-hover:text-gold-light transition-colors line-clamp-2">
+              ${art.title}
+            </h3>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">
+              <span class="text-gold font-bold uppercase">${art.category}</span>
+              <span>•</span>
+              <span>${art.time}</span>
+              <span class="hidden sm:inline">• ${art.views}</span>
+            </div>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    // =====================================================================
+    // 6. ISTIMEWA+ SPOTLIGHT & COMPACT JABAR SHORTS
+    // =====================================================================
+    // 6. ISTIMEWA+ SPOTLIGHT & JABAR SHORTS
+    // =====================================================================
+    function renderSpotlightBanner() {
+      const active = SPOTLIGHT_VIDEOS.find((v) => v.id === state.featuredSpotlightId) || SPOTLIGHT_VIDEOS[0];
+      const img = document.getElementById('spotlightImg');
+      img.src = active.thumb;
+      img.onerror = () => { img.src = getFallbackImg('ISTIMEWA+'); };
+
+      document.getElementById('spotlightTag').textContent = active.tag;
+      document.getElementById('spotlightTitle').textContent = active.title;
+      document.getElementById('spotlightDesc').textContent = active.desc;
+      document.getElementById('spotlightDurationViews').textContent = `Durasi ${active.duration} • ${active.views}`;
+
+      document.getElementById('spotlightSwitcherList').innerHTML = SPOTLIGHT_VIDEOS.map((vid) => {
+        const isSelected = vid.id === state.featuredSpotlightId;
+        return `
+          <button
+            onclick="switchSpotlightVideo('${vid.id}')"
+            class="text-left rounded-xl overflow-hidden border transition group ${
+              isSelected
+                ? 'border-gold ring-2 ring-gold/40 bg-white/10'
+                : 'border-white/15 bg-black/25 hover:border-gold/60'
+            }"
+          >
+            <div class="relative aspect-video overflow-hidden">
+              <img src="${vid.thumb}" onerror="this.src='${getFallbackImg('Video')}'" alt="${vid.title}" class="w-full h-full object-cover group-hover:scale-105 transition" />
+              <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-bold text-gold-light">${vid.duration}</span>
+            </div>
+            <p class="p-1.5 text-[10px] font-bold leading-tight text-emerald-50 line-clamp-2">${vid.title}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchSpotlightVideo(videoId) {
+      state.featuredSpotlightId = videoId;
+      renderSpotlightBanner();
+    }
+
+    function renderShortVideos() {
+      document.getElementById('shortVideosCarousel').innerHTML = SHORT_VIDEOS.map((vid, idx) => `
+        <article
+          onclick="openShortsModal(${idx})"
+          class="snap-start relative w-[124px] sm:w-[158px] aspect-[9/16] rounded-xl sm:rounded-2xl overflow-hidden shrink-0 cursor-pointer group bg-forest-dark shadow-2xs border border-line dark:border-forest-border"
+        >
+          <img
+            src="${vid.thumb}"
+            onerror="this.src='${getFallbackImg('Jabar+Shorts')}'"
+            alt="${vid.title}"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/92 via-black/20 to-transparent"></div>
+
+          <div class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-forest/85 border border-gold/40 text-[9px] font-extrabold text-gold-light">
+            Ji+
+          </div>
+          <div class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/60 text-[9.5px] font-bold text-white">
+            ${vid.duration}
+          </div>
+
+          <div class="absolute bottom-2.5 inset-x-2.5">
+            <h3 class="text-[11px] sm:text-xs font-bold text-white leading-snug line-clamp-2 drop-shadow">
+              ${vid.title}
+            </h3>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function scrollShortVideos(amount) {
+      document.getElementById('shortVideosCarousel').scrollBy({ left: amount, behavior: 'smooth' });
+    }
+
+    // =====================================================================
+    // 7. MAIN NEWS FEED, SKELETON SHIMMER, LIST/GRID & LAPORAN KHUSUS
+    // =====================================================================
+    function renderFeedTabs() {
+      document.getElementById('feedTabsContainer').innerHTML = FEED_TABS.map((tab) => {
+        const active = state.activeFeedTab === tab;
+        return `
+          <button
+            onclick="selectFeedTab('${tab}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${
+              active
+                ? 'bg-forest text-white shadow-xs'
+                : 'bg-alabaster dark:bg-forest-charcoal text-slate-600 dark:text-slate-300 hover:bg-gold-tint dark:hover:bg-forest-border'
+            }"
+          >
+            ${tab}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateViewModeButtons() {
+      const listBtn = document.getElementById('viewListBtn');
+      const gridBtn = document.getElementById('viewGridBtn');
+      const activeCls = 'bg-forest text-gold-light shadow-xs';
+      const inactiveCls = 'text-slate-500 dark:text-slate-400 hover:text-forest';
+      listBtn.className = `p-1.5 rounded-lg transition ${state.viewMode === 'list' ? activeCls : inactiveCls}`;
+      gridBtn.className = `p-1.5 rounded-lg transition ${state.viewMode === 'grid' ? activeCls : inactiveCls}`;
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      updateViewModeButtons();
+      renderNewsFeed(true);
+    }
+
+    function selectFeedTab(tab) {
+      state.activeFeedTab = tab;
+      state.visibleFeedCount = 8;
+      renderFeedTabs();
+      renderNewsFeed(true);
+    }
+
+    function selectFeedRegion(region) {
+      state.activeRegion = region;
+      state.visibleFeedCount = 8;
+      document.getElementById('regionSelectDropdown').value = region;
+      renderSidebarRegions();
+      renderNewsFeed(true);
+    }
+
+    function getFilteredArticles() {
+      return ARTICLES.filter((art) => {
+        // Category nav filter with alias mapping
+        let catMatch = true;
+        if (state.activeCategory !== 'HOME' && state.activeCategory !== 'ISTIMEWA+') {
+          if (state.activeCategory === 'EKONOMI') catMatch = art.category === 'EKONOMI & UMKM';
+          else if (state.activeCategory === 'TEKNOLOGI') catMatch = art.category === 'TEKNO';
+          else catMatch = art.category === state.activeCategory;
+        }
+        // Feed Tab filter
+        let tabMatch = true;
+        if (state.activeFeedTab === 'Pilihan Editor') tabMatch = !!art.editorPick;
+
+        // Region filter
+        let regMatch = state.activeRegion === 'Semua Wilayah' || art.region === state.activeRegion;
+
+        // Search query filter
+        let searchMatch = true;
+        if (state.searchQuery.trim() !== '') {
+          const q = state.searchQuery.toLowerCase();
+          searchMatch =
+            art.title.toLowerCase().includes(q) ||
+            art.excerpt.toLowerCase().includes(q) ||
+            art.category.toLowerCase().includes(q) ||
+            art.region.toLowerCase().includes(q) ||
+            art.tags.some((t) => t.toLowerCase().includes(q));
+        }
+
+        return catMatch && tabMatch && regMatch && searchMatch;
+      });
+    }
+
+    function renderSkeletonShimmer() {
+      const container = document.getElementById('newsFeedContainer');
+      const isDesktopGrid = state.viewMode === 'grid' && window.innerWidth >= 640;
+      container.className = isDesktopGrid ? 'grid grid-cols-2 gap-4' : 'bg-white dark:bg-forest-card rounded-xl sm:rounded-2xl border border-line dark:border-forest-border divide-y divide-line dark:divide-forest-border';
+      container.innerHTML = Array.from({ length: 4 }).map(() => `
+        <div class="p-3.5 sm:p-4 flex items-center gap-3.5">
+          <div class="flex-1 space-y-2">
+            <div class="h-3 w-1/3 rounded skeleton-shimmer"></div>
+            <div class="h-4 w-11/12 rounded skeleton-shimmer"></div>
+            <div class="h-3 w-2/3 rounded skeleton-shimmer"></div>
+          </div>
+          <div class="w-[104px] h-[74px] sm:w-48 sm:h-28 rounded-lg skeleton-shimmer shrink-0"></div>
+        </div>
+      `).join('');
+    }
+
+    function renderNewsFeed(withShimmer = false) {
+      if (withShimmer) {
+        renderSkeletonShimmer();
+        setTimeout(() => executeRenderNewsFeed(), 240);
+      } else {
+        executeRenderNewsFeed();
+      }
+    }
+
+    function executeRenderNewsFeed() {
+      const container = document.getElementById('newsFeedContainer');
+      const emptyState = document.getElementById('emptyFeedState');
+      const loadMoreWrapper = document.getElementById('loadMoreWrapper');
+      const activeFilterBar = document.getElementById('activeFilterBar');
+      const activeFilterLabel = document.getElementById('activeFilterLabel');
+      const feedHeading = document.getElementById('feedHeading');
+
+      const filtered = getFilteredArticles();
+
+      const hasFilter = state.activeCategory !== 'HOME' || state.activeRegion !== 'Semua Wilayah' || state.searchQuery.trim() !== '';
+      if (hasFilter) {
+        activeFilterBar.classList.remove('hidden');
+        activeFilterBar.classList.add('flex');
+        const parts = [];
+        if (state.activeCategory !== 'HOME') parts.push(state.activeCategory);
+        if (state.activeRegion !== 'Semua Wilayah') parts.push(state.activeRegion);
+        if (state.searchQuery.trim() !== '') parts.push(`"${state.searchQuery}"`);
+        activeFilterLabel.textContent = parts.join(' • ');
+        feedHeading.textContent = `Hasil Berita (${filtered.length})`;
+      } else {
+        activeFilterBar.classList.add('hidden');
+        activeFilterBar.classList.remove('flex');
+        feedHeading.textContent = state.activeFeedTab === 'Semua' ? 'Berita Terbaru' : state.activeFeedTab;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        loadMoreWrapper.classList.add('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      const toDisplay = filtered.slice(0, state.visibleFeedCount);
+      const isDesktopGrid = state.viewMode === 'grid';
+
+      // Compact Mid-Feed Laporan Khusus Card
+      const laporanKhususCard = `
+        <article onclick="openArticleModal('art-1')" class="${isDesktopGrid ? 'sm:col-span-2' : ''} bg-gold-tint dark:bg-[#17231B] rounded-xl sm:rounded-2xl border-l-4 border-gold border-y border-r border-gold/30 p-3.5 sm:p-5 cursor-pointer group hover:shadow-sm transition my-3 sm:my-0">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+            <div class="space-y-1 flex-1 min-w-0">
+              <div class="inline-flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-forest text-gold-light text-[9.5px] font-extrabold uppercase tracking-wider">Laporan Khusus</span>
+                <span class="text-[11px] font-bold text-gold">Editorial Jabar</span>
+              </div>
+              <h3 class="font-serif text-base sm:text-xl font-extrabold text-forest-dark dark:text-gold-light leading-snug group-hover:underline">
+                Peta Baru Konektivitas Selatan Jawa Barat: Tol Getaci &amp; Kebangkitan Ekonomi Priangan
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                Menelusuri dampak pembangunan infrastruktur terpadu terhadap pariwisata, ekspor kopi, dan UMKM desa.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1 text-xs font-extrabold text-forest dark:text-gold-light shrink-0">
+              Baca Liputan <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </article>
+      `;
+
+      // Mobile is ALWAYS ultra-clean list-first with hairline divide-y; Desktop honors List/Grid
+      const cardsHtml = [];
+      const mobileListWrapperOpen = `<div class="sm:hidden bg-white dark:bg-forest-card rounded-xl border border-line dark:border-forest-border divide-y divide-line dark:divide-forest-border overflow-hidden">`;
+      const mobileListWrapperClose = `</div>`;
+
+      // Build Mobile Clean List-First HTML
+      const mobileItems = [];
+      toDisplay.forEach((art, idx) => {
+        const isSaved = state.savedIds.includes(art.id);
+        mobileItems.push(`
+          <article class="p-3.5 flex items-start justify-between gap-3 active:bg-alabaster dark:active:bg-forest-charcoal transition">
+            <div class="flex-1 min-w-0 flex flex-col justify-between gap-1">
+              <div class="flex items-center justify-between gap-1 text-[10.5px] font-bold">
+                <div class="flex items-center gap-1.5 truncate">
+                  <span class="text-gold uppercase">${art.category}</span>
+                  <span class="text-slate-300 dark:text-slate-600">•</span>
+                  <span class="text-slate-500 dark:text-slate-400 font-medium">${art.time}</span>
+                </div>
+                <button onclick="toggleBookmark('${art.id}')" aria-label="Simpan" class="p-1 -mr-1 ${isSaved ? 'text-gold' : 'text-slate-400'}">
+                  <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}"></i>
+                </button>
+              </div>
+              <h3 onclick="openArticleModal('${art.id}')" class="text-[14px] font-bold leading-snug text-slate-900 dark:text-white line-clamp-2 cursor-pointer">
+                ${art.title}
+              </h3>
+              <span class="text-[10.5px] text-forest dark:text-emerald-400 font-semibold">${art.region} • ${art.readTime}</span>
+            </div>
+            <img
+              onclick="openArticleModal('${art.id}')"
+              src="${art.image}"
+              onerror="this.src='${getFallbackImg(art.category)}'"
+              alt="${art.title}"
+              class="w-[104px] h-[74px] rounded-lg object-cover shrink-0 bg-forest-dark cursor-pointer mt-0.5"
+            />
+          </article>
+        `);
+        if (idx === 2) {
+          mobileItems.push(`<div class="p-3 bg-alabaster/50 dark:bg-forest-charcoal/50">${laporanKhususCard}</div>`);
+        }
+      });
+
+      // Build Desktop List / Grid HTML
+      const desktopItems = [];
+      toDisplay.forEach((art, idx) => {
+        const isSaved = state.savedIds.includes(art.id);
+        if (isDesktopGrid) {
+          desktopItems.push(`
+            <article class="bg-white dark:bg-forest-card rounded-2xl border border-line dark:border-forest-border overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col group">
+              <div onclick="openArticleModal('${art.id}')" class="aspect-video overflow-hidden bg-forest-dark relative cursor-pointer">
+                <img src="${art.image}" onerror="this.src='${getFallbackImg(art.category)}'" alt="${art.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-forest/85 text-gold-light text-[10px] font-bold">${art.region}</span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-2.5">
+                <div>
+                  <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+                    <span class="text-gold uppercase">${art.category}</span>
+                    <span class="text-slate-400 font-medium">${art.readTime}</span>
+                  </div>
+                  <h3 onclick="openArticleModal('${art.id}')" class="text-base font-extrabold leading-snug text-slate-900 dark:text-white group-hover:text-forest dark:group-hover:text-gold-light transition cursor-pointer line-clamp-2">
+                    ${art.title}
+                  </h3>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-line dark:border-forest-border text-[11px] text-slate-400">
+                  <span>${art.time}</span>
+                  <div class="flex items-center gap-1">
+                    <button onclick="quickShareArticle('${art.id}')" title="Bagikan" class="p-1.5 rounded-lg hover:bg-alabaster dark:hover:bg-forest-border hover:text-forest dark:hover:text-gold-light transition">
+                      <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button onclick="toggleBookmark('${art.id}')" title="Simpan" class="p-1.5 rounded-lg hover:bg-alabaster dark:hover:bg-forest-border transition ${isSaved ? 'text-gold' : 'text-slate-400'}">
+                      <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `);
+        } else {
+          desktopItems.push(`
+            <article class="bg-white dark:bg-forest-card rounded-2xl border border-line dark:border-forest-border p-4 shadow-2xs hover:shadow-md transition flex gap-4 group">
+              <div onclick="openArticleModal('${art.id}')" class="w-56 md:w-60 aspect-video rounded-xl overflow-hidden bg-forest-dark shrink-0 cursor-pointer relative">
+                <img src="${art.image}" onerror="this.src='${getFallbackImg(art.category)}'" alt="${art.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-forest/90 text-[10px] font-bold text-gold-light">${art.region}</span>
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <div class="flex items-center gap-2 text-[11px] font-bold">
+                      <span class="text-gold uppercase tracking-wide">${art.category}</span>
+                      <span class="text-slate-300 dark:text-slate-600">•</span>
+                      <span class="text-slate-500 dark:text-slate-400 font-medium">${art.time}</span>
+                      <span class="text-slate-300 dark:text-slate-600">•</span>
+                      <span class="text-slate-400 font-medium">${art.readTime}</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button onclick="quickShareArticle('${art.id}')" title="Salin Tautan" class="p-1.5 rounded-lg hover:bg-alabaster dark:hover:bg-forest-border text-slate-400 hover:text-forest dark:hover:text-gold-light transition">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                      </button>
+                      <button onclick="toggleBookmark('${art.id}')" title="Simpan Berita" class="p-1.5 rounded-lg hover:bg-alabaster dark:hover:bg-forest-border transition ${isSaved ? 'text-gold' : 'text-slate-400'}">
+                        <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <h3 onclick="openArticleModal('${art.id}')" class="text-lg font-extrabold leading-snug text-slate-900 dark:text-white group-hover:text-forest dark:group-hover:text-gold-light transition-colors cursor-pointer line-clamp-2">
+                    ${art.title}
+                  </h3>
+                  <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                    ${art.excerpt}
+                  </p>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-[11px] text-slate-400 font-medium">Oleh ${art.author}</span>
+                  <button onclick="openArticleModal('${art.id}')" class="text-xs font-bold text-forest dark:text-gold-light hover:underline inline-flex items-center gap-1">
+                    Baca Selengkapnya <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `);
+        }
+        if (idx === 2) desktopItems.push(laporanKhususCard);
+      });
+
+      container.className = '';
+      container.innerHTML =
+        mobileListWrapperOpen + mobileItems.join('') + mobileListWrapperClose +
+        `<div class="hidden sm:block ${isDesktopGrid ? 'sm:grid sm:grid-cols-2 sm:gap-4' : 'space-y-4'}">${desktopItems.join('')}</div>`;
+
+      loadMoreWrapper.classList.toggle('hidden', filtered.length <= state.visibleFeedCount);
+      lucide.createIcons();
+    }
+
+    function loadMoreArticles() {
+      state.visibleFeedCount += 6;
+      renderNewsFeed(false);
+      showToast('Berita lainnya berhasil dimuat');
+    }
+
+    // =====================================================================
+    // 8. SIDEBAR WIDGETS (WEATHER/AQI & KANAL WILAYAH)
+    // =====================================================================
+    function renderWeatherWidget() {
+      const cities = Object.keys(WEATHER_DATA);
+
+      // Mobile Horizontal Scrollable Mini Cards
+      const mobileStrip = document.getElementById('weatherMobileStrip');
+      if (mobileStrip) {
+        mobileStrip.innerHTML = cities.map((city) => {
+          const w = WEATHER_DATA[city];
+          return `
+            <div class="snap-start shrink-0 w-[132px] rounded-xl bg-alabaster dark:bg-forest-charcoal border border-line dark:border-forest-border p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-slate-800 dark:text-white">${city}</span>
+                <span class="text-sm font-extrabold text-forest dark:text-gold-light">${w.temp}</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${w.cond}</p>
+              <span class="inline-block px-1.5 py-0.5 rounded text-[9.5px] font-bold ${w.aqiColor}">AQI ${w.aqi} • ${w.aqiLabel}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Desktop Tabbed View
+      const tabsEl = document.getElementById('weatherCityTabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = cities.map((city) => {
+          const isActive = state.activeWeatherCity === city;
+          return `
+            <button
+              onclick="selectWeatherCity('${city}')"
+              class="px-3 py-1 rounded-full text-xs font-bold shrink-0 transition ${
+                isActive
+                  ? 'bg-forest text-gold-light shadow-2xs'
+                  : 'bg-alabaster dark:bg-forest-charcoal text-slate-600 dark:text-slate-300 hover:bg-gold-tint'
+              }"
+            >
+              ${city}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const activeCard = document.getElementById('weatherActiveCard');
+      if (activeCard) {
+        const w = WEATHER_DATA[state.activeWeatherCity];
+        activeCard.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">${state.activeWeatherCity}, Jabar</p>
+              <p class="text-3xl font-extrabold text-forest dark:text-white mt-0.5">${w.temp}</p>
+              <p class="text-xs font-semibold text-gold mt-0.5">${w.cond}</p>
+            </div>
+            <div class="text-right space-y-1.5">
+              <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold ${w.aqiColor}">
+                AQI ${w.aqi} • ${w.aqiLabel}
+              </span>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Lembap ${w.humidity} • ${w.wind}</p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function selectWeatherCity(city) {
+      state.activeWeatherCity = city;
+      renderWeatherWidget();
+    }
+
+    function renderSidebarRegions() {
+      document.getElementById('sidebarRegionGrid').innerHTML = REGIONS.map((reg) => {
+        const isActive = state.activeRegion === reg.name;
+        return `
+          <button
+            onclick="filterByRegionAndScroll('${reg.name}')"
+            class="px-3 py-1.5 rounded-full border text-xs font-bold transition ${
+              isActive
+                ? 'bg-forest text-gold-light border-forest shadow-2xs'
+                : 'bg-alabaster dark:bg-forest-charcoal border-line dark:border-forest-border hover:border-gold text-slate-700 dark:text-slate-200'
+            }"
+          >
+            ${reg.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function filterByRegionAndScroll(regionName) {
+      selectFeedRegion(regionName);
+      scrollToSection('newsFeedSection');
+      showToast(`Menampilkan berita wilayah ${regionName}`);
+    }
+
+    // =====================================================================
+    // 9. NAVIGATION, SEARCH OVERLAY & FILTERS
+    // =====================================================================
+    function selectCategory(cat) {
+      state.activeCategory = cat;
+      state.visibleFeedCount = 8;
+      renderCategoryNav();
+
+      if (cat === 'ISTIMEWA+') {
+        scrollToSection('istimewaPlusSection');
+        return;
+      }
+
+      renderNewsFeed(true);
+      if (cat !== 'HOME') scrollToSection('newsFeedSection');
+    }
+
+    function applyTrendingTag(tag) {
+      state.searchQuery = tag;
+      state.activeCategory = 'HOME';
+      state.visibleFeedCount = 12;
+      renderCategoryNav();
+      renderNewsFeed(true);
+      scrollToSection('newsFeedSection');
+      showToast(`Menampilkan berita terkait #${tag}`);
+    }
+
+    function resetAllFilters() {
+      state.activeCategory = 'HOME';
+      state.activeFeedTab = 'Semua';
+      state.activeRegion = 'Semua Wilayah';
+      state.searchQuery = '';
+      state.visibleFeedCount = 8;
+      document.getElementById('regionSelectDropdown').value = 'Semua Wilayah';
+      renderCategoryNav();
+      renderFeedTabs();
+      renderSidebarRegions();
+      renderNewsFeed(true);
+    }
+
+    function openSearchOverlay() {
+      const overlay = document.getElementById('searchOverlay');
+      const input = document.getElementById('overlaySearchInput');
+      overlay.classList.remove('hidden');
+      input.value = state.searchQuery;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', input.value.trim() === '');
+      renderOverlaySearchResults(input.value);
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeSearchOverlay() {
+      document.getElementById('searchOverlay').classList.add('hidden');
+    }
+
+    function clearOverlaySearch() {
+      const input = document.getElementById('overlaySearchInput');
+      input.value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderOverlaySearchResults('');
+      input.focus();
+    }
+
+    function renderOverlayTrendingChips() {
+      document.getElementById('overlayTrendingChips').innerHTML = TRENDING_TAGS.map((tag) => `
+        <button
+          onclick="document.getElementById('overlaySearchInput').value='${tag}'; renderOverlaySearchResults('${tag}'); document.getElementById('clearSearchBtn').classList.remove('hidden');"
+          class="px-2.5 py-1 rounded-full bg-white dark:bg-forest-card border border-line dark:border-forest-border text-[11px] font-semibold hover:border-gold transition"
+        >
+          #${tag}
+        </button>
+      `).join('');
+    }
+
+    function renderOverlaySearchResults(query) {
+      const container = document.getElementById('overlaySearchResults');
+      const q = (query || '').trim().toLowerCase();
+      const matches = q === ''
+        ? ARTICLES.slice(0, 5)
+        : ARTICLES.filter((a) =>
+            a.title.toLowerCase().includes(q) ||
+            a.category.toLowerCase().includes(q) ||
+            a.region.toLowerCase().includes(q) ||
+            a.tags.some((t) => t.toLowerCase().includes(q))
+          );
+
+      if (matches.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Tidak ada berita yang cocok dengan "<strong>${query}</strong>".</div>`;
+        return;
+      }
+
+      container.innerHTML = matches.slice(0, 6).map((art) => `
+        <button
+          onclick="closeSearchOverlay(); openArticleModal('${art.id}')"
+          class="w-full text-left px-4 py-3 hover:bg-alabaster dark:hover:bg-forest-charcoal flex items-center gap-3 transition"
+        >
+          <img src="${art.image}" onerror="this.src='${getFallbackImg('JI')}'" class="w-16 aspect-video rounded-lg object-cover shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-bold text-gold uppercase">${art.category} • ${art.region}</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white line-clamp-1">${art.title}</p>
+          </div>
+          <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function applyOverlaySearchToFeed() {
+      const val = document.getElementById('overlaySearchInput').value.trim();
+      state.searchQuery = val;
+      closeSearchOverlay();
+      renderNewsFeed(true);
+      scrollToSection('newsFeedSection');
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function mobileNavTo(id, btn) {
+      document.querySelectorAll('.mobile-nav-btn').forEach((b) => {
+        b.classList.remove('text-forest', 'dark:text-gold-light');
+        b.classList.add('text-slate-500', 'dark:text-slate-400');
+      });
+      if (btn) {
+        btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+        btn.classList.add('text-forest', 'dark:text-gold-light');
+      }
+      scrollToSection(id);
+    }
+
+    // =====================================================================
+    // 10. BOOKMARKS & SLIDE-OVER SAVED ARTICLES DRAWER
+    // =====================================================================
+    function toggleBookmark(articleId) {
+      const idx = state.savedIds.indexOf(articleId);
+      if (idx > -1) {
+        state.savedIds.splice(idx, 1);
+        showToast('Dihapus dari daftar berita tersimpan');
+      } else {
+        state.savedIds.push(articleId);
+        showToast('Berita disimpan ke daftar bacaan');
+      }
+      localStorage.setItem('ji_saved_v2', JSON.stringify(state.savedIds));
+      updateSavedBadges();
+      executeRenderNewsFeed();
+      updateModalBookmarkIcon();
+      if (!document.getElementById('savedDrawerBackdrop').classList.contains('hidden')) {
+        renderSavedDrawerList();
+      }
+    }
+
+    function toggleCurrentArticleBookmark() {
+      if (state.currentArticleId) toggleBookmark(state.currentArticleId);
+    }
+
+    function updateSavedBadges() {
+      const count = state.savedIds.length;
+      ['savedBadgeCount', 'mobileSavedBadge'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = count;
+        el.classList.toggle('hidden', count === 0);
+      });
+    }
+
+    function openSavedDrawer() {
+      renderSavedDrawerList();
+      const backdrop = document.getElementById('savedDrawerBackdrop');
+      const panel = document.getElementById('savedDrawerPanel');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        panel.classList.remove('translate-y-full', 'md:translate-x-full');
+      });
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSavedDrawer() {
+      const backdrop = document.getElementById('savedDrawerBackdrop');
+      const panel = document.getElementById('savedDrawerPanel');
+      if (backdrop.classList.contains('hidden')) return;
+      panel.classList.add('translate-y-full', 'md:translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 260);
+    }
+
+    function openRegionSheet() {
+      const list = document.getElementById('regionSheetList');
+      const allOpts = [{ name: 'Semua Wilayah', cities: 'Seluruh 27 Kabupaten/Kota Jawa Barat' }, ...REGIONS];
+      list.innerHTML = allOpts.map((reg) => {
+        const isActive = state.activeRegion === reg.name;
+        return `
+          <button
+            onclick="closeRegionSheet(); filterByRegionAndScroll('${reg.name}')"
+            class="w-full p-3 rounded-xl border text-left flex items-center justify-between transition ${
+              isActive
+                ? 'bg-forest text-white border-forest'
+                : 'bg-alabaster dark:bg-forest-charcoal border-line dark:border-forest-border text-slate-800 dark:text-slate-100'
+            }"
+          >
+            <div>
+              <p class="text-xs font-extrabold ${isActive ? 'text-gold-light' : ''}">${reg.name}</p>
+              <p class="text-[11px] ${isActive ? 'text-emerald-100/80' : 'text-slate-500 dark:text-slate-400'}">${reg.cities}</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 ${isActive ? 'text-gold-light' : 'text-slate-400'}"></i>
+          </button>
+        `;
+      }).join('');
+
+      const backdrop = document.getElementById('regionSheetBackdrop');
+      const panel = document.getElementById('regionSheetPanel');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => panel.classList.remove('translate-y-full'));
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closeRegionSheet() {
+      const backdrop = document.getElementById('regionSheetBackdrop');
+      const panel = document.getElementById('regionSheetPanel');
+      if (!backdrop || backdrop.classList.contains('hidden')) return;
+      panel.classList.add('translate-y-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 260);
+    }
+
+    function renderSavedDrawerList() {
+      const container = document.getElementById('savedDrawerList');
+      const savedArticles = ARTICLES.filter((a) => state.savedIds.includes(a.id));
+
+      if (savedArticles.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 space-y-2">
+            <div class="w-12 h-12 rounded-full bg-gold-tint dark:bg-forest-charcoal text-gold mx-auto flex items-center justify-center">
+              <i data-lucide="bookmark" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Belum ada berita tersimpan</p>
+            <p class="text-xs text-slate-500">Klik ikon bookmark pada berita mana pun untuk menyimpannya di sini.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = savedArticles.map((art) => `
+          <div class="flex items-start gap-3 p-3 rounded-xl border border-line dark:border-forest-border bg-alabaster/60 dark:bg-forest-charcoal/60 hover:border-gold transition">
+            <img src="${art.image}" onerror="this.src='${getFallbackImg('JI')}'" onclick="closeSavedDrawer(); openArticleModal('${art.id}')" class="w-20 aspect-video rounded-lg object-cover shrink-0 cursor-pointer" />
+            <div class="flex-1 min-w-0">
+              <p class="text-[10px] font-bold text-gold uppercase">${art.category}</p>
+              <h4 onclick="closeSavedDrawer(); openArticleModal('${art.id}')" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white line-clamp-2 cursor-pointer hover:text-forest dark:hover:text-gold-light">${art.title}</h4>
+              <p class="text-[10px] text-slate-400 mt-1">${art.time} • ${art.readTime}</p>
+            </div>
+            <button onclick="toggleBookmark('${art.id}')" title="Hapus" class="p-1.5 text-slate-400 hover:text-red-500 transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // =====================================================================
+    // 11. FLAGSHIP ARTICLE READER MODAL (PROGRESS, TTS, REACTIONS, COMMENTS)
+    // =====================================================================
+    function openArticleModal(articleId) {
+      const art = ARTICLES.find((a) => a.id === articleId);
+      if (!art) return;
+
+      stopTextToSpeech();
+      state.currentArticleId = articleId;
+
+      document.getElementById('modalArticleCategory').textContent = art.category;
+      document.getElementById('modalArticleRegion').textContent = `• ${art.region}`;
+      document.getElementById('modalBreadcrumbCat').textContent = art.category;
+      document.getElementById('modalBreadcrumbReg').textContent = art.region;
+      document.getElementById('modalArticleTitle').textContent = art.title;
+      document.getElementById('modalArticleAuthor').textContent = art.author;
+      document.getElementById('modalArticleTime').textContent = art.time;
+      document.getElementById('modalArticleReadTime').textContent = art.readTime;
+
+      // Author initials avatar
+      const initials = art.author.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('modalAuthorAvatar').textContent = initials;
+
+      const img = document.getElementById('modalArticleImg');
+      img.src = art.image;
+      img.alt = art.title;
+      img.onerror = () => { img.src = getFallbackImg(art.category); };
+      document.getElementById('modalArticleCaption').textContent = art.caption;
+
+      // Build paragraphs + styled editorial pull-quote in Playfair Display
+      const bodyHtml = art.body.map((p, idx) => {
+        if (idx === 1 && art.pullQuote) {
+          return `
+            <p>${p}</p>
+            <blockquote class="my-5 pl-4 sm:pl-5 py-3 pr-4 border-l-4 border-gold bg-gold-tint/70 dark:bg-forest-charcoal rounded-r-xl font-serif italic text-base sm:text-lg text-forest-dark dark:text-gold-light leading-relaxed">
+              "${art.pullQuote}"
+            </blockquote>
+          `;
+        }
+        return `<p>${p}</p>`;
+      }).join('');
+
+      const bodyEl = document.getElementById('modalArticleBody');
+      bodyEl.innerHTML = bodyHtml;
+      setReaderFontSize(state.readerFontSize);
+
+      // Tags
+      document.getElementById('modalArticleTags').innerHTML = art.tags.map((t) => `
+        <button onclick="closeArticleModal(); applyTrendingTag('${t}')" class="px-3 py-1 rounded-full bg-alabaster dark:bg-forest-charcoal border border-line dark:border-forest-border text-xs font-semibold hover:border-gold hover:text-forest dark:hover:text-gold-light transition">
+          #${t}
+        </button>
+      `).join('');
+
+      updateModalBookmarkIcon();
+      renderReaderReactions(articleId);
+      renderArticleComments(articleId);
+      renderRelatedArticles(art);
+
+      const scrollArea = document.getElementById('articleModalScrollArea');
+      scrollArea.scrollTop = 0;
+      document.getElementById('readingProgressBar').style.width = '0%';
+
+      document.getElementById('articleModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closeArticleModal() {
+      const modal = document.getElementById('articleModal');
+      if (modal.classList.contains('hidden')) return;
+      stopTextToSpeech();
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function updateReadingProgress() {
+      const el = document.getElementById('articleModalScrollArea');
+      const maxScroll = el.scrollHeight - el.clientHeight;
+      const pct = maxScroll > 0 ? Math.min(100, (el.scrollTop / maxScroll) * 100) : 0;
+      document.getElementById('readingProgressBar').style.width = pct + '%';
+    }
+
+    function setReaderFontSize(size) {
+      state.readerFontSize = size;
+      const map = { sm: 'text-sm', base: 'text-base', lg: 'text-lg' };
+      const bodyEl = document.getElementById('modalArticleBody');
+      bodyEl.className = `space-y-4 text-slate-700 dark:text-slate-200 leading-relaxed ${map[size] || 'text-base'}`;
+    }
+
+    function updateModalBookmarkIcon() {
+      const btn = document.getElementById('modalBookmarkBtn');
+      if (!btn || !state.currentArticleId) return;
+      const isSaved = state.savedIds.includes(state.currentArticleId);
+      btn.className = `p-2 rounded-lg border transition ${
+        isSaved
+          ? 'border-gold bg-gold-tint dark:bg-forest-charcoal text-gold'
+          : 'border-line dark:border-forest-border hover:border-gold'
+      }`;
+      btn.innerHTML = `<i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>`;
+      lucide.createIcons();
+    }
+
+    // Text-to-Speech (Web Speech API id-ID)
+    function toggleTextToSpeech() {
+      if (!('speechSynthesis' in window)) {
+        showToast('Browser Anda belum mendukung fitur Dengarkan Berita.');
+        return;
+      }
+      if (state.isSpeaking) {
+        stopTextToSpeech();
+        return;
+      }
+      const art = ARTICLES.find((a) => a.id === state.currentArticleId);
+      if (!art) return;
+
+      try {
+        window.speechSynthesis.cancel();
+        const textToRead = `${art.title}. ${art.body.join(' ')}`;
+        const utterance = new SpeechSynthesisUtterance(textToRead);
+        utterance.lang = 'id-ID';
+        utterance.rate = 1.0;
+        utterance.onend = () => stopTextToSpeech();
+        utterance.onerror = () => stopTextToSpeech();
+
+        state.isSpeaking = true;
+        updateTtsButtonUI();
+        window.speechSynthesis.speak(utterance);
+        showToast('Membacakan berita dalam Bahasa Indonesia...');
+      } catch (err) {
+        stopTextToSpeech();
+        showToast('Gagal memutar audio pembaca berita.');
+      }
+    }
+
+    function stopTextToSpeech() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      state.isSpeaking = false;
+      updateTtsButtonUI();
+    }
+
+    function updateTtsButtonUI() {
+      const btn = document.getElementById('ttsBtn');
+      const label = document.getElementById('ttsLabel');
+      if (!btn) return;
+      if (state.isSpeaking) {
+        btn.classList.add('bg-forest', 'text-white', 'border-forest');
+        if (label) label.textContent = 'Berhenti';
+      } else {
+        btn.classList.remove('bg-forest', 'text-white', 'border-forest');
+        if (label) label.textContent = 'Dengarkan';
+      }
+    }
+
+    // Interactive Reader Reactions
+    function renderReaderReactions(articleId) {
+      const types = [
+        { key: 'suka', label: 'Suka', emoji: '👍', base: 24 },
+        { key: 'keren', label: 'Keren', emoji: '🔥', base: 18 },
+        { key: 'kaget', label: 'Kaget', emoji: '😮', base: 7 },
+        { key: 'sedih', label: 'Sedih', emoji: '😢', base: 3 }
+      ];
+      const userChoice = state.reactions[articleId];
+
+      document.getElementById('readerReactionsBar').innerHTML = types.map((r) => {
+        const active = userChoice === r.key;
+        const count = r.base + (active ? 1 : 0);
+        return `
+          <button
+            onclick="selectReaderReaction('${articleId}', '${r.key}')"
+            class="flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border transition ${
+              active
+                ? 'bg-forest text-white border-gold shadow-sm scale-[1.03]'
+                : 'bg-white dark:bg-forest-card border-line dark:border-forest-border hover:border-gold'
+            }"
+          >
+            <span class="text-lg">${r.emoji}</span>
+            <span class="text-[11px] font-bold mt-1">${r.label}</span>
+            <span class="text-[10px] ${active ? 'text-gold-light' : 'text-slate-400'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectReaderReaction(articleId, key) {
+      state.reactions[articleId] = state.reactions[articleId] === key ? null : key;
+      localStorage.setItem('ji_reactions_v2', JSON.stringify(state.reactions));
+      renderReaderReactions(articleId);
+      if (state.reactions[articleId]) showToast('Terima kasih atas reaksi Anda!');
+    }
+
+    // Live Reader Comments
+    function renderArticleComments(articleId) {
+      const list = state.comments[articleId] || [];
+      document.getElementById('commentCountBadge').textContent = list.length;
+      const container = document.getElementById('articleCommentsList');
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 italic">Belum ada komentar. Jadilah pembaca pertama yang memberikan tanggapan!</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map((c) => `
+        <div class="p-3.5 rounded-xl bg-alabaster/70 dark:bg-forest-charcoal/70 border border-line dark:border-forest-border space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold text-forest dark:text-gold-light">${escapeHtml(c.author)}</span>
+            <span class="text-[10px] text-slate-400">${c.time}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(c.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    function submitArticleComment(e) {
+      e.preventDefault();
+      if (!state.currentArticleId) return;
+      const authorEl = document.getElementById('commentAuthorInput');
+      const textEl = document.getElementById('commentTextInput');
+      const author = authorEl.value.trim();
+      const text = textEl.value.trim();
+      if (!author || !text) return;
+
+      if (!state.comments[state.currentArticleId]) state.comments[state.currentArticleId] = [];
+      state.comments[state.currentArticleId].unshift({
+        author,
+        text,
+        time: 'Baru saja'
+      });
+      localStorage.setItem('ji_comments_v2', JSON.stringify(state.comments));
+
+      authorEl.value = '';
+      textEl.value = '';
+      renderArticleComments(state.currentArticleId);
+      showToast('Komentar Anda berhasil dipublikasikan!');
+    }
+
+    function renderRelatedArticles(currentArt) {
+      const related = ARTICLES.filter((a) => a.id !== currentArt.id)
+        .sort((a, b) => (a.category === currentArt.category ? -1 : 1))
+        .slice(0, 2);
+
+      document.getElementById('relatedArticlesGrid').innerHTML = related.map((art) => `
+        <article onclick="openArticleModal('${art.id}')" class="flex items-center gap-3 p-2.5 rounded-xl border border-line dark:border-forest-border hover:border-gold cursor-pointer transition group">
+          <img src="${art.image}" onerror="this.src='${getFallbackImg('JI')}'" class="w-20 aspect-video rounded-lg object-cover shrink-0" />
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold text-gold uppercase">${art.category}</p>
+            <h4 class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-forest dark:group-hover:text-gold-light line-clamp-2">${art.title}</h4>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Safe Clipboard & Share Helpers
+    function copyTextSafely(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(successMsg),
+          () => fallbackExecCopy(text, successMsg)
+        );
+      } else {
+        fallbackExecCopy(text, successMsg);
+      }
+    }
+
+    function fallbackExecCopy(text, successMsg) {
+      const input = document.createElement('input');
+      input.value = text;
+      document.body.appendChild(input);
+      input.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Tautan siap dibagikan: ' + text);
+      }
+      document.body.removeChild(input);
+    }
+
+    function copyArticleLink() {
+      const url = `https://jabaristimewa.id/berita/${state.currentArticleId || 'terkini'}`;
+      copyTextSafely(url, 'Tautan berita berhasil disalin!');
+    }
+
+    function quickShareArticle(articleId) {
+      const url = `https://jabaristimewa.id/berita/${articleId}`;
+      copyTextSafely(url, 'Tautan berita disalin ke papan klip!');
+    }
+
+    function shareWhatsApp() {
+      const art = ARTICLES.find((a) => a.id === state.currentArticleId);
+      if (!art) return;
+      const text = encodeURIComponent(`${art.title} — Baca selengkapnya di jabaristimewa.id`);
+      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // =====================================================================
+    // 12. VIDEO MODAL (ISTIMEWA+) & VERTICAL SHORTS MODAL PLAYER
+    // =====================================================================
+    function openVideoModal(videoId) {
+      const vid = SPOTLIGHT_VIDEOS.find((v) => v.id === videoId) || SPOTLIGHT_VIDEOS[0];
+      const thumb = document.getElementById('videoModalThumb');
+      thumb.src = vid.thumb;
+      thumb.onerror = () => { thumb.src = getFallbackImg('ISTIMEWA+'); };
+
+      document.getElementById('videoModalTitle').textContent = vid.title;
+      document.getElementById('videoModalDesc').textContent = vid.desc;
+      document.getElementById('videoDurationLabel').textContent = vid.duration;
+
+      state.videoPlaying = true;
+      updateVideoPlayUI();
+
+      clearInterval(state.videoProgressInterval);
+      let progress = 12;
+      const bar = document.getElementById('videoProgressBar');
+      bar.style.width = progress + '%';
+      state.videoProgressInterval = setInterval(() => {
+        if (state.videoPlaying) {
+          progress = progress >= 100 ? 0 : progress + 2;
+          bar.style.width = progress + '%';
+        }
+      }, 450);
+
+      document.getElementById('videoModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function toggleVideoPlay() {
+      state.videoPlaying = !state.videoPlaying;
+      updateVideoPlayUI();
+    }
+
+    function updateVideoPlayUI() {
+      const wrap = document.getElementById('videoPlayIconWrap');
+      const status = document.getElementById('videoStatusText');
+      wrap.innerHTML = `<i data-lucide="${state.videoPlaying ? 'pause' : 'play'}" class="w-7 h-7 text-gold-light fill-current ${state.videoPlaying ? '' : 'ml-1'}"></i>`;
+      status.textContent = state.videoPlaying ? 'Sedang Memutar...' : 'Dijeda';
+      lucide.createIcons();
+    }
+
+    function closeVideoModal() {
+      clearInterval(state.videoProgressInterval);
+      closeModal('videoModal');
+    }
+
+    // Vertical Shorts Modal
+    function openShortsModal(index) {
+      state.currentShortIndex = index;
+      renderCurrentShort();
+      document.getElementById('shortsModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function renderCurrentShort() {
+      const vid = SHORT_VIDEOS[state.currentShortIndex] || SHORT_VIDEOS[0];
+      const thumb = document.getElementById('shortsModalThumb');
+      thumb.src = vid.thumb;
+      thumb.onerror = () => { thumb.src = getFallbackImg('Jabar+Shorts'); };
+
+      document.getElementById('shortsModalTitle').textContent = vid.title;
+      document.getElementById('shortsModalDesc').textContent = vid.desc;
+      document.getElementById('shortsViewsLabel').textContent = `${vid.views} tayangan`;
+      document.getElementById('shortsDurationLabel').textContent = vid.duration;
+
+      const isLiked = state.likedShorts.includes(vid.id);
+      const likeCircle = document.getElementById('shortsLikeCircle');
+      likeCircle.className = `w-11 h-11 rounded-full backdrop-blur-sm flex items-center justify-center border transition ${
+        isLiked ? 'bg-gold text-forest-dark border-gold' : 'bg-black/55 text-white border-white/20'
+      }`;
+      likeCircle.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${isLiked ? 'fill-current' : ''}"></i>`;
+      document.getElementById('shortsLikeCount').textContent = (vid.likes + (isLiked ? 1 : 0)).toLocaleString('id-ID');
+
+      clearInterval(state.shortsProgressInterval);
+      let prog = 5;
+      const bar = document.getElementById('shortsProgressBar');
+      bar.style.width = prog + '%';
+      state.shortsProgressInterval = setInterval(() => {
+        prog = prog >= 100 ? 0 : prog + 3;
+        bar.style.width = prog + '%';
+      }, 350);
+
+      lucide.createIcons();
+    }
+
+    function stepShortVideo(delta) {
+      const len = SHORT_VIDEOS.length;
+      state.currentShortIndex = (state.currentShortIndex + delta + len) % len;
+      renderCurrentShort();
+    }
+
+    function toggleShortLike() {
+      const vid = SHORT_VIDEOS[state.currentShortIndex];
+      if (!vid) return;
+      const idx = state.likedShorts.indexOf(vid.id);
+      if (idx > -1) state.likedShorts.splice(idx, 1);
+      else state.likedShorts.push(vid.id);
+      localStorage.setItem('ji_liked_shorts_v2', JSON.stringify(state.likedShorts));
+      renderCurrentShort();
+    }
+
+    function shareCurrentShort() {
+      const vid = SHORT_VIDEOS[state.currentShortIndex];
+      copyTextSafely(`https://jabaristimewa.id/shorts/${vid.id}`, 'Tautan Jabar Shorts disalin!');
+    }
+
+    function closeShortsModal() {
+      clearInterval(state.shortsProgressInterval);
+      closeModal('shortsModal');
+    }
+
+    // =====================================================================
+    // 13. CITIZEN JOURNALISM MODAL & UTILITIES
+    // =====================================================================
+    function openCitizenModal() {
+      document.getElementById('citizenModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function previewCitizenPhoto(e) {
+      const file = e.target.files?.[0];
+      const preview = document.getElementById('citizenPhotoPreview');
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+    }
+
+    function previewDesktopCitizenPhoto(e) {
+      const file = e.target.files?.[0];
+      const preview = document.getElementById('desktopCitizenPreview');
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+    }
+
+    function handleDesktopCitizenSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      document.getElementById('desktopCitizenPreview').classList.add('hidden');
+      showToast('Terima kasih! Laporan Anda telah diterima redaksi Lapor Jabar.');
+    }
+
+    function handleCitizenSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      document.getElementById('citizenPhotoPreview').classList.add('hidden');
+      closeModal('citizenModal');
+      showToast('Terima kasih! Laporan Anda telah diterima redaksi Lapor Jabar.');
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el || el.classList.contains('hidden')) return;
+      el.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className =
+        'pointer-events-auto px-4 py-2.5 rounded-xl bg-forest-dark text-white text-xs font-bold shadow-2xl border border-gold/50 flex items-center gap-2.5 transition-all duration-300';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-gold-light shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Boot Application
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

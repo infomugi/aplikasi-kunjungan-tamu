@@ -1,0 +1,1 @@
+<div id="toastContainer" role="status" aria-live="polite" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-6 z-[70] flex flex-col gap-2 pointer-events-none"></div>

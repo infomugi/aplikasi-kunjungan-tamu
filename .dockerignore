@@ -1,0 +1,91 @@
+# Build context → image. Semakin kecil context, semakin cepat build Coolify
+# (context diunggah ke daemon Docker di server) dan semakin sedikit yang bocor
+# ke layer image.
+#
+# PATTERN DI SINI HANYA MENCOCOKKAN JALUR RELATIF TERHADAP ROOT CONTEXT:
+# `*.md` tidak menghilangkan docs/ di dalam public/ — itu disengaja.
+
+# --- git & alat developer -----------------------------------------------------
+.git
+.github
+.fleet
+.idea
+.nova
+.vscode
+.zed
+.agents
+.qoder
+.vercel
+.vercelignore
+.phpactor.json
+.phpunit.result.cache
+.phpunit.cache
+.DS_Store
+
+# --- dependensi & hasil build lokal (dibangun ulang di stage 1 & 2) -----------
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+npm-debug.log
+yarn-error.log
+
+# --- berkas environment: JANGAN PERNAH masuk image ----------------------------
+# Semua konfigurasi runtime datang dari environment (Coolify Variables / compose
+# `environment:`). .env yang ikut terbawa membuat container membaca kredensial
+# host/SQLite lokal, dan kunci rahasia tertanam di layer image.
+.env
+.env.*
+*.env
+auth.json
+storage/*.key
+
+# --- data & artefak lokal -----------------------------------------------------
+# Backup basis data, rekap QA, dan file sandbox installer tidak boleh terbangun
+# ke image produksi.
+storage/app/backups
+# Isi disk "public"/"private" adalah hasil upload di mesin developer (git hanya
+# menyimpan .gitignore-nya), bukan bagian aplikasi. Dibiarkan ikut = berkas user
+# terbangun ke layer image, dan container baru tampak sudah "terisi". Foldernya
+# dibuat lagi oleh Dockerfile (mkdir) + storage:link di entrypoint.
+storage/app/public/**
+storage/app/private/**
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+# Basis data SQLite lokal. WAJIB pakai "**/": pola tanpa '/' hanya berlaku di
+# root context (Go filepath.Match, periksa moby/patternmatcher), jadi "*.sqlite"
+# di atas lolos untuk database/database.sqlite -- berkas 10 MB berisi konten situs,
+# akun, dan hash kata sandi ikut terbangun ke layer image produksi, dan deployment
+# DB_CONNECTION=sqlite diam-diam memakai data developer. "**" = nol/lebih direktori.
+**/*.sqlite*
+public/rekap
+public/tmp-*
+
+# --- uji & dokumen (tidak dipakai runtime) ------------------------------------
+tests
+docs
+*.md
+# Mockup/dokumen HTML besar di root (portal_*, hostinger_*, saas_form_*):
+# bukan bagian dari aplikasi, total ±500 KB.
+*.html
+*.png
+
+# --- alat build lain yang tidak dipakai image ini -----------------------------
+# Dockerfile.vercel (FrankenPHP), varian Sail per versi PHP, dan konfigurasi
+# DB server bawaan Sail. Berkas yang dipakai stage runtime dieksplisitkan:
+# docker/nginx.conf, docker/supervisord.conf, docker/entrypoint.sh,
+# docker/healthcheck.sh.
+Dockerfile
+Dockerfile.*
+docker-compose*.yml
+docker/8.*
+docker/mysql
+docker/mariadb
+docker/pgsql
+docker/env.compose.example
+sail
+install.sh
+vercel.json

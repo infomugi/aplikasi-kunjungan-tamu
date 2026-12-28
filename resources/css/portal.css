@@ -1,0 +1,283 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* ========================================================= */
+/* PORTAL JABAR ISTIMEWA — CUSTOM LAYER                       */
+/* ========================================================= */
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Hide scrollbars cleanly for horizontal strips */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Galeri foto artikel: indikator segmen didorong aria-selected supaya JS
+   tidak perlu menukar class Tailwind saat slide berpindah. */
+.galeri-seg > span {
+    background-color: #E4E8E3;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+.galeri-seg:hover > span {
+    background-color: #C7CFC8;
+}
+.galeri-seg[aria-selected='true'] > span {
+    background-color: #C5933A;
+}
+.dark .galeri-seg > span {
+    background-color: #1D3326;
+}
+.dark .galeri-seg:hover > span {
+    background-color: #2F513B;
+}
+.dark .galeri-seg[aria-selected='true'] > span {
+    background-color: #D9A84E;
+}
+[data-galeri-viewport] {
+    cursor: grab;
+}
+[data-galeri-viewport]:active {
+    cursor: grabbing;
+}
+
+/* Smooth Breaking News Marquee */
+@keyframes tickerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+.ticker-track {
+    display: flex;
+    width: max-content;
+    animation: tickerScroll 42s linear infinite;
+}
+.ticker-wrapper:hover .ticker-track {
+    animation-play-state: paused;
+}
+
+/* Editorial Outlined Playfair Numerals for Terpopuler */
+.rank-numeral {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 800;
+    line-height: 0.95;
+    color: rgba(197, 147, 58, 0.16);
+    -webkit-text-stroke: 1.25px #C5933A;
+}
+.dark .rank-numeral {
+    color: rgba(217, 168, 78, 0.14);
+    -webkit-text-stroke: 1.25px #D9A84E;
+}
+
+/* Skeleton Shimmer Effect */
+@keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+}
+.skeleton-shimmer {
+    background: linear-gradient(90deg, #E8ECE7 25%, #F4F6F3 50%, #E8ECE7 75%);
+    background-size: 800px 100%;
+    animation: shimmer 1.3s infinite linear;
+}
+.dark .skeleton-shimmer {
+    background: linear-gradient(90deg, #15261C 25%, #1E3628 50%, #15261C 75%);
+    background-size: 800px 100%;
+}
+
+/* Line Clamp Utilities */
+.line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Header compact state on scroll */
+header.is-scrolled {
+    box-shadow: 0 4px 20px -4px rgba(14, 61, 34, 0.12);
+}
+header.is-scrolled .brand-logo-svg {
+    transform: scale(0.94);
+}
+
+/* Drawer & Bottom Sheet Transitions */
+.sheet-transition {
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Reader typography */
+.portal-article-body > p:first-of-type {
+    font-weight: 600;
+    color: #0f172a;
+}
+.dark .portal-article-body > p:first-of-type {
+    color: #f1f5f9;
+}
+.portal-article-body a {
+    color: #13522D;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+}
+.dark .portal-article-body a {
+    color: #D9A84E;
+}
+.portal-article-body a:hover {
+    color: #C5933A;
+}
+/* Tautan topik otomatis: warna sama dengan tautan redaksional, garis titik
+   supaya pembaca tahu ini pintu ke halaman topik, bukan rujukan sumber. */
+.portal-article-body a[data-tag-autolink] {
+    text-decoration-style: dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    border-radius: 2px;
+}
+.portal-article-body a[data-tag-autolink]:hover,
+.portal-article-body a[data-tag-autolink]:focus-visible {
+    text-decoration-style: solid;
+}
+.portal-article-body a[data-tag-autolink]:focus-visible {
+    outline: 2px solid #C5933A;
+    outline-offset: 2px;
+}
+.portal-article-body a.baca-juga-link {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 700;
+}
+.portal-article-body a.baca-juga-link:hover {
+    color: #13522D;
+}
+.dark .portal-article-body a.baca-juga-link:hover {
+    color: #D9A84E;
+}
+.portal-article-body img {
+    border-radius: 0.5rem;
+    margin: 1.25rem 0;
+}
+.portal-article-body ul,
+.portal-article-body ol {
+    margin: 1rem 0;
+    padding-left: 1.35rem;
+}
+.portal-article-body ul {
+    list-style: disc;
+}
+.portal-article-body ol {
+    list-style: decimal;
+}
+.portal-article-body li {
+    margin-bottom: 0.4rem;
+}
+.portal-article-body p {
+    margin-bottom: 1rem;
+}
+.portal-article-body p:last-child {
+    margin-bottom: 0;
+}
+.portal-article-body h2,
+.portal-article-body h3 {
+    font-weight: 800;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+.portal-article-body blockquote {
+    border-left: 4px solid #C5933A;
+    padding-left: 1rem;
+    font-style: italic;
+    color: #475569;
+}
+.dark .portal-article-body blockquote {
+    color: #cbd5e1;
+}
+
+/* Prevent body scroll for overlays */
+body.portal-locked {
+    overflow: hidden;
+}
+
+/* Reader font size states
+   Higher specificity than the Tailwind text-[...] utilities on the same element,
+   otherwise sm:text-[17.5px] wins on desktop and the A-/A+ buttons do nothing. */
+[data-reader-body].reader-size-sm { font-size: 15px; line-height: 1.8; }
+[data-reader-body].reader-size-base { font-size: 16.5px; }
+[data-reader-body].reader-size-lg { font-size: 19px; line-height: 1.75; }
+@media (min-width: 640px) {
+    [data-reader-body].reader-size-sm { font-size: 16px; }
+    [data-reader-body].reader-size-base { font-size: 17.5px; }
+    [data-reader-body].reader-size-lg { font-size: 20px; }
+}
+
+/* Active state for the reader font size buttons */
+[data-font-size][aria-pressed='true'] {
+    background: #13522D;
+    border-color: #13522D;
+    color: #fff;
+}
+.dark [data-font-size][aria-pressed='true'] {
+    background: #D9A84E;
+    border-color: #D9A84E;
+    color: #0f172a;
+}
+
+/* Smooth reveal for overlays */
+.portal-pop {
+    animation: portalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes portalPop {
+    from { opacity: 0; transform: translateY(8px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Accessible focus ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #C5933A;
+    outline-offset: 2px;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    .ticker-track,
+    .portal-pop {
+        animation: none !important;
+    }
+}
+
+/* Keep the mobile wizard footer clear of the floating back-to-top button */
+@media (max-width: 767px) {
+    [data-portal-page="lapor"] #backToTopBtn {
+        display: none !important;
+    }
+}

@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain - hPanel Clone</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        hpanel: {
+                            dark: '#141028',
+                            purple: '#673DE6',
+                            purpleHover: '#552BD4',
+                            purpleLight: '#F0ECFF',
+                            sidebar: '#F2F3F6',
+                            bg: '#F8F9FB',
+                            text: '#1D1E20',
+                            muted: '#6D7081',
+                            green: '#00B090',
+                            red: '#D63163',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean hPanel look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D5D7E0;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B4B8C7;
+        }
+
+        /* Custom checkbox styling */
+        .h-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 17px;
+            height: 17px;
+            border: 1.5px solid #B8BCC8;
+            border-radius: 4px;
+            background-color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+        .h-checkbox:checked {
+            background-color: #673DE6;
+            border-color: #673DE6;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 14 14' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 7.5L5.5 10L11 4.5' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-size: 12px 12px;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .h-checkbox:disabled {
+            background-color: #EBEDF2;
+            border-color: #D7DAE3;
+            cursor: not-allowed;
+        }
+
+        /* Agent glowing pill icon */
+        .agent-orb {
+            background: radial-gradient(circle at 30% 30%, #A78BFA 0%, #673DE6 45%, #3B82F6 100%);
+            box-shadow: 0 0 10px rgba(103, 61, 230, 0.75);
+        }
+
+        /* Referral banner gradient */
+        .referral-pill {
+            background: linear-gradient(90deg, #271E54 0%, #3E2D84 100%);
+            border: 1px solid rgba(139, 114, 240, 0.35);
+        }
+
+        /* Smooth modal & toast animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+
+        /* Icon Rail Tooltip */
+        .rail-btn {
+            position: relative;
+        }
+        .rail-btn::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: calc(100% + 10px);
+            top: 50%;
+            transform: translateY(-50%) translateX(-4px);
+            background: #141028;
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            z-index: 60;
+            box-shadow: 0 4px 12px rgba(20, 16, 40, 0.2);
+        }
+        .rail-btn:hover::after {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+    </style>
+</head>
+<body class="bg-hpanel-dark text-hpanel-text font-sans antialiased overflow-hidden h-screen flex flex-col select-none">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="h-[54px] bg-hpanel-dark px-3 sm:px-4 flex items-center justify-between shrink-0 z-30">
+        <!-- Left: Mobile Menu Button, Brand Logo, Referral Pill -->
+        <div class="flex items-center gap-3 sm:gap-4">
+            <!-- Mobile Sidebar Toggle -->
+            <button id="mobileMenuBtn" class="lg:hidden text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition" aria-label="Buka menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+
+            <!-- Stylized H Logo -->
+            <a href="#" class="flex items-center group" aria-label="Beranda">
+                <svg class="w-6 h-6 text-white group-hover:opacity-90 transition" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M4 2.5L9.2 5.4V10.1L14.8 13.2V5.4L20 2.5V21.5L14.8 18.6V14.8L9.2 11.7V18.6L4 21.5V2.5Z"/>
+                </svg>
+            </a>
+
+            <!-- Referral Pill Button -->
+            <button onclick="openModal('referral')" class="referral-pill hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-white text-[12px] font-medium hover:brightness-110 transition">
+                <span class="w-4 h-4 rounded-full bg-white text-[#2C215C] flex items-center justify-center text-[10px] font-bold">$</span>
+                <span>Ajak teman &amp; raih komisi hingga $175</span>
+            </button>
+        </div>
+
+        <!-- Right: Agent Pill, Notifications, Profile -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Agent Pill -->
+            <button onclick="toggleAgentDrawer(true)" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#241B4B] border border-[#4D3B9E]/60 hover:bg-[#2F2361] transition text-white text-xs font-medium">
+                <span class="w-6 h-6 rounded-full agent-orb flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                    </svg>
+                </span>
+                <span>Agent</span>
+            </button>
+
+            <!-- Notification Bell -->
+            <button onclick="showToast('Tidak ada notifikasi baru saat ini.')" class="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition relative" aria-label="Notifikasi">
+                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+            </button>
+
+            <!-- Profile Icon -->
+            <button onclick="showToast('Akun aktif: admin@bandungtrip.id')" class="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition" aria-label="Profil">
+                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN APP FRAME (ROUNDED INSIDE DARK SHELL) ==================== -->
+    <div class="flex-1 flex overflow-hidden mx-0 sm:mx-1.5 mb-0 sm:mb-1.5 rounded-t-2xl sm:rounded-2xl bg-hpanel-bg relative shadow-2xl">
+
+        <!-- Mobile Backdrop -->
+        <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden" onclick="closeMobileSidebar()"></div>
+
+        <!-- ==================== LEFT SIDEBAR ==================== -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[236px] bg-hpanel-sidebar border-r border-gray-200/80 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+            <!-- Scrollable Navigation Links -->
+            <nav class="flex-1 overflow-y-auto px-3 py-3.5 space-y-0.5 text-[13px] font-medium text-[#2F323A]">
+
+                <!-- Beranda -->
+                <a href="#" onclick="setSidebarActive(this, 'Beranda')" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                    <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/>
+                    </svg>
+                    <span>Beranda</span>
+                </a>
+
+                <!-- Agent -->
+                <a href="#" onclick="toggleAgentDrawer(true); return false;" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                    <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+                    </svg>
+                    <span>Agent</span>
+                </a>
+
+                <!-- Website -->
+                <a href="#" onclick="setSidebarActive(this, 'Website')" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                    <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="16" rx="2"/>
+                        <path d="M3 9h18"/>
+                    </svg>
+                    <span>Website</span>
+                </a>
+
+                <!-- Domain (Active Item + Submenu) -->
+                <div>
+                    <a href="#" onclick="setSidebarActive(this, 'Domain')" class="sidebar-link bg-white text-hpanel-text font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex items-center gap-3 px-3 py-2 rounded-lg transition">
+                        <svg class="w-[18px] h-[18px] text-hpanel-text" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/>
+                        </svg>
+                        <span>Domain</span>
+                    </a>
+                    <!-- Submenu with vertical guide line -->
+                    <div class="ml-[21px] pl-4 mt-1 mb-1.5 border-l border-gray-300/90 space-y-0.5 text-[12.5px] text-[#4C4F5C]">
+                        <a href="#" onclick="openModal('addDomain'); return false;" class="block py-1.5 px-2 rounded-md hover:bg-black/[0.04] hover:text-hpanel-text transition">Pencarian domain</a>
+                        <a href="#" onclick="openModal('transfer'); return false;" class="block py-1.5 px-2 rounded-md hover:bg-black/[0.04] hover:text-hpanel-text transition">Transfer</a>
+                        <a href="#" onclick="enterDomainDetail(selectedDomainName, 'dns'); return false;" class="block py-1.5 px-2 rounded-md hover:bg-black/[0.04] hover:text-hpanel-text transition">DNS</a>
+                        <a href="#" onclick="enterDomainDetail(selectedDomainName, 'ownership'); return false;" class="block py-1.5 px-2 rounded-md hover:bg-black/[0.04] hover:text-hpanel-text transition">Profil kontak</a>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <a href="#" onclick="setSidebarActive(this, 'Email')" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                    <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                        <rect x="3" y="5" width="18" height="14" rx="2"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/>
+                    </svg>
+                    <span>Email</span>
+                </a>
+
+                <!-- Open source (Beta) -->
+                <a href="#" onclick="setSidebarActive(this, 'Open source')" class="sidebar-link flex items-center justify-between px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>
+                        </svg>
+                        <span>Open source</span>
+                    </div>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-200/90 text-gray-600">Beta</span>
+                </a>
+
+                <!-- Layanan lainnya -->
+                <a href="#" onclick="setSidebarActive(this, 'Layanan lainnya')" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                    <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.5-5h15L21 9M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9M9 20v-6h6v6"/>
+                    </svg>
+                    <span>Layanan lainnya</span>
+                </a>
+
+                <!-- Divider -->
+                <div class="border-t border-gray-200/90 my-3"></div>
+
+                <!-- Collapsible Group: Aplikasi Hostinger -->
+                <div>
+                    <button onclick="toggleSidebarGroup('groupApps', this)" class="w-full flex items-center justify-between px-3 py-1.5 text-[11.5px] font-medium text-gray-500 hover:text-gray-700 transition">
+                        <span>Aplikasi Hostinger</span>
+                        <svg class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div id="groupApps" class="mt-0.5 space-y-0.5">
+                        <a href="#" onclick="setSidebarActive(this, 'AI Builder')" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                            <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                                <rect x="4" y="4" width="16" height="16" rx="3"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8M8 12h8"/>
+                            </svg>
+                            <span>AI Builder</span>
+                        </a>
+                        <a href="#" onclick="setSidebarActive(this, 'Ecommerce')" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                            <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                                <circle cx="6" cy="12" r="2.5"/>
+                                <circle cx="18" cy="7" r="2.5"/>
+                                <circle cx="18" cy="17" r="2.5"/>
+                                <path d="M8.3 11l7.4-3M8.3 13l7.4 3"/>
+                            </svg>
+                            <span>Ecommerce</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Divider -->
+                <div class="border-t border-gray-200/90 my-3"></div>
+
+                <!-- Collapsible Group: Marketing -->
+                <div>
+                    <button onclick="toggleSidebarGroup('groupMarketing', this)" class="w-full flex items-center justify-between px-3 py-1.5 text-[11.5px] font-medium text-gray-500 hover:text-gray-700 transition">
+                        <span>Marketing</span>
+                        <svg class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div id="groupMarketing" class="mt-0.5 space-y-0.5">
+                        <a href="#" onclick="setSidebarActive(this, 'Email & WhatsApp')" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                            <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="8" stroke-dasharray="3 2.5"/>
+                                <circle cx="12" cy="12" r="2.5"/>
+                            </svg>
+                            <span>Email &amp; WhatsApp</span>
+                        </a>
+                        <a href="#" onclick="setSidebarActive(this, 'Google Ads')" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                            <svg class="w-[18px] h-[18px] text-[#5B5E6D]" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12.24 10.285V14.4h6.806c-.275 1.765-2.056 5.174-6.806 5.174-4.095 0-7.439-3.389-7.439-7.574s3.345-7.574 7.439-7.574c2.33 0 3.891.989 4.785 1.849l3.254-3.138C18.189 1.186 15.479 0 12.24 0c-6.635 0-12 5.365-12 12s5.365 12 12 12c6.926 0 11.52-4.869 11.52-11.726 0-.788-.085-1.39-.189-1.989H12.24z"/>
+                            </svg>
+                            <span>Google Ads</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Divider -->
+                <div class="border-t border-gray-200/90 my-3"></div>
+
+                <!-- Collapsible Group: Alat pengembang -->
+                <div>
+                    <button onclick="toggleSidebarGroup('groupDev', this)" class="w-full flex items-center justify-between px-3 py-1.5 text-[11.5px] font-medium text-gray-500 hover:text-gray-700 transition">
+                        <span>Alat pengembang</span>
+                        <svg class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div id="groupDev" class="mt-0.5 space-y-0.5">
+                        <a href="#" onclick="setSidebarActive(this, 'VPS')" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                            <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 19a4.5 4.5 0 01-.42-8.98 5.5 5.5 0 0110.74-1.35A4 4 0 0118 19H6.5z"/>
+                            </svg>
+                            <span>VPS</span>
+                        </a>
+                        <a href="#" onclick="setSidebarActive(this, 'GPU & LLM')" class="sidebar-link flex items-center justify-between px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                                    <rect x="7" y="7" width="10" height="10" rx="1.5"/>
+                                    <path stroke-linecap="round" d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>
+                                </svg>
+                                <span>GPU &amp; LLM</span>
+                            </div>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-hpanel-purpleLight text-hpanel-purple">Beta</span>
+                        </a>
+                        <a href="#" onclick="setSidebarActive(this, 'API')" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-black/[0.04] transition">
+                            <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                                <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+                                <path stroke-linecap="round" d="M8 14l1.5-4 1.5 4M8.5 13h2M13.5 10v4M16 10v4"/>
+                            </svg>
+                            <span>API</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Bottom Sticky Feedback Button -->
+            <div class="p-3 border-t border-gray-200/80 shrink-0">
+                <button onclick="openModal('feedback')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium text-[#2F323A] hover:bg-black/[0.04] transition">
+                    <svg class="w-[18px] h-[18px] text-[#5B5E6D]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Beri masukan</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ==================== DUAL SIDEBAR (ICON RAIL + PILIH DOMAIN PANEL) ==================== -->
+        <aside id="dualSidebar" class="hidden fixed lg:static inset-y-0 left-0 z-40 flex bg-hpanel-sidebar border-r border-gray-200/80 transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+            <!-- Compact Icon Rail -->
+            <div class="w-[58px] border-r border-gray-200/80 flex flex-col items-center py-3.5 justify-between bg-[#EFEFF4] shrink-0">
+                <div class="flex flex-col items-center gap-1.5 w-full px-2">
+                    <button onclick="exitDomainDetail(); showToast('Navigasi ke Beranda')" data-tooltip="Beranda" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center text-[#5B5E6D] hover:bg-black/[0.05] hover:text-hpanel-text transition">
+                        <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+                    </button>
+                    <button onclick="toggleAgentDrawer(true)" data-tooltip="Agent" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center text-[#5B5E6D] hover:bg-black/[0.05] hover:text-hpanel-text transition">
+                        <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>
+                    </button>
+                    <button onclick="exitDomainDetail(); showToast('Navigasi ke Website')" data-tooltip="Website" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center text-[#5B5E6D] hover:bg-black/[0.05] hover:text-hpanel-text transition">
+                        <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>
+                    </button>
+                    <button onclick="exitDomainDetail()" data-tooltip="Semua Domain" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center bg-white text-hpanel-text shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition">
+                        <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/></svg>
+                    </button>
+                    <button onclick="showToast('Navigasi ke Email')" data-tooltip="Email" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center text-[#5B5E6D] hover:bg-black/[0.05] hover:text-hpanel-text transition">
+                        <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/></svg>
+                    </button>
+                    <button onclick="showToast('Navigasi ke Open source')" data-tooltip="Open source" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center text-[#5B5E6D] hover:bg-black/[0.05] hover:text-hpanel-text transition">
+                        <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/></svg>
+                    </button>
+                    <button onclick="showToast('Navigasi ke Layanan lainnya')" data-tooltip="Layanan lainnya" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center text-[#5B5E6D] hover:bg-black/[0.05] hover:text-hpanel-text transition">
+                        <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.5-5h15L21 9M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9M9 20v-6h6v6"/></svg>
+                    </button>
+
+                    <div class="w-6 border-t border-gray-300/80 my-2"></div>
+
+                    <button onclick="showToast('Navigasi ke AI Builder')" data-tooltip="AI Builder" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center text-[#5B5E6D] hover:bg-black/[0.05] hover:text-hpanel-text transition">
+                        <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8M8 12h8"/></svg>
+                    </button>
+                    <button onclick="showToast('Navigasi ke Ecommerce')" data-tooltip="Ecommerce" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center text-[#5B5E6D] hover:bg-black/[0.05] hover:text-hpanel-text transition">
+                        <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.3 11l7.4-3M8.3 13l7.4 3"/></svg>
+                    </button>
+
+                    <div class="w-6 border-t border-gray-300/80 my-2"></div>
+
+                    <button onclick="showToast('Navigasi ke VPS')" data-tooltip="VPS" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center text-[#5B5E6D] hover:bg-black/[0.05] hover:text-hpanel-text transition">
+                        <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 19a4.5 4.5 0 01-.42-8.98 5.5 5.5 0 0110.74-1.35A4 4 0 0118 19H6.5z"/></svg>
+                    </button>
+                    <button onclick="showToast('Navigasi ke API')" data-tooltip="API" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center text-[#5B5E6D] hover:bg-black/[0.05] hover:text-hpanel-text transition">
+                        <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path stroke-linecap="round" d="M8 14l1.5-4 1.5 4M8.5 13h2M13.5 10v4M16 10v4"/></svg>
+                    </button>
+                </div>
+
+                <button onclick="openModal('feedback')" data-tooltip="Beri masukan" class="rail-btn w-10 h-10 rounded-xl flex items-center justify-center text-[#5B5E6D] hover:bg-black/[0.05] hover:text-hpanel-text transition">
+                    <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </button>
+            </div>
+
+            <!-- Secondary Panel: Pilih Domain -->
+            <div class="w-[244px] flex flex-col justify-between p-4 bg-hpanel-sidebar overflow-y-auto">
+                <div>
+                    <label for="domainSelector" class="block text-[13px] font-semibold text-hpanel-text mb-2">Pilih domain</label>
+                    <div class="relative mb-5">
+                        <select id="domainSelector" onchange="onDomainSelectorChange(this.value)" class="w-full appearance-none bg-white border border-gray-200/90 rounded-xl pl-3.5 pr-9 py-2.5 text-[13.5px] font-medium text-hpanel-text shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none focus:border-hpanel-purple focus:ring-2 focus:ring-hpanel-purple/10 transition cursor-pointer">
+                            <!-- Populated via JS -->
+                        </select>
+                        <svg class="w-4 h-4 text-gray-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+
+                    <!-- Domain Context Menu Items -->
+                    <nav class="space-y-1 text-[13.5px] font-medium text-[#2F323A]">
+                        <button onclick="switchDetailTab('info')" id="tabBtn-info" class="detail-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-black/[0.04] transition text-left">
+                            <svg class="w-[18px] h-[18px] text-[#5B5E6D] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                            </svg>
+                            <span>Informasi domain</span>
+                        </button>
+
+                        <button onclick="switchDetailTab('dns')" id="tabBtn-dns" class="detail-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-black/[0.04] transition text-left">
+                            <svg class="w-[18px] h-[18px] text-[#5B5E6D] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path stroke-linecap="round" d="M3.5 9.5h17M3.5 14.5h17"/>
+                                <path stroke-linecap="round" d="M8.5 12h7"/>
+                            </svg>
+                            <span>DNS/Nameserver</span>
+                        </button>
+
+                        <button onclick="switchDetailTab('ownership')" id="tabBtn-ownership" class="detail-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-black/[0.04] transition text-left">
+                            <svg class="w-[18px] h-[18px] text-[#5B5E6D] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                            <span>Kepemilikan domain</span>
+                        </button>
+
+                        <button onclick="switchDetailTab('brand')" id="tabBtn-brand" class="detail-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-black/[0.04] transition text-left">
+                            <svg class="w-[18px] h-[18px] text-[#5B5E6D] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/>
+                                <circle cx="12" cy="10" r="2"/>
+                                <path stroke-linecap="round" d="M9.5 15.5c.6-1.2 1.5-1.8 2.5-1.8s1.9.6 2.5 1.8"/>
+                            </svg>
+                            <span>Perlindungan brand</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Back to All Domains Button -->
+                <div class="pt-4 border-t border-gray-200/80">
+                    <button onclick="exitDomainDetail()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-semibold text-hpanel-purple hover:bg-hpanel-purpleLight/70 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        <span>Semua domain</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN CONTENT AREA ==================== -->
+        <main class="flex-1 overflow-y-auto bg-hpanel-bg relative">
+            <!-- VIEW 1: DOMAIN LIST -->
+            <div id="domainListView" class="max-w-[1040px] mx-auto px-4 sm:px-8 pt-6 sm:pt-7 pb-28 animate-fade-in">
+
+                <!-- Page Header: Title + Primary Actions -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h1 class="text-[22px] sm:text-[24px] font-bold text-hpanel-text tracking-tight">Domain</h1>
+                        <p class="text-[12.5px] text-hpanel-muted mt-0.5">Kelola portofolio domain, perpanjangan otomatis, dan zona DNS Anda.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="openModal('transfer')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-gray-200/90 text-hpanel-purple text-[13px] font-semibold hover:border-hpanel-purple/50 hover:bg-hpanel-purpleLight/30 transition shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16l-4-4m0 0l4-4m-4 4h18m-4 4l4-4m0 0l-4-4"/>
+                            </svg>
+                            <span>Transfer domain saat ini</span>
+                        </button>
+
+                        <button onclick="openModal('addDomain')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-hpanel-purple hover:bg-hpanel-purpleHover text-white text-[13px] font-semibold transition shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="11" cy="11" r="7"/>
+                                <path stroke-linecap="round" d="M11 4a10 10 0 010 14M4 11h14M18 15v6M15 18h6"/>
+                            </svg>
+                            <span>Tambah domain baru</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== PORTFOLIO QUICK STATS (CLICK TO FILTER) ==================== -->
+                <div id="kpiStatsRow" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+
+                <!-- ==================== PROMO BANNER: BRAND PROTECTION ==================== -->
+                <section class="bg-white border border-gray-200/90 rounded-2xl px-5 py-4 mb-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- Left: Domain Offer Info -->
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-1.5 text-[12px] text-hpanel-muted font-medium">
+                            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="5" y="11" width="14" height="10" rx="2"/>
+                                <path d="M8 11V7a4 4 0 018 0v4"/>
+                            </svg>
+                            <span>Lindungi identitas brand Anda</span>
+                        </div>
+                        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                            <span class="text-[18px] font-bold text-hpanel-text tracking-tight">
+                                bandungtrip<span class="text-hpanel-purple">.net</span>
+                            </span>
+                            <span class="text-[12px] text-gray-400">atau</span>
+                            <button onclick="openModal('addDomain')" class="text-[12.5px] font-semibold text-hpanel-purple hover:underline">
+                                Lihat opsi lainnya
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Gift Badge, Discount, Pricing & Buy CTA -->
+                    <div class="flex flex-wrap items-center gap-3 sm:gap-4 lg:justify-end">
+                        <!-- Gift Circle + Discount Pill -->
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-full bg-hpanel-purple text-white flex items-center justify-center shrink-0 shadow-xs">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8m16 0H4m16 0V8a2 2 0 00-2-2h-4m-4 0H6a2 2 0 00-2 2v4m8-6v16m0-16a2.5 2.5 0 10-2.5-2.5C9.5 5 12 6 12 6zm0 0a2.5 2.5 0 112.5-2.5C14.5 5 12 6 12 6z"/>
+                                </svg>
+                            </div>
+                            <span class="bg-hpanel-purpleLight text-hpanel-purple text-[11.5px] font-bold px-3 py-1 rounded-full">
+                                Diskon 40%
+                            </span>
+                        </div>
+
+                        <!-- Pricing Details -->
+                        <div class="text-left sm:text-right leading-tight">
+                            <div class="text-[11px] text-gray-400 line-through">Rp312.900/thn pertama</div>
+                            <div class="text-[18px] font-bold text-hpanel-text tracking-tight my-0.5">Rp188.900</div>
+                            <div class="text-[11px] text-gray-500 flex items-center sm:justify-end gap-1">
+                                <span>Untuk durasi 2+ tahun</span>
+                                <span title="Harga promo berlaku untuk pendaftaran minimal 2 tahun" class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full border border-gray-400 text-[9px] text-gray-500 cursor-help">?</span>
+                            </div>
+                        </div>
+
+                        <!-- Buy CTA -->
+                        <button onclick="openModal('buyPromo')" class="px-4 py-2 rounded-xl bg-white border border-gray-200 hover:border-hpanel-purple text-hpanel-purple text-[13px] font-semibold hover:bg-hpanel-purpleLight/30 transition">
+                            Beli sekarang
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ==================== SEARCH & FILTER BAR ==================== -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
+                    <!-- Search Input -->
+                    <div class="relative flex-1">
+                        <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+                        </svg>
+                        <input
+                            id="searchInput"
+                            type="text"
+                            placeholder="Cari domain... (tekan /)"
+                            class="w-full bg-white border border-gray-200/90 rounded-xl pl-10 pr-12 py-2.5 text-[13.5px] text-hpanel-text placeholder-gray-400 focus:outline-none focus:border-hpanel-purple focus:ring-2 focus:ring-hpanel-purple/10 transition"
+                        />
+                        <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-gray-400 bg-gray-100 border border-gray-200 rounded absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">/</kbd>
+                    </div>
+
+                    <!-- Status Filter Select -->
+                    <div class="relative sm:w-[205px]">
+                        <select
+                            id="statusFilter"
+                            class="w-full appearance-none bg-white border border-gray-200/90 rounded-xl pl-3.5 pr-9 py-2.5 text-[13.5px] text-hpanel-text focus:outline-none focus:border-hpanel-purple focus:ring-2 focus:ring-hpanel-purple/10 transition cursor-pointer"
+                        >
+                            <option value="all">Semua domain</option>
+                            <option value="Aktif">Aktif</option>
+                            <option value="Kedaluwarsa">Kedaluwarsa</option>
+                            <option value="Pembayaran sedang diproses">Sedang diproses</option>
+                        </select>
+                        <svg class="w-4 h-4 text-gray-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Bulk Selection Banner (hidden unless checkboxes selected) -->
+                <div id="bulkBar" class="hidden mb-3 px-4 py-2.5 rounded-xl bg-hpanel-purpleLight border border-hpanel-purple/20 flex items-center justify-between text-[13px] animate-fade-in">
+                    <span class="font-medium text-hpanel-purple"><span id="bulkCount">0</span> domain dipilih</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="bulkAutoRenew()" class="px-3 py-1 rounded-lg bg-white text-hpanel-purple font-semibold text-xs border border-hpanel-purple/20 hover:bg-hpanel-purple hover:text-white transition">
+                            Aktifkan perpanjangan otomatis
+                        </button>
+                        <button onclick="clearSelection()" class="text-xs text-gray-600 hover:text-gray-900 px-2 py-1">Batal</button>
+                    </div>
+                </div>
+
+                <!-- ==================== DOMAINS TABLE CARD ==================== -->
+                <div class="bg-white border border-gray-200/90 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.02)] overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[740px]">
+                            <thead>
+                                <tr class="border-b border-gray-100 text-[12.5px] font-medium text-hpanel-muted">
+                                    <th class="py-3.5 pl-5 pr-2 w-11">
+                                        <input type="checkbox" id="selectAllCheckbox" class="h-checkbox" aria-label="Pilih semua domain"/>
+                                    </th>
+                                    <th class="py-3.5 px-3">
+                                        <button onclick="sortBy('name')" class="inline-flex items-center gap-1.5 hover:text-hpanel-text transition">
+                                            <span>Nama domain</span>
+                                            <span class="text-gray-400 text-[11px]" id="sort-name">↓↑</span>
+                                        </button>
+                                    </th>
+                                    <th class="py-3.5 px-3">
+                                        <button onclick="sortBy('status')" class="inline-flex items-center gap-1.5 hover:text-hpanel-text transition">
+                                            <span>Status</span>
+                                            <span class="text-gray-400 text-[11px]" id="sort-status">↓↑</span>
+                                        </button>
+                                    </th>
+                                    <th class="py-3.5 px-3">
+                                        <button onclick="sortBy('expiry')" class="inline-flex items-center gap-1.5 hover:text-hpanel-text transition text-left">
+                                            <span class="leading-tight">Tanggal<br>berakhir</span>
+                                            <span class="text-gray-400 text-[11px]" id="sort-expiry">↓↑</span>
+                                        </button>
+                                    </th>
+                                    <th class="py-3.5 px-3">
+                                        <span class="leading-tight block">Perpanjangan<br>otomatis</span>
+                                    </th>
+                                    <th class="py-3.5 pl-3 pr-5 text-right w-[210px]"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="domainTableBody" class="divide-y divide-gray-100 text-[13.5px]">
+                                <!-- Rendered dynamically via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="hidden py-12 text-center px-4">
+                        <div class="w-12 h-12 rounded-full bg-gray-100 text-gray-400 mx-auto flex items-center justify-center mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <circle cx="11" cy="11" r="7"/>
+                                <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-hpanel-text">Domain tidak ditemukan</p>
+                        <p class="text-xs text-gray-500 mt-1">Coba ubah kata kunci pencarian atau filter status.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 2: DOMAIN DETAIL WORKSPACE -->
+            <div id="domainDetailView" class="hidden max-w-[1040px] mx-auto px-4 sm:px-8 pt-6 sm:pt-7 pb-28 animate-fade-in">
+                <!-- Breadcrumb & Domain Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div>
+                        <div class="flex items-center gap-1.5 text-[12px] text-hpanel-muted mb-1">
+                            <button onclick="exitDomainDetail()" class="hover:text-hpanel-purple font-medium transition">Domain</button>
+                            <span>/</span>
+                            <span id="breadcrumbDomain" class="text-hpanel-text font-medium">jabaristimewa.id</span>
+                            <span>/</span>
+                            <span id="breadcrumbTab" class="text-hpanel-purple font-semibold">DNS/Nameserver</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <h1 id="detailPageTitle" class="text-[22px] sm:text-[24px] font-bold text-hpanel-text tracking-tight">DNS/Nameserver</h1>
+                            <span id="detailStatusBadge"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openDomainAction('renew', selectedDomainName)" class="px-4 py-2 rounded-xl bg-white border border-gray-200 hover:border-hpanel-purple text-hpanel-purple text-[13px] font-semibold hover:bg-hpanel-purpleLight/30 transition">
+                            Perpanjang domain
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Tab Content -->
+                <div id="detailTabContent" class="space-y-5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- ==================== FLOATING AI PROMPT BAR (BOTTOM CENTER) ==================== -->
+            <div id="floatingBarContainer" class="fixed bottom-5 left-1/2 lg:left-[calc(50%+118px)] -translate-x-1/2 w-[92%] max-w-[460px] z-20 transition-all duration-200">
+                <form onsubmit="handleFloatingPrompt(event)" class="bg-white border border-gray-200/90 rounded-full shadow-[0_8px_30px_rgba(20,16,40,0.12)] px-3.5 py-2 flex items-center gap-2.5">
+                    <!-- Sparkle Icon -->
+                    <span class="text-hpanel-purple shrink-0 pl-1">
+                        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>
+                        </svg>
+                    </span>
+
+                    <!-- Prompt Input -->
+                    <input
+                        id="floatingPromptInput"
+                        type="text"
+                        placeholder="Tanyakan apa saja"
+                        class="flex-1 bg-transparent text-[13.5px] text-hpanel-text placeholder-gray-400 focus:outline-none min-w-0"
+                    />
+
+                    <!-- Right Action Buttons -->
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="showToast('Input suara belum aktif di mode pratinjau.')" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:text-hpanel-text hover:bg-gray-100 transition" aria-label="Input suara">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <rect x="9" y="3" width="6" height="11" rx="3"/>
+                                <path stroke-linecap="round" d="M5 11a7 7 0 0014 0M12 18v3"/>
+                            </svg>
+                        </button>
+
+                        <button id="floatingSubmitBtn" type="submit" class="w-8 h-8 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center transition" aria-label="Kirim pertanyaan">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"/>
+                            </svg>
+                        </button>
+
+                        <div class="w-px h-4 bg-gray-200 mx-0.5"></div>
+
+                        <!-- Open Agent Side Panel -->
+                        <button type="button" onclick="toggleAgentDrawer(true)" class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-600 hover:text-hpanel-text hover:bg-gray-100 transition" aria-label="Buka panel Agent">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                                <path d="M9 4v16"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== ROW CONTEXT MENU (FLOATING) ==================== -->
+    <div id="rowMenu" class="hidden fixed z-50 w-48 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 text-[13px] text-hpanel-text animate-fade-in">
+        <button onclick="handleRowMenuAction('dns')" class="w-full text-left px-3.5 py-2 hover:bg-gray-50 flex items-center gap-2.5">
+            <span>Kelola DNS / Nameserver</span>
+        </button>
+        <button onclick="handleRowMenuAction('copy')" class="w-full text-left px-3.5 py-2 hover:bg-gray-50 flex items-center gap-2.5">
+            <span>Salin nama domain</span>
+        </button>
+        <button onclick="handleRowMenuAction('lock')" class="w-full text-left px-3.5 py-2 hover:bg-gray-50 flex items-center gap-2.5">
+            <span>Kunci transfer domain</span>
+        </button>
+        <div class="border-t border-gray-100 my-1"></div>
+        <button onclick="handleRowMenuAction('whois')" class="w-full text-left px-3.5 py-2 hover:bg-gray-50 text-hpanel-purple font-medium">
+            <span>Detail WHOIS</span>
+        </button>
+    </div>
+
+    <!-- ==================== AI AGENT SLIDE-OVER DRAWER ==================== -->
+    <div id="agentDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-[380px] bg-white shadow-2xl border-l border-gray-200 flex flex-col translate-x-full transition-transform duration-250">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-[#141028] text-white">
+            <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full agent-orb flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                    </svg>
+                </span>
+                <div>
+                    <h3 class="text-sm font-bold leading-tight">Hostinger Agent</h3>
+                    <p class="text-[11px] text-white/70">Asisten AI untuk domain &amp; hosting</p>
+                </div>
+            </div>
+            <button onclick="toggleAgentDrawer(false)" class="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div id="agentMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-hpanel-bg text-[13px]">
+            <div class="bg-white border border-gray-200/80 rounded-2xl rounded-tl-sm p-3.5 text-hpanel-text shadow-xs">
+                Halo! Saya melihat Anda memiliki <strong>1 domain kedaluwarsa</strong> (<span class="text-hpanel-red font-medium">boitourtravel.com</span>) dan <strong>6 domain aktif</strong>. Ada yang bisa saya bantu hari ini?
+            </div>
+        </div>
+        <form onsubmit="handleDrawerPrompt(event)" class="p-3 border-t border-gray-100 bg-white flex items-center gap-2">
+            <input id="drawerInput" type="text" placeholder="Ketik pesan ke Agent..." class="flex-1 bg-gray-100 rounded-xl px-3.5 py-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-hpanel-purple/20"/>
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-hpanel-purple hover:bg-hpanel-purpleHover text-white text-xs font-semibold transition">Kirim</button>
+        </form>
+    </div>
+
+    <!-- ==================== UNIVERSAL MODAL ==================== -->
+    <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4" onclick="closeModal(event)">
+        <div id="modalBox" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="modalTitle" class="text-lg font-bold text-hpanel-text">Judul Modal</h3>
+                <button onclick="closeModal()" class="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="modalContent" class="text-[13.5px] text-gray-600 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="hidden fixed top-16 right-5 z-50 bg-[#141028] text-white text-[13px] font-medium px-4 py-3 rounded-xl shadow-xl border border-white/10 flex items-center gap-2.5 animate-fade-in">
+        <span class="w-2 h-2 rounded-full bg-hpanel-green"></span>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- ==================== INTERACTIVE SCRIPT ==================== -->
+    <script>
+        // Exact domain dataset matching the screenshot
+        let domains = [
+            {
+                id: 1,
+                name: 'jabaristimewa.id',
+                status: 'Pembayaran sedang diproses',
+                expiry: '-',
+                autoRenew: null,
+                canRenew: false,
+                canManage: false,
+                selectable: false,
+                selected: false
+            },
+            {
+                id: 2,
+                name: 'boitourtravel.com',
+                status: 'Kedaluwarsa',
+                expiry: '2026-10-17',
+                autoRenew: null,
+                canRenew: true,
+                canManage: false,
+                selectable: false,
+                selected: false
+            },
+            {
+                id: 3,
+                name: 'bandungtrip.id',
+                status: 'Aktif',
+                expiry: '2027-07-25',
+                autoRenew: false,
+                canRenew: true,
+                canManage: true,
+                selectable: true,
+                selected: false
+            },
+            {
+                id: 4,
+                name: 'jasacetakbandung.com',
+                status: 'Aktif',
+                expiry: '2028-06-11',
+                autoRenew: false,
+                canRenew: true,
+                canManage: true,
+                selectable: true,
+                selected: false
+            },
+            {
+                id: 5,
+                name: 'pesanbroadcast.com',
+                status: 'Aktif',
+                expiry: '2027-04-06',
+                autoRenew: false,
+                canRenew: true,
+                canManage: true,
+                selectable: true,
+                selected: false
+            },
+            {
+                id: 6,
+                name: 'bigandchildrun.com',
+                status: 'Aktif',
+                expiry: '2027-04-01',
+                autoRenew: false,
+                canRenew: true,
+                canManage: true,
+                selectable: true,
+                selected: false
+            },
+            {
+                id: 7,
+                name: 'koperasi.click',
+                status: 'Aktif',
+                expiry: '2026-12-22',
+                autoRenew: false,
+                canRenew: true,
+                canManage: true,
+                selectable: true,
+                selected: false
+            },
+            {
+                id: 8,
+                name: 'rajakaos.com',
+                status: 'Aktif',
+                expiry: '2027-08-19',
+                autoRenew: false,
+                canRenew: true,
+                canManage: true,
+                selectable: true,
+                selected: false
+            }
+        ];
+
+        let sortState = { key: null, asc: true };
+        let activeRowDomain = null;
+        let toastTimer = null;
+
+        // UI View State for Dual Sidebar & Detail Workspace
+        let currentView = 'list'; // 'list' | 'detail'
+        let selectedDomainName = 'jabaristimewa.id';
+        let activeDetailTab = 'dns'; // 'info' | 'dns' | 'ownership' | 'brand'
+        let dnsTypeFilter = 'ALL';
+
+        // Per-domain metadata & DNS records store
+        const domainExtras = {};
+        function getDomainExtra(name) {
+            if (!domainExtras[name]) {
+                domainExtras[name] = {
+                    transferLock: true,
+                    whoisPrivacy: true,
+                    eppCode: 'HPNL-' + Math.random().toString(36).substring(2, 8).toUpperCase() + '-92',
+                    showEpp: false,
+                    nameservers: ['ns1.dns-parking.com', 'ns2.dns-parking.com'],
+                    dnsRecords: [
+                        { type: 'A', name: '@', target: '147.93.82.114', ttl: '14400' },
+                        { type: 'CNAME', name: 'www', target: name, ttl: '14400' },
+                        { type: 'MX', name: '@', target: 'mx1.hostinger.com (Priority 5)', ttl: '14400' },
+                        { type: 'TXT', name: '@', target: 'v=spf1 include:_spf.mail.hostinger.com ~all', ttl: '3600' }
+                    ]
+                };
+            }
+            return domainExtras[name];
+        }
+
+        // Render Portfolio KPI Cards
+        function renderKpiStats() {
+            const total = domains.length;
+            const active = domains.filter(d => d.status === 'Aktif').length;
+            const expired = domains.filter(d => d.status === 'Kedaluwarsa').length;
+            const autoRenewOn = domains.filter(d => d.autoRenew === true).length;
+            const currentFilter = document.getElementById('statusFilter').value;
+
+            const cards = [
+                { label: 'Total Domain', value: total, filter: 'all', accent: 'text-hpanel-text', ring: currentFilter === 'all' },
+                { label: 'Domain Aktif', value: active, filter: 'Aktif', accent: 'text-hpanel-green', ring: currentFilter === 'Aktif' },
+                { label: 'Kedaluwarsa', value: expired, filter: 'Kedaluwarsa', accent: 'text-hpanel-red', ring: currentFilter === 'Kedaluwarsa' },
+                { label: 'Auto-Renew Aktif', value: autoRenewOn, filter: null, accent: 'text-hpanel-purple', ring: false }
+            ];
+
+            document.getElementById('kpiStatsRow').innerHTML = cards.map(c => `
+                <button
+                    type="button"
+                    ${c.filter ? `onclick="quickFilterStatus('${c.filter}')"` : `onclick="showToast('${autoRenewOn} domain menggunakan perpanjangan otomatis.')"`}
+                    class="text-left bg-white border ${c.ring ? 'border-hpanel-purple/60 ring-2 ring-hpanel-purple/10' : 'border-gray-200/90 hover:border-gray-300'} rounded-2xl px-4 py-3.5 transition shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+                >
+                    <div class="text-[11.5px] font-medium text-hpanel-muted">${c.label}</div>
+                    <div class="text-[22px] font-bold ${c.accent} mt-0.5 tracking-tight">${c.value}</div>
+                </button>
+            `).join('');
+        }
+
+        function quickFilterStatus(statusVal) {
+            document.getElementById('statusFilter').value = statusVal;
+            renderTable();
+        }
+
+        // Render Status Badge with Icon
+        function renderStatus(status) {
+            if (status === 'Aktif') {
+                return `
+                    <span class="inline-flex items-center gap-1.5 text-hpanel-text font-medium whitespace-nowrap">
+                        <span class="w-4 h-4 rounded-full bg-hpanel-green text-white inline-flex items-center justify-center shrink-0">
+                            <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </span>
+                        <span>Aktif</span>
+                    </span>
+                `;
+            }
+            if (status === 'Kedaluwarsa') {
+                return `
+                    <span class="inline-flex items-center gap-1.5 text-hpanel-text font-medium whitespace-nowrap">
+                        <span class="w-4 h-4 rounded-full bg-hpanel-red text-white inline-flex items-center justify-center shrink-0">
+                            <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </span>
+                        <span>Kedaluwarsa</span>
+                    </span>
+                `;
+            }
+            return `
+                <span class="inline-flex items-start gap-1.5 text-hpanel-text font-medium leading-snug">
+                    <span class="w-4 h-4 mt-0.5 rounded-full bg-hpanel-purple/15 text-hpanel-purple inline-flex items-center justify-center shrink-0">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path stroke-linecap="round" d="M12 7v5l3 2"/>
+                        </svg>
+                    </span>
+                    <span>Pembayaran<br>sedang diproses</span>
+                </span>
+            `;
+        }
+
+        // Sort Table by Column
+        function sortBy(key) {
+            if (sortState.key === key) {
+                sortState.asc = !sortState.asc;
+            } else {
+                sortState.key = key;
+                sortState.asc = true;
+            }
+
+            ['name', 'status', 'expiry'].forEach(k => {
+                const el = document.getElementById(`sort-${k}`);
+                if (!el) return;
+                if (k === sortState.key) {
+                    el.textContent = sortState.asc ? '↑' : '↓';
+                    el.className = 'text-hpanel-purple text-[11px] font-bold';
+                } else {
+                    el.textContent = '↓↑';
+                    el.className = 'text-gray-400 text-[11px]';
+                }
+            });
+
+            renderTable();
+        }
+
+        // Toggle Auto-Renew Switch
+        function toggleAutoRenew(id) {
+            const target = domains.find(d => d.id === id);
+            if (!target || target.autoRenew === null) return;
+            target.autoRenew = !target.autoRenew;
+            renderTable();
+            showToast(`Perpanjangan otomatis untuk ${target.name} ${target.autoRenew ? 'diaktifkan' : 'dinonaktifkan'}.`);
+        }
+
+        // Toggle Individual Row Checkbox
+        function toggleRowSelect(id, checked) {
+            const target = domains.find(d => d.id === id);
+            if (!target) return;
+            target.selected = checked;
+            updateBulkBar();
+        }
+
+        // Render Main Domain Table
+        function renderTable() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            let filtered = domains.filter(d => {
+                const matchesQuery = d.name.toLowerCase().includes(query);
+                const matchesStatus = statusFilter === 'all' || d.status === statusFilter;
+                return matchesQuery && matchesStatus;
+            });
+
+            if (sortState.key) {
+                filtered = [...filtered].sort((a, b) => {
+                    const valA = (a[sortState.key] || '').toString().toLowerCase();
+                    const valB = (b[sortState.key] || '').toString().toLowerCase();
+                    if (valA < valB) return sortState.asc ? -1 : 1;
+                    if (valA > valB) return sortState.asc ? 1 : -1;
+                    return 0;
+                });
+            }
+
+            const tbody = document.getElementById('domainTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                updateBulkBar();
+                renderKpiStats();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map(d => {
+                const expiryClass = d.status === 'Kedaluwarsa' ? 'text-hpanel-red font-medium' : 'text-hpanel-text';
+
+                const autoRenewHtml = d.autoRenew === null ? `
+                    <span class="text-gray-400">-</span>
+                ` : `
+                    <button
+                        type="button"
+                        onclick="toggleAutoRenew(${d.id})"
+                        role="switch"
+                        aria-checked="${d.autoRenew}"
+                        aria-label="Perpanjangan otomatis untuk ${d.name}"
+                        class="relative inline-flex h-[22px] w-[40px] items-center rounded-full transition-colors ${d.autoRenew ? 'bg-hpanel-purple' : 'bg-[#D2D5DF]'}"
+                    >
+                        <span class="inline-block h-[16px] w-[16px] transform rounded-full bg-white shadow-xs transition-transform ${d.autoRenew ? 'translate-x-[21px]' : 'translate-x-[3px]'}"></span>
+                    </button>
+                `;
+
+                const actionsHtml = (d.canRenew || d.canManage) ? `
+                    <div class="inline-flex items-center justify-end gap-2">
+                        ${d.canRenew ? `<button onclick="openDomainAction('renew', '${d.name}')" class="px-3.5 py-1.5 rounded-xl bg-white border border-gray-200 hover:border-hpanel-purple text-hpanel-purple text-[12.5px] font-semibold hover:bg-hpanel-purpleLight/30 transition">Perpanjang</button>` : ''}
+                        ${d.canManage ? `<button onclick="enterDomainDetail('${d.name}', 'info')" class="px-3.5 py-1.5 rounded-xl bg-white border border-gray-200 hover:border-hpanel-purple text-hpanel-purple text-[12.5px] font-semibold hover:bg-hpanel-purpleLight/30 transition">Kelola</button>` : ''}
+                        <button onclick="openRowMenu(event, '${d.name}')" class="w-8 h-8 rounded-xl bg-white border border-gray-200 hover:border-gray-300 text-hpanel-purple inline-flex items-center justify-center hover:bg-gray-50 transition" aria-label="Opsi lainnya">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="6" r="1.5"/>
+                                <circle cx="12" cy="12" r="1.5"/>
+                                <circle cx="12" cy="18" r="1.5"/>
+                            </svg>
+                        </button>
+                    </div>
+                ` : `
+                    <div class="inline-flex items-center justify-end gap-2">
+                        <button onclick="enterDomainDetail('${d.name}', 'dns')" class="px-3.5 py-1.5 rounded-xl bg-white border border-gray-200 hover:border-hpanel-purple text-hpanel-purple text-[12.5px] font-semibold hover:bg-hpanel-purpleLight/30 transition">Kelola</button>
+                    </div>
+                `;
+
+                return `
+                    <tr class="hover:bg-[#FAFBFD] transition-colors">
+                        <td class="py-4 pl-5 pr-2">
+                            <input
+                                type="checkbox"
+                                class="h-checkbox"
+                                ${d.selectable ? '' : 'disabled'}
+                                ${d.selected ? 'checked' : ''}
+                                onchange="toggleRowSelect(${d.id}, this.checked)"
+                                aria-label="Pilih ${d.name}"
+                            />
+                        </td>
+                        <td class="py-4 px-3 font-semibold text-hpanel-text whitespace-nowrap">
+                            <button onclick="enterDomainDetail('${d.name}', 'dns')" class="hover:text-hpanel-purple hover:underline transition text-left">${d.name}</button>
+                        </td>
+                        <td class="py-4 px-3">${renderStatus(d.status)}</td>
+                        <td class="py-4 px-3 whitespace-nowrap ${expiryClass}">${d.expiry}</td>
+                        <td class="py-4 px-3">${autoRenewHtml}</td>
+                        <td class="py-4 pl-3 pr-5 text-right whitespace-nowrap">${actionsHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateBulkBar();
+            renderKpiStats();
+        }
+
+        document.getElementById('selectAllCheckbox').addEventListener('change', (e) => {
+            const checked = e.target.checked;
+            domains.forEach(d => {
+                if (d.selectable) d.selected = checked;
+            });
+            renderTable();
+        });
+
+        function updateBulkBar() {
+            const selectedCount = domains.filter(d => d.selected).length;
+            const bulkBar = document.getElementById('bulkBar');
+            document.getElementById('bulkCount').textContent = selectedCount;
+            bulkBar.classList.toggle('hidden', selectedCount === 0);
+
+            const selectableCount = domains.filter(d => d.selectable).length;
+            const selectAll = document.getElementById('selectAllCheckbox');
+            selectAll.checked = selectableCount > 0 && selectedCount === selectableCount;
+        }
+
+        function clearSelection() {
+            domains.forEach(d => d.selected = false);
+            renderTable();
+        }
+
+        function bulkAutoRenew() {
+            let count = 0;
+            domains.forEach(d => {
+                if (d.selected && d.autoRenew !== null) {
+                    d.autoRenew = true;
+                    count++;
+                }
+            });
+            clearSelection();
+            showToast(`Perpanjangan otomatis diaktifkan untuk ${count} domain.`);
+        }
+
+        // Search & Filter Listeners
+        document.getElementById('searchInput').addEventListener('input', renderTable);
+        document.getElementById('statusFilter').addEventListener('change', renderTable);
+
+        // Floating Prompt Input Styling
+        const floatingInput = document.getElementById('floatingPromptInput');
+        const floatingSubmitBtn = document.getElementById('floatingSubmitBtn');
+        floatingInput.addEventListener('input', () => {
+            if (floatingInput.value.trim().length > 0) {
+                floatingSubmitBtn.className = 'w-8 h-8 rounded-full bg-hpanel-purple text-white flex items-center justify-center transition shadow-sm';
+            } else {
+                floatingSubmitBtn.className = 'w-8 h-8 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center transition';
+            }
+        });
+
+        function handleFloatingPrompt(e) {
+            e.preventDefault();
+            const q = floatingInput.value.trim();
+            if (!q) {
+                toggleAgentDrawer(true);
+                return;
+            }
+            floatingInput.value = '';
+            floatingSubmitBtn.className = 'w-8 h-8 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center transition';
+            toggleAgentDrawer(true);
+            appendAgentMessage(q, true);
+        }
+
+        function handleDrawerPrompt(e) {
+            e.preventDefault();
+            const input = document.getElementById('drawerInput');
+            const q = input.value.trim();
+            if (!q) return;
+            input.value = '';
+            appendAgentMessage(q, true);
+        }
+
+        function appendAgentMessage(text, isUser) {
+            const box = document.getElementById('agentMessages');
+            const msg = document.createElement('div');
+            msg.className = isUser
+                ? 'ml-8 bg-hpanel-purple text-white rounded-2xl rounded-tr-sm p-3 shadow-xs animate-fade-in'
+                : 'mr-4 bg-white border border-gray-200/80 rounded-2xl rounded-tl-sm p-3.5 text-hpanel-text shadow-xs animate-fade-in';
+            msg.textContent = text;
+            box.appendChild(msg);
+            box.scrollTop = box.scrollHeight;
+
+            if (isUser) {
+                setTimeout(() => {
+                    appendAgentMessage('Saya telah memeriksa portofolio domain Anda. Anda dapat memperpanjang boitourtravel.com langsung dari tombol Perpanjang di tabel, atau mengaktifkan perpanjangan otomatis agar domain aktif tidak kedaluwarsa.', false);
+                }, 550);
+            }
+        }
+
+        function toggleAgentDrawer(open) {
+            const drawer = document.getElementById('agentDrawer');
+            drawer.classList.toggle('translate-x-full', !open);
+        }
+
+        // Row Context Menu
+        function openRowMenu(event, domainName) {
+            event.stopPropagation();
+            activeRowDomain = domainName;
+            const menu = document.getElementById('rowMenu');
+            const rect = event.currentTarget.getBoundingClientRect();
+            menu.classList.remove('hidden');
+            const top = Math.min(rect.bottom + 6, window.innerHeight - 180);
+            const left = Math.max(12, rect.right - 192);
+            menu.style.top = `${top}px`;
+            menu.style.left = `${left}px`;
+        }
+
+        document.addEventListener('click', () => {
+            document.getElementById('rowMenu').classList.add('hidden');
+        });
+
+        function handleRowMenuAction(action) {
+            if (!activeRowDomain) return;
+            if (action === 'copy') {
+                copyText(activeRowDomain, `"${activeRowDomain}" disalin ke clipboard.`);
+            } else if (action === 'dns') {
+                enterDomainDetail(activeRowDomain, 'dns');
+            } else if (action === 'lock') {
+                enterDomainDetail(activeRowDomain, 'info');
+            } else if (action === 'whois') {
+                enterDomainDetail(activeRowDomain, 'ownership');
+            }
+        }
+
+        // Clipboard Helper (iframe-safe)
+        function copyText(text, successMsg) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(successMsg || 'Berhasil disalin ke clipboard.');
+        }
+
+        // ==================== DUAL SIDEBAR & DOMAIN DETAIL WORKSPACE ====================
+        function populateDomainSelector() {
+            const select = document.getElementById('domainSelector');
+            select.innerHTML = domains.map(d =>
+                `<option value="${d.name}" ${d.name === selectedDomainName ? 'selected' : ''}>${d.name}</option>`
+            ).join('');
+        }
+
+        function enterDomainDetail(domainName, tab = 'dns') {
+            selectedDomainName = domainName || domains[0].name;
+            activeDetailTab = tab;
+            currentView = 'detail';
+
+            document.getElementById('sidebar').classList.add('hidden');
+            document.getElementById('dualSidebar').classList.remove('hidden');
+            document.getElementById('domainListView').classList.add('hidden');
+            document.getElementById('domainDetailView').classList.remove('hidden');
+
+            // Re-center floating bar for wider dual sidebar (58 + 244 = 302px => half = 151px)
+            const bar = document.getElementById('floatingBarContainer');
+            bar.classList.remove('lg:left-[calc(50%+118px)]');
+            bar.classList.add('lg:left-[calc(50%+151px)]');
+
+            populateDomainSelector();
+            renderDetailView();
+            closeMobileSidebar();
+        }
+
+        function exitDomainDetail() {
+            currentView = 'list';
+            document.getElementById('dualSidebar').classList.add('hidden');
+            document.getElementById('sidebar').classList.remove('hidden');
+            document.getElementById('domainDetailView').classList.add('hidden');
+            document.getElementById('domainListView').classList.remove('hidden');
+
+            const bar = document.getElementById('floatingBarContainer');
+            bar.classList.remove('lg:left-[calc(50%+151px)]');
+            bar.classList.add('lg:left-[calc(50%+118px)]');
+
+            renderTable();
+            closeMobileSidebar();
+        }
+
+        function onDomainSelectorChange(val) {
+            selectedDomainName = val;
+            renderDetailView();
+            showToast(`Beralih ke domain ${val}`);
+        }
+
+        function switchDetailTab(tab) {
+            activeDetailTab = tab;
+            renderDetailView();
+            closeMobileSidebar();
+        }
+
+        function renderDetailView() {
+            const domain = domains.find(d => d.name === selectedDomainName) || domains[0];
+            const extra = getDomainExtra(domain.name);
+
+            const tabTitles = {
+                info: 'Informasi domain',
+                dns: 'DNS/Nameserver',
+                ownership: 'Kepemilikan domain',
+                brand: 'Perlindungan brand'
+            };
+
+            // Highlight active tab in secondary sidebar
+            ['info', 'dns', 'ownership', 'brand'].forEach(t => {
+                const btn = document.getElementById(`tabBtn-${t}`);
+                const svg = btn.querySelector('svg');
+                if (t === activeDetailTab) {
+                    btn.classList.add('bg-white', 'text-hpanel-text', 'font-semibold', 'shadow-[0_1px_3px_rgba(0,0,0,0.06)]');
+                    svg.classList.remove('text-[#5B5E6D]');
+                    svg.classList.add('text-hpanel-text');
+                } else {
+                    btn.classList.remove('bg-white', 'text-hpanel-text', 'font-semibold', 'shadow-[0_1px_3px_rgba(0,0,0,0.06)]');
+                    svg.classList.remove('text-hpanel-text');
+                    svg.classList.add('text-[#5B5E6D]');
+                }
+            });
+
+            document.getElementById('breadcrumbDomain').textContent = domain.name;
+            document.getElementById('breadcrumbTab').textContent = tabTitles[activeDetailTab];
+            document.getElementById('detailPageTitle').textContent = tabTitles[activeDetailTab];
+            document.getElementById('detailStatusBadge').innerHTML = `<div class="bg-white border border-gray-200/90 px-3 py-1 rounded-full text-[12px] font-medium">${renderStatus(domain.status)}</div>`;
+
+            const container = document.getElementById('detailTabContent');
+
+            if (activeDetailTab === 'info') {
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white border border-gray-200/90 rounded-2xl p-5 space-y-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+                            <h2 class="text-[15px] font-bold text-hpanel-text">Ringkasan Domain</h2>
+                            <div class="space-y-3 text-[13.5px]">
+                                <div class="flex justify-between py-2 border-b border-gray-100">
+                                    <span class="text-hpanel-muted">Nama domain</span>
+                                    <span class="font-semibold text-hpanel-text">${domain.name}</span>
+                                </div>
+                                <div class="flex justify-between py-2 border-b border-gray-100">
+                                    <span class="text-hpanel-muted">Tanggal berakhir</span>
+                                    <span class="font-semibold ${domain.status === 'Kedaluwarsa' ? 'text-hpanel-red' : 'text-hpanel-text'}">${domain.expiry}</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                    <span class="text-hpanel-muted">Perpanjangan otomatis</span>
+                                    ${domain.autoRenew === null
+                                        ? `<span class="text-xs text-gray-400">Tidak tersedia</span>`
+                                        : `<button onclick="toggleAutoRenew(${domain.id}); renderDetailView();" class="relative inline-flex h-[22px] w-[40px] items-center rounded-full transition-colors ${domain.autoRenew ? 'bg-hpanel-purple' : 'bg-[#D2D5DF]'}"><span class="inline-block h-[16px] w-[16px] transform rounded-full bg-white transition-transform ${domain.autoRenew ? 'translate-x-[21px]' : 'translate-x-[3px]'}"></span></button>`
+                                    }
+                                </div>
+                                <div class="flex justify-between items-center py-1">
+                                    <div>
+                                        <div class="text-hpanel-text font-medium">Kunci transfer domain</div>
+                                        <div class="text-[11.5px] text-hpanel-muted">Mencegah transfer domain tanpa izin</div>
+                                    </div>
+                                    <button onclick="toggleTransferLock('${domain.name}')" class="relative inline-flex h-[22px] w-[40px] items-center rounded-full transition-colors ${extra.transferLock ? 'bg-hpanel-purple' : 'bg-[#D2D5DF]'}">
+                                        <span class="inline-block h-[16px] w-[16px] transform rounded-full bg-white transition-transform ${extra.transferLock ? 'translate-x-[21px]' : 'translate-x-[3px]'}"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-gray-200/90 rounded-2xl p-5 space-y-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+                            <h2 class="text-[15px] font-bold text-hpanel-text">Keamanan &amp; Kode Transfer (EPP)</h2>
+                            <p class="text-[13px] text-hpanel-muted">Gunakan kode otorisasi (EPP) ini jika Anda ingin memindahkan domain ke registrar lain.</p>
+                            <div class="flex items-center gap-2 bg-hpanel-bg border border-gray-200 rounded-xl p-2.5">
+                                <code class="flex-1 text-[13px] font-mono font-semibold text-hpanel-text px-2">${extra.showEpp ? extra.eppCode : '••••-••••••-••'}</code>
+                                <button onclick="toggleEppVisibility('${domain.name}')" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">${extra.showEpp ? 'Sembunyikan' : 'Tampilkan'}</button>
+                                <button onclick="copyText('${extra.eppCode}', 'Kode EPP disalin!')" class="px-3 py-1.5 rounded-lg bg-hpanel-purple text-white text-xs font-semibold hover:bg-hpanel-purpleHover transition">Salin</button>
+                            </div>
+                            <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-[13px]">
+                                <span class="text-hpanel-muted">Nameserver aktif</span>
+                                <button onclick="switchDetailTab('dns')" class="text-hpanel-purple font-semibold hover:underline">Kelola DNS →</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (activeDetailTab === 'dns') {
+                const filteredRecords = extra.dnsRecords.filter(r => dnsTypeFilter === 'ALL' || r.type === dnsTypeFilter);
+                container.innerHTML = `
+                    <!-- Nameservers Card -->
+                    <div class="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h2 class="text-[15px] font-bold text-hpanel-text">Nameserver</h2>
+                                <p class="text-[12.5px] text-hpanel-muted">Domain Anda saat ini menggunakan nameserver bawaan Hostinger.</p>
+                            </div>
+                            <button onclick="showToast('Nameserver sudah optimal menggunakan Hostinger DNS.')" class="px-3.5 py-1.5 rounded-xl bg-white border border-gray-200 hover:border-hpanel-purple text-hpanel-purple text-[12.5px] font-semibold transition self-start sm:self-auto">
+                                Ubah nameserver
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${extra.nameservers.map((ns, idx) => `
+                                <div class="flex items-center justify-between bg-hpanel-bg border border-gray-200/80 rounded-xl px-4 py-2.5">
+                                    <div>
+                                        <div class="text-[11px] text-hpanel-muted">Nameserver ${idx + 1}</div>
+                                        <div class="text-[13.5px] font-mono font-semibold text-hpanel-text">${ns}</div>
+                                    </div>
+                                    <button onclick="copyText('${ns}', '${ns} disalin!')" class="text-xs font-semibold text-hpanel-purple hover:underline">Salin</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Add DNS Record Form -->
+                    <div class="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+                        <h2 class="text-[15px] font-bold text-hpanel-text mb-3">Kelola DNS Record</h2>
+                        <form onsubmit="addDnsRecord(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-5">
+                            <select id="dnsType" class="sm:col-span-2 bg-white border border-gray-200 rounded-xl px-3 py-2 text-[13px] font-semibold focus:outline-none focus:border-hpanel-purple">
+                                <option value="A">A</option>
+                                <option value="CNAME">CNAME</option>
+                                <option value="MX">MX</option>
+                                <option value="TXT">TXT</option>
+                                <option value="AAAA">AAAA</option>
+                            </select>
+                            <input id="dnsName" required placeholder="Nama (mis. @ atau sub)" class="sm:col-span-3 bg-white border border-gray-200 rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-hpanel-purple"/>
+                            <input id="dnsTarget" required placeholder="Mengarah ke (IP / Hostname)" class="sm:col-span-4 bg-white border border-gray-200 rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-hpanel-purple"/>
+                            <input id="dnsTtl" value="14400" placeholder="TTL" class="sm:col-span-1 bg-white border border-gray-200 rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-hpanel-purple"/>
+                            <button type="submit" class="sm:col-span-2 bg-hpanel-purple hover:bg-hpanel-purpleHover text-white rounded-xl px-3 py-2 text-[13px] font-semibold transition">Tambah</button>
+                        </form>
+
+                        <!-- Type Filter Pills -->
+                        <div class="flex flex-wrap items-center gap-1.5 mb-3">
+                            ${['ALL', 'A', 'CNAME', 'MX', 'TXT', 'AAAA'].map(t => `
+                                <button onclick="dnsTypeFilter='${t}'; renderDetailView();" class="px-3 py-1 rounded-full text-[11.5px] font-semibold transition ${dnsTypeFilter === t ? 'bg-hpanel-purple text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">${t === 'ALL' ? 'Semua' : t}</button>
+                            `).join('')}
+                        </div>
+
+                        <!-- DNS Table -->
+                        <div class="overflow-x-auto border border-gray-100 rounded-xl">
+                            <table class="w-full text-left text-[13px] min-w-[580px]">
+                                <thead class="bg-hpanel-bg text-hpanel-muted text-[12px]">
+                                    <tr>
+                                        <th class="py-2.5 px-4">Tipe</th>
+                                        <th class="py-2.5 px-4">Nama</th>
+                                        <th class="py-2.5 px-4">Mengarah ke</th>
+                                        <th class="py-2.5 px-4">TTL</th>
+                                        <th class="py-2.5 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    ${filteredRecords.length === 0 ? `
+                                        <tr><td colspan="5" class="py-6 text-center text-gray-400 text-xs">Belum ada record untuk tipe ${dnsTypeFilter}.</td></tr>
+                                    ` : filteredRecords.map((r, i) => `
+                                        <tr class="hover:bg-[#FAFBFD]">
+                                            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-hpanel-purpleLight text-hpanel-purple font-bold text-[11.5px]">${r.type}</span></td>
+                                            <td class="py-3 px-4 font-mono font-medium text-hpanel-text">${r.name}</td>
+                                            <td class="py-3 px-4 font-mono text-gray-600 truncate max-w-[260px]" title="${r.target}">${r.target}</td>
+                                            <td class="py-3 px-4 text-gray-500">${r.ttl}</td>
+                                            <td class="py-3 px-4 text-right">
+                                                <button onclick="deleteDnsRecord(${extra.dnsRecords.indexOf(r)})" class="text-xs font-semibold text-hpanel-red hover:underline">Hapus</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else if (activeDetailTab === 'ownership') {
+                container.innerHTML = `
+                    <div class="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-[15px] font-bold text-hpanel-text">Proteksi Privasi WHOIS</h2>
+                            <p class="text-[13px] text-hpanel-muted mt-0.5">Sembunyikan informasi pribadi pemilik domain dari database publik WHOIS.</p>
+                        </div>
+                        <button onclick="toggleWhoisPrivacy('${domain.name}')" class="relative inline-flex h-[24px] w-[44px] items-center rounded-full transition-colors shrink-0 ${extra.whoisPrivacy ? 'bg-hpanel-purple' : 'bg-[#D2D5DF]'}">
+                            <span class="inline-block h-[18px] w-[18px] transform rounded-full bg-white transition-transform ${extra.whoisPrivacy ? 'translate-x-[23px]' : 'translate-x-[3px]'}"></span>
+                        </button>
+                    </div>
+                    <div class="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3 text-[13.5px]">
+                        <div class="flex items-center justify-between mb-2">
+                            <h2 class="text-[15px] font-bold text-hpanel-text">Detail Kontak Pemilik (Registrant)</h2>
+                            <button onclick="showToast('Formulir ubah profil kontak dibuka.')" class="text-xs font-semibold text-hpanel-purple hover:underline">Ubah detail</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+                            <div><span class="text-xs text-hpanel-muted block">Nama Lengkap</span><span class="font-semibold text-hpanel-text">Admin Bandung Trip</span></div>
+                            <div><span class="text-xs text-hpanel-muted block">Email</span><span class="font-semibold text-hpanel-text">admin@bandungtrip.id</span></div>
+                            <div><span class="text-xs text-hpanel-muted block">Organisasi</span><span class="font-semibold text-hpanel-text">PT Bandung Kreatif Digital</span></div>
+                            <div><span class="text-xs text-hpanel-muted block">Lokasi</span><span class="font-semibold text-hpanel-text">Bandung, Jawa Barat, Indonesia</span></div>
+                        </div>
+                    </div>
+                `;
+            } else if (activeDetailTab === 'brand') {
+                const baseName = domain.name.split('.')[0];
+                const suggestions = [
+                    { ext: '.net', price: 'Rp188.900', old: 'Rp312.900', discount: '40%' },
+                    { ext: '.org', price: 'Rp149.900', old: 'Rp249.900', discount: '40%' },
+                    { ext: '.co.id', price: 'Rp275.000', old: 'Rp350.000', discount: '21%' },
+                    { ext: '.store', price: 'Rp29.900', old: 'Rp599.900', discount: '95%' }
+                ];
+                container.innerHTML = `
+                    <div class="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+                        <h2 class="text-[15px] font-bold text-hpanel-text">Lindungi Ekstensi Brand "${baseName}"</h2>
+                        <p class="text-[13px] text-hpanel-muted mt-0.5 mb-4">Amankan variasi ekstensi populer agar kompetitor tidak menggunakan nama brand Anda.</p>
+                        <div class="divide-y divide-gray-100">
+                            ${suggestions.map(s => `
+                                <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-[15px] font-bold text-hpanel-text">${baseName}<span class="text-hpanel-purple">${s.ext}</span></span>
+                                        <span class="bg-hpanel-purpleLight text-hpanel-purple text-[11px] font-bold px-2.5 py-0.5 rounded-full">Hemat ${s.discount}</span>
+                                    </div>
+                                    <div class="flex items-center gap-4">
+                                        <div class="text-right">
+                                            <div class="text-[11px] text-gray-400 line-through">${s.old}</div>
+                                            <div class="text-[15px] font-bold text-hpanel-text">${s.price}</div>
+                                        </div>
+                                        <button onclick="registerBrandDomain('${baseName}${s.ext}')" class="px-4 py-1.5 rounded-xl bg-hpanel-purple hover:bg-hpanel-purpleHover text-white text-xs font-semibold transition">Daftarkan</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function addDnsRecord(e) {
+            e.preventDefault();
+            const extra = getDomainExtra(selectedDomainName);
+            extra.dnsRecords.unshift({
+                type: document.getElementById('dnsType').value,
+                name: document.getElementById('dnsName').value.trim(),
+                target: document.getElementById('dnsTarget').value.trim(),
+                ttl: document.getElementById('dnsTtl').value.trim() || '14400'
+            });
+            renderDetailView();
+            showToast('DNS record baru berhasil ditambahkan.');
+        }
+
+        function deleteDnsRecord(idx) {
+            const extra = getDomainExtra(selectedDomainName);
+            extra.dnsRecords.splice(idx, 1);
+            renderDetailView();
+            showToast('DNS record berhasil dihapus.');
+        }
+
+        function toggleTransferLock(name) {
+            const extra = getDomainExtra(name);
+            extra.transferLock = !extra.transferLock;
+            renderDetailView();
+            showToast(extra.transferLock ? 'Kunci transfer domain diaktifkan.' : 'Kunci transfer domain dinonaktifkan.');
+        }
+
+        function toggleEppVisibility(name) {
+            const extra = getDomainExtra(name);
+            extra.showEpp = !extra.showEpp;
+            renderDetailView();
+        }
+
+        function toggleWhoisPrivacy(name) {
+            const extra = getDomainExtra(name);
+            extra.whoisPrivacy = !extra.whoisPrivacy;
+            renderDetailView();
+            showToast(extra.whoisPrivacy ? 'Proteksi WHOIS diaktifkan.' : 'Proteksi WHOIS dinonaktifkan.');
+        }
+
+        function registerBrandDomain(fullName) {
+            if (!domains.some(d => d.name === fullName)) {
+                domains.unshift({
+                    id: Date.now(),
+                    name: fullName,
+                    status: 'Aktif',
+                    expiry: '2028-11-20',
+                    autoRenew: true,
+                    canRenew: true,
+                    canManage: true,
+                    selectable: true,
+                    selected: false
+                });
+                populateDomainSelector();
+                showToast(`${fullName} berhasil didaftarkan ke portofolio Anda!`);
+            } else {
+                showToast(`${fullName} sudah ada di daftar domain Anda.`);
+            }
+        }
+
+        // Modals
+        function openModal(type) {
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+
+            if (type === 'addDomain') {
+                title.textContent = 'Tambah domain baru';
+                content.innerHTML = `
+                    <p>Cari dan daftarkan nama domain baru untuk website Anda.</p>
+                    <form onsubmit="addNewDomainSubmit(event)" class="space-y-3">
+                        <input id="newDomainInput" type="text" required placeholder="contoh: bisnisbaru.id" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-hpanel-purple"/>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-600 font-semibold text-xs hover:bg-gray-50">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-hpanel-purple hover:bg-hpanel-purpleHover text-white font-semibold text-xs">Tambahkan ke Daftar</button>
+                        </div>
+                    </form>
+                `;
+            } else if (type === 'transfer') {
+                title.textContent = 'Transfer domain saat ini';
+                content.innerHTML = `
+                    <p>Pindahkan domain Anda dari registrar lain ke hPanel dengan mudah.</p>
+                    <input type="text" placeholder="Masukkan domain (mis. contoh.com)" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-hpanel-purple"/>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-600 font-semibold text-xs">Batal</button>
+                        <button onclick="closeModal(); showToast('Permintaan transfer domain dimulai.')" class="px-4 py-2 rounded-xl bg-hpanel-purple text-white font-semibold text-xs">Lanjutkan Transfer</button>
+                    </div>
+                `;
+            } else if (type === 'buyPromo') {
+                title.textContent = 'Lindungi Brand: bandungtrip.net';
+                content.innerHTML = `
+                    <div class="p-4 rounded-xl bg-hpanel-purpleLight/60 border border-hpanel-purple/20 flex items-center justify-between">
+                        <div>
+                            <div class="font-bold text-hpanel-text text-base">bandungtrip.net</div>
+                            <div class="text-xs text-gray-500">Diskon 40% • Durasi 2 tahun</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs line-through text-gray-400">Rp312.900</div>
+                            <div class="text-base font-bold text-hpanel-purple">Rp188.900</div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-600 font-semibold text-xs">Batal</button>
+                        <button onclick="buyPromoConfirm()" class="px-4 py-2 rounded-xl bg-hpanel-purple text-white font-semibold text-xs">Bayar Sekarang</button>
+                    </div>
+                `;
+            } else if (type === 'referral') {
+                title.textContent = 'Ajak Teman & Raih Komisi';
+                content.innerHTML = `
+                    <p>Bagikan tautan referral Anda dan dapatkan komisi hingga <strong>$175</strong> untuk setiap teman yang berlangganan.</p>
+                    <div class="flex items-center gap-2 bg-gray-100 p-2 rounded-xl">
+                        <input readonly value="https://hostinger.co.id?REFERRALCODE=BANDUNGTRIP" class="flex-1 bg-transparent text-xs px-2 focus:outline-none"/>
+                        <button onclick="closeModal(); showToast('Tautan referral berhasil disalin!')" class="px-3 py-1.5 rounded-lg bg-hpanel-purple text-white text-xs font-semibold">Salin</button>
+                    </div>
+                `;
+            } else if (type === 'feedback') {
+                title.textContent = 'Beri masukan';
+                content.innerHTML = `
+                    <p>Bagaimana pengalaman Anda mengelola domain di halaman ini?</p>
+                    <textarea rows="3" placeholder="Tulis saran atau masukan Anda..." class="w-full border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:border-hpanel-purple"></textarea>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-600 font-semibold text-xs">Batal</button>
+                        <button onclick="closeModal(); showToast('Terima kasih atas masukan Anda!')" class="px-4 py-2 rounded-xl bg-hpanel-purple text-white font-semibold text-xs">Kirim Masukan</button>
+                    </div>
+                `;
+            }
+
+            document.getElementById('modalOverlay').classList.remove('hidden');
+        }
+
+        function openDomainAction(action, name) {
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+            if (action === 'renew') {
+                title.textContent = `Perpanjang ${name}`;
+                content.innerHTML = `
+                    <p>Pilih durasi perpanjangan untuk domain <strong>${name}</strong>:</p>
+                    <select class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm">
+                        <option>1 Tahun - Rp169.900</option>
+                        <option>2 Tahun - Rp319.800 (Hemat 6%)</option>
+                        <option>3 Tahun - Rp459.900 (Hemat 10%)</option>
+                    </select>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-600 font-semibold text-xs">Batal</button>
+                        <button onclick="closeModal(); showToast('Proses perpanjangan ${name} dimulai.')" class="px-4 py-2 rounded-xl bg-hpanel-purple text-white font-semibold text-xs">Lanjutkan Pembayaran</button>
+                    </div>
+                `;
+            } else {
+                title.textContent = `Kelola ${name}`;
+                content.innerHTML = `
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between py-2 border-b border-gray-100"><span class="text-gray-500">Status</span><span class="font-semibold text-hpanel-green">Aktif</span></div>
+                        <div class="flex justify-between py-2 border-b border-gray-100"><span class="text-gray-500">Nameserver</span><span class="font-medium text-hpanel-text">ns1.dns-parking.com</span></div>
+                        <div class="flex justify-between py-2"><span class="text-gray-500">Proteksi WHOIS</span><span class="font-medium text-hpanel-text">Aktif</span></div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-hpanel-purple text-white font-semibold text-xs">Tutup</button>
+                    </div>
+                `;
+            }
+            document.getElementById('modalOverlay').classList.remove('hidden');
+        }
+
+        function addNewDomainSubmit(e) {
+            e.preventDefault();
+            const val = document.getElementById('newDomainInput').value.trim().toLowerCase();
+            if (!val) return;
+            domains.unshift({
+                id: Date.now(),
+                name: val,
+                status: 'Pembayaran sedang diproses',
+                expiry: '-',
+                autoRenew: null,
+                canRenew: false,
+                canManage: false,
+                selectable: false,
+                selected: false
+            });
+            closeModal();
+            renderTable();
+            showToast(`Domain ${val} berhasil ditambahkan!`);
+        }
+
+        function buyPromoConfirm() {
+            if (!domains.some(d => d.name === 'bandungtrip.net')) {
+                domains.unshift({
+                    id: Date.now(),
+                    name: 'bandungtrip.net',
+                    status: 'Aktif',
+                    expiry: '2028-11-20',
+                    autoRenew: true,
+                    canRenew: true,
+                    canManage: true,
+                    selectable: true,
+                    selected: false
+                });
+                renderTable();
+            }
+            closeModal();
+            showToast('bandungtrip.net berhasil didaftarkan!');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+        }
+
+        // Sidebar Mobile & Collapsible Groups
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const dualSidebar = document.getElementById('dualSidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            const activeNav = currentView === 'detail' ? dualSidebar : sidebar;
+            activeNav.classList.remove('-translate-x-full');
+            sidebarBackdrop.classList.remove('hidden');
+        });
+
+        function closeMobileSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            dualSidebar.classList.add('-translate-x-full');
+            sidebarBackdrop.classList.add('hidden');
+        }
+
+        // Keyboard Shortcuts: '/' to focus search, 'Escape' to close overlays
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA' && currentView === 'list') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            } else if (e.key === 'Escape') {
+                closeModal();
+                toggleAgentDrawer(false);
+                closeMobileSidebar();
+            }
+        });
+
+        function toggleSidebarGroup(groupId, btn) {
+            const group = document.getElementById(groupId);
+            const icon = btn.querySelector('svg');
+            group.classList.toggle('hidden');
+            icon.classList.toggle('-rotate-90');
+        }
+
+        function setSidebarActive(el, name) {
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('bg-white', 'text-hpanel-text', 'font-semibold', 'shadow-[0_1px_2px_rgba(0,0,0,0.05)]');
+            });
+            el.classList.add('bg-white', 'text-hpanel-text', 'font-semibold', 'shadow-[0_1px_2px_rgba(0,0,0,0.05)]');
+            if (name !== 'Domain') {
+                showToast(`Navigasi ke menu ${name}`);
+            }
+            closeMobileSidebar();
+        }
+
+        // Toast Helper
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        // Initial Render
+        renderTable();
+    </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "Bandung": {
+    "temp": "23°C",
+    "cond": "Berawan Sejuk",
+    "humidity": "78%",
+    "wind": "11 km/j",
+    "aqi": 42,
+    "aqiLabel": "Baik",
+    "aqiColor": "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300"
+  },
+  "Bogor": {
+    "temp": "24°C",
+    "cond": "Hujan Ringan",
+    "humidity": "86%",
+    "wind": "14 km/j",
+    "aqi": 38,
+    "aqiLabel": "Baik",
+    "aqiColor": "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300"
+  },
+  "Bekasi": {
+    "temp": "31°C",
+    "cond": "Cerah Berawan",
+    "humidity": "68%",
+    "wind": "16 km/j",
+    "aqi": 74,
+    "aqiLabel": "Sedang",
+    "aqiColor": "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300"
+  },
+  "Cirebon": {
+    "temp": "32°C",
+    "cond": "Cerah Pesisir",
+    "humidity": "65%",
+    "wind": "19 km/j",
+    "aqi": 55,
+    "aqiLabel": "Sedang",
+    "aqiColor": "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300"
+  },
+  "Tasikmalaya": {
+    "temp": "25°C",
+    "cond": "Cerah Sejuk",
+    "humidity": "75%",
+    "wind": "10 km/j",
+    "aqi": 34,
+    "aqiLabel": "Sangat Baik",
+    "aqiColor": "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300"
+  }
+}

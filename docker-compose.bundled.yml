@@ -1,0 +1,37 @@
+# MySQL sementara milik docker compose sendiri (opsi, bukan bawaan).
+# Berguna di mesin yang belum punya server MySQL, misalnya untuk uji lokal.
+#   docker compose -f docker-compose.yml -f docker-compose.bundled.yml up -d --build
+# Setelah naik, isi .env.docker dengan KORMI_DB_HOST=mysql dan kredensial di bawah,
+# lalu deploy ulang app supaya memakai container ini.
+services:
+  app:
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.0
+    container_name: kormi-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${KORMI_DB_DATABASE:-kormi_starterkit}
+      MYSQL_USER: ${KORMI_DB_USERNAME:-kormi_user}
+      MYSQL_PASSWORD: ${KORMI_DB_PASSWORD:?KORMI_DB_PASSWORD belum diisi di .env.docker}
+      MYSQL_ROOT_PASSWORD: ${KORMI_DB_ROOT_PASSWORD:?KORMI_DB_ROOT_PASSWORD belum diisi di .env.docker}
+    volumes:
+      - kormi_mysql:/var/lib/mysql
+    # Port host 3307 supaya tidak menabrak MySQL lokal pada 3306/3308.
+    ports:
+      - "${KORMI_DB_EXPOSE_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
+
+volumes:
+  kormi_mysql:

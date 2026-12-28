@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panduan Admin — Pengelolaan Laporan Warga</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+  }
+
+  :root {
+    --brand: #0049B8;
+    --brand-soft: #eef4fd;
+    --ink: #0b1f3a;
+    --body: #26364d;
+    --muted: #6b7a90;
+    --line: #dfe5ee;
+    --line-soft: #edf1f6;
+    --amber: #b45309;
+    --amber-soft: #fff8eb;
+    --rose: #be123c;
+    --rose-soft: #fff1f4;
+    --emerald: #047857;
+    --emerald-soft: #effaf4;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--body);
+    background: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.3pt;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  a { color: var(--brand); text-decoration: none; }
+  p { margin: 0 0 7pt; }
+  strong { color: var(--ink); font-weight: 650; }
+  code {
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 8.6pt;
+    background: #f4f7fb;
+    border: 1px solid var(--line-soft);
+    border-radius: 3px;
+    padding: 0.4pt 3pt;
+    color: #1e3a5f;
+    white-space: nowrap;
+  }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    page-break-after: always;
+    padding-top: 4mm;
+  }
+  .cover-rule {
+    height: 5px;
+    width: 100%;
+    background: var(--brand);
+    border-radius: 2px;
+  }
+  .cover-eyebrow {
+    margin-top: 14mm;
+    display: inline-block;
+    font-size: 8.2pt;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brand);
+    background: var(--brand-soft);
+    border: 1px solid #d9e6fa;
+    border-radius: 999px;
+    padding: 3pt 9pt;
+  }
+  .cover h1 {
+    margin: 7mm 0 3mm;
+    font-size: 31pt;
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-weight: 800;
+  }
+  .cover .sub {
+    font-size: 13pt;
+    line-height: 1.45;
+    color: #445a75;
+    max-width: 150mm;
+    font-weight: 500;
+  }
+  .cover .meta {
+    margin-top: 12mm;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 5mm 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm 10mm;
+  }
+  .meta-item .k {
+    font-size: 7.6pt;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .meta-item .v {
+    margin-top: 1.5pt;
+    font-size: 10pt;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .cover .scope {
+    margin-top: 9mm;
+    font-size: 9.6pt;
+    color: #4a5c73;
+    background: #f8fafc;
+    border: 1px solid var(--line-soft);
+    border-left: 3px solid var(--brand);
+    border-radius: 4px;
+    padding: 4mm 5mm;
+  }
+  .cover .scope b { color: var(--ink); }
+  .cover-foot {
+    margin-top: 14mm;
+    font-size: 8.4pt;
+    color: var(--muted);
+    border-top: 1px solid var(--line-soft);
+    padding-top: 3mm;
+  }
+
+  /* ---------- Headings ---------- */
+  h2 {
+    font-size: 16.5pt;
+    line-height: 1.25;
+    color: var(--ink);
+    margin: 0 0 3mm;
+    padding-bottom: 2.2mm;
+    border-bottom: 2px solid var(--ink);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    page-break-after: avoid;
+  }
+  h2 .num {
+    display: inline-block;
+    min-width: 9mm;
+    color: var(--brand);
+    font-variant-numeric: tabular-nums;
+  }
+  h3 {
+    font-size: 11.2pt;
+    color: var(--ink);
+    margin: 5.5mm 0 2mm;
+    font-weight: 700;
+    page-break-after: avoid;
+  }
+  h3 .num { color: var(--brand); margin-right: 1.8mm; }
+  h4 {
+    font-size: 9.8pt;
+    margin: 4mm 0 1.5mm;
+    color: var(--ink);
+    font-weight: 700;
+    page-break-after: avoid;
+  }
+
+  section {
+    margin-top: 8mm;
+  }
+  section.first { margin-top: 0; }
+
+  /* ---------- TOC ---------- */
+  .toc {
+    background: #f8fafc;
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    padding: 5mm 6mm;
+    margin-bottom: 2mm;
+  }
+  .toc-title {
+    font-size: 8.4pt;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3mm;
+  }
+  .toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 2;
+    column-gap: 10mm;
+    font-size: 9.3pt;
+  }
+  .toc li {
+    break-inside: avoid;
+    padding: 0.9mm 0;
+    border-bottom: 1px dotted #e3e9f1;
+  }
+  .toc li:last-child { border-bottom: 0; }
+  .toc a { color: #22364f; font-weight: 550; }
+  .toc .n {
+    display: inline-block;
+    width: 6mm;
+    color: var(--brand);
+    font-weight: 700;
+  }
+
+  /* ---------- Tables ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2mm 0 4mm;
+    font-size: 9.1pt;
+    page-break-inside: auto;
+  }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  th {
+    text-align: left;
+    font-size: 7.9pt;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #46607f;
+    background: #f6f8fb;
+    border: 1px solid var(--line);
+    padding: 2.2mm 2.6mm;
+    vertical-align: bottom;
+  }
+  td {
+    border: 1px solid var(--line);
+    padding: 2mm 2.6mm;
+    vertical-align: top;
+    color: var(--body);
+  }
+  tbody tr:nth-child(even) td { background: #fafbfd; }
+  td:first-child, th:first-child { border-left: 1px solid var(--line); }
+  table.tight td, table.tight th { padding: 1.6mm 2.2mm; font-size: 8.8pt; }
+  .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 8.4pt; }
+  .keep { page-break-inside: avoid; }
+  section#s15 { page-break-before: always; }
+
+  /* ---------- Figures ---------- */
+  figure.fig {
+    margin: 3mm 0 5mm;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  figure.fig img {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #fff;
+  }
+  figure.fig figcaption {
+    margin-top: 1.8mm;
+    font-size: 8.3pt;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  figure.fig figcaption b { color: var(--ink); font-weight: 650; }
+  figure.fig.strip img { border-radius: 3px; }
+  figure.fig.narrow img { width: 48%; margin: 0 auto; }
+  figure.fig.fit88 { width: 88%; margin-left: auto; margin-right: auto; }
+  figure.fig.fit78 { width: 78%; margin-left: auto; margin-right: auto; }
+
+  /* ---------- Badges ---------- */
+  .badge {
+    display: inline-block;
+    font-size: 7.6pt;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.8pt 5pt;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .b-sky { background: #eff8ff; color: #0369a1; border-color: #cde9fd; }
+  .b-amber { background: var(--amber-soft); color: var(--amber); border-color: #f5dfb4; }
+  .b-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: #c9ecd9; }
+  .b-rose { background: var(--rose-soft); color: var(--rose); border-color: #f7cbd5; }
+  .b-neutral { background: #f2f5f9; color: #4b5e76; border-color: #e1e7ef; }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    display: block;
+    margin: 3mm 0 4mm;
+    padding: 3mm 4mm;
+    border-radius: 4px;
+    border: 1px solid var(--line-soft);
+    border-left: 3px solid var(--brand);
+    background: #f8fbff;
+    font-size: 9.3pt;
+    page-break-inside: avoid;
+  }
+  .callout .t {
+    display: block;
+    font-size: 7.8pt;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 1.2mm;
+  }
+  .callout.warn { background: var(--amber-soft); border-left-color: var(--amber); border-color: #f6e7c8; }
+  .callout.warn .t { color: var(--amber); }
+  .callout.danger { background: var(--rose-soft); border-left-color: var(--rose); border-color: #f8d3dd; }
+  .callout.danger .t { color: var(--rose); }
+  .callout.ok { background: var(--emerald-soft); border-left-color: var(--emerald); border-color: #cfedde; }
+  .callout.ok .t { color: var(--emerald); }
+
+  /* ---------- Steps ---------- */
+  ol.steps {
+    margin: 2mm 0 4mm;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  ol.steps > li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 9mm;
+    margin-bottom: 2.4mm;
+    page-break-inside: avoid;
+  }
+  ol.steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0.1mm;
+    width: 5.6mm;
+    height: 5.6mm;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-size: 8.2pt;
+    font-weight: 700;
+    text-align: center;
+    line-height: 5.6mm;
+  }
+
+  /* ---------- Checklists ---------- */
+  ul.check {
+    list-style: none;
+    margin: 2mm 0 4mm;
+    padding: 0;
+    page-break-inside: avoid;
+  }
+  ul.check li {
+    position: relative;
+    padding-left: 7.5mm;
+    margin-bottom: 1.8mm;
+    font-size: 9.4pt;
+    page-break-inside: avoid;
+  }
+  ul.check li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.7mm;
+    width: 3.6mm;
+    height: 3.6mm;
+    border: 1.4px solid #9fb0c6;
+    border-radius: 2px;
+    background: #fff;
+  }
+
+  /* ---------- Flow ---------- */
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 2.5mm;
+    margin: 3mm 0 5mm;
+    page-break-inside: avoid;
+  }
+  .flow .node {
+    flex: 1;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--brand);
+    border-radius: 5px;
+    padding: 2.6mm 3mm;
+    background: #fbfcfe;
+  }
+  .flow .node .st {
+    font-size: 9.2pt;
+    font-weight: 800;
+    color: var(--ink);
+    text-transform: capitalize;
+  }
+  .flow .node .desc {
+    font-size: 8.2pt;
+    color: var(--muted);
+    margin-top: 0.8mm;
+    line-height: 1.35;
+  }
+  .flow .arrow {
+    align-self: center;
+    color: #9db0c9;
+    font-size: 13pt;
+    font-weight: 700;
+    flex: 0 0 auto;
+  }
+  .flow-note {
+    font-size: 8.4pt;
+    color: var(--muted);
+    margin-top: -2mm;
+    margin-bottom: 4mm;
+  }
+
+  /* ---------- Misc ---------- */
+  .lede {
+    font-size: 10.6pt;
+    line-height: 1.6;
+    color: #33475f;
+  }
+  ul.plain { margin: 1mm 0 3.5mm; padding-left: 4.5mm; }
+  ul.plain li { margin-bottom: 1.1mm; }
+  .pill-row { margin: 2mm 0 3mm; }
+  .pill-row .badge { margin-right: 1.5mm; }
+  .kv {
+    font-size: 8.9pt;
+    color: var(--muted);
+    margin: 0 0 1.2mm;
+  }
+  .kv b { color: var(--ink); font-weight: 650; }
+  .faq .kv {
+    margin: 0 0 2.4mm;
+    padding-bottom: 2.2mm;
+    border-bottom: 1px dotted #e3e9f1;
+  }
+  .faq .kv:last-child { border-bottom: 0; }
+  .two-col { columns: 2; column-gap: 8mm; }
+  .two-col > * { break-inside: avoid; }
+
+  .divider {
+    height: 1px;
+    background: var(--line-soft);
+    margin: 5mm 0;
+  }
+
+  .endnote {
+    margin-top: 4mm;
+    border-top: 2px solid var(--ink);
+    padding-top: 2.5mm;
+    font-size: 8.5pt;
+    color: var(--muted);
+  }
+  .endnote b { color: var(--ink); }
+
+  .doc-foot { font-size: 8.2pt; color: var(--muted); margin-top: 1mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="cover-rule"></div>
+
+  <span class="cover-eyebrow">Panduan Teknis &amp; Operasional</span>
+
+  <h1>Pengelolaan<br>Laporan Warga</h1>
+  <p class="sub">Modul pusat aduan masyarakat pada CMS KORMI — dari antrean laporan, disposisi, tindak lanjut, kategori, hingga Bot WhatsApp.</p>
+
+  <div class="meta">
+    <div class="meta-item">
+      <div class="k">Audiens</div>
+      <div class="v">Super Admin &amp; Editor Berita</div>
+    </div>
+    <div class="meta-item">
+      <div class="k">Modul</div>
+      <div class="v">Laporan Warga (CMS Admin)</div>
+    </div>
+    <div class="meta-item">
+      <div class="k">Versi Dokumen</div>
+      <div class="v">1.3 — November 2026</div>
+    </div>
+    <div class="meta-item">
+      <div class="k">Zona Waktu</div>
+      <div class="v">Tampilan WIB (Asia/Jakarta)</div>
+    </div>
+  </div>
+
+  <div class="scope">
+    <b>Cakupan dokumen.</b> Panduan ini memandu Anda memantau dan menindaklanjuti laporan warga, baik yang masuk lewat formulir publik <code>/lapor</code> maupun Bot WhatsApp — mulai dari menyaring antrean, membaca detail, mengirim disposisi, mencatat tindak lanjut, mengubah status, mengelola kategori, menangani kasus khusus (judi online, pinjaman online ilegal, serta hoaks dan disinformasi), hingga mengoperasikan bot. Semua label tombol ditulis persis seperti yang tampil di aplikasi agar mudah dicocokkan saat Anda bekerja.
+  </div>
+
+  <div class="cover-foot">
+    Panduan ini disusun dari verifikasi langsung atas kode sumber aplikasi (Livewire, model, rute, dan migrasi). Waktu disimpan dalam UTC dan ditampilkan dalam WIB; selisih ini wajar dan bukan tanda ada masalah pada sistem.
+  </div>
+</div>
+
+<!-- ============ TOC ============ -->
+<div class="toc">
+  <div class="toc-title">Daftar Isi</div>
+  <ol>
+    <li><a href="#s1"><span class="n">1</span>Hak Akses &amp; Peran</a></li>
+    <li><a href="#s2"><span class="n">2</span>Peta Menu &amp; URL</a></li>
+    <li><a href="#s3"><span class="n">3</span>Alur Hidup Laporan</a></li>
+    <li><a href="#s4"><span class="n">4</span>Panduan Daftar Laporan</a></li>
+    <li><a href="#s5"><span class="n">5</span>Panduan Detail Laporan</a></li>
+    <li><a href="#s6"><span class="n">6</span>Disposisi</a></li>
+    <li><a href="#s7"><span class="n">7</span>Tindak Lanjut</a></li>
+    <li><a href="#s8"><span class="n">8</span>Kategori Laporan</a></li>
+    <li><a href="#s9"><span class="n">9</span>Penanganan Kasus Khusus</a></li>
+    <li><a href="#s10"><span class="n">10</span>Bot WhatsApp</a></li>
+    <li><a href="#s11"><span class="n">11</span>SOP Operasional</a></li>
+    <li><a href="#s12"><span class="n">12</span>Praktik Dianjurkan &amp; Dilarang</a></li>
+    <li><a href="#s13"><span class="n">13</span>Troubleshooting &amp; FAQ</a></li>
+    <li><a href="#s14"><span class="n">14</span>Glosarium</a></li>
+    <li><a href="#s15"><span class="n">15</span>Lampiran Teknis</a></li>
+  </ol>
+</div>
+
+<!-- ============ 1 ============ -->
+<section class="first" id="s1">
+  <h2><span class="num">1</span>Hak Akses &amp; Peran</h2>
+  <p class="lede">Modul ini dijaga berlapis. Middleware rute <code>auth</code> dan <code>peran:super-admin,editor-berita</code> menyaring permintaan pertama, lalu setiap komponen Livewire Laporan memeriksa ulang hak akses di <code>boot()</code> pada <em>setiap</em> request. Artinya, izin tetap diuji meskipun halaman sudah terbuka — bukan hanya sekali saat halaman dimuat.</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:46%">Kondisi pengguna</th><th>Hasil</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Belum login</td><td>Dialihkan ke halaman <b>Login</b>.</td></tr>
+      <tr><td>Akun dinonaktifkan (<code>status_aktif = false</code>)</td><td>Sistem mengeluarkan Anda otomatis dan menampilkan pesan “Akun Anda sedang dinonaktifkan atau belum disetujui.”</td></tr>
+      <tr><td>Peran <code>super-admin</code> / <code>superadmin</code> / <code>admin</code></td><td>Akses penuh; middleware meloloskan Anda.</td></tr>
+      <tr><td>Peran <code>editor-berita</code></td><td>Akses penuh modul Laporan.</td></tr>
+      <tr><td>Peran lain dengan hak akses modul <code>editor-berita</code></td><td>Akses penuh melalui izin dinamis pada data peran.</td></tr>
+      <tr><td>Login, tetapi tidak memenuhi syarat di atas</td><td>Anda menerima <b>403 Forbidden</b>, baik saat membuka halaman maupun saat menekan tombol aksi.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Cara menangani 403</h3>
+  <ol class="steps">
+    <li>Pastikan Anda login dengan akun yang benar, bukan sesi lama di perangkat lain.</li>
+    <li>Buka <b>Profil Saya</b>, periksa peran dan status aktif akun.</li>
+    <li>Minta Super Admin menambahkan peran <b>editor-berita</b> atau memberikan hak akses modul <code>editor-berita</code> pada peran Anda.</li>
+    <li>Muat ulang halaman dengan <code>Ctrl/Cmd + Shift + R</code> supaya sesi Livewire yang lama benar-benar terlepas.</li>
+  </ol>
+
+  <div class="callout">
+    <span class="t">Catatan</span>
+    403 bisa muncul hanya saat Anda menekan tombol — misalnya ketika mengubah status — karena otorisasi diuji ulang pada setiap request Livewire. Jika halaman terbuka tetapi aksi ditolak, yang bermasalah adalah hak akses, bukan data laporannya.
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <h2><span class="num">2</span>Peta Menu &amp; URL</h2>
+  <table>
+    <thead>
+      <tr><th style="width:30%">Menu / Halaman</th><th style="width:28%">URL</th><th>Komponen / Route</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Sidebar <b>Laporan Warga</b></td><td class="mono">/admin/laporan</td><td><code>LaporanKelola</code> · <code>admin.laporan</code></td></tr>
+      <tr><td>Tab internal <b>Bot WhatsApp</b></td><td class="mono">/admin/laporan?tab=bot</td><td><code>LaporanBotWhatsapp</code> (nested)</td></tr>
+      <tr><td>Percakapan tertentu (deep link)</td><td class="mono">/admin/laporan?tab=bot&amp;chat={id}</td><td><code>LaporanBotWhatsapp</code></td></tr>
+      <tr><td><b>Kelola Kategori</b></td><td class="mono">/admin/laporan/kategori</td><td><code>KategoriLaporanKelola</code> · <code>admin.laporan.kategori</code></td></tr>
+      <tr><td>Detail laporan</td><td class="mono">/admin/laporan/{id}</td><td><code>LaporanDetail</code> · <code>admin.laporan.detail</code></td></tr>
+      <tr><td>Form publik <b>Lapor Jabar</b></td><td class="mono">/lapor</td><td><code>LaporJabar</code> · <code>lapor</code></td></tr>
+    </tbody>
+  </table>
+  <p>Tombol <b>Halaman Publik</b> di kanan atas membuka <code>/lapor</code> di tab baru — berguna untuk memeriksa tampilan yang dilihat warga. Badge angka pada menu sidebar dan tab <b>Daftar Laporan</b> menunjukkan berapa laporan yang masih berstatus <code>baru</code>.</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <h2><span class="num">3</span>Alur Hidup Laporan</h2>
+
+  <div class="flow">
+    <div class="node">
+      <div class="st">baru</div>
+      <div class="desc">Masuk dari form atau bot. Belum ditangani.</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <div class="st">diproses</div>
+      <div class="desc">Disposisi atau tindak lanjut pertama sudah dibuat, atau status dipilih manual.</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node" style="border-top-color:#047857">
+      <div class="st">diterbitkan</div>
+      <div class="desc">Laporan terverifikasi dan tayang sebagai berita.</div>
+    </div>
+  </div>
+  <p class="flow-note">Ada satu cabang lain: <b>baru → ditolak</b>, dipakai ketika laporan tidak memenuhi kriteria redaksi.</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:14%">Status</th><th style="width:16%">Badge</th><th>Arti &amp; kapan dipakai</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>baru</code></td><td><span class="badge b-sky">Baru</span></td><td>Status awal semua laporan yang masuk. Biarkan di sini selama belum ada yang menangani.</td></tr>
+      <tr><td><code>diproses</code></td><td><span class="badge b-amber">Diproses</span></td><td>Sedang ditangani. Sistem menyetelnya otomatis begitu disposisi atau tindak lanjut pertama disimpan.</td></tr>
+      <tr><td><code>diterbitkan</code></td><td><span class="badge b-emerald">Diterbitkan</span></td><td>Laporan dinilai layak dan tayang sebagai berita. Ini keputusan resmi redaksi.</td></tr>
+      <tr><td><code>ditolak</code></td><td><span class="badge b-rose">Ditolak</span></td><td>Laporan tidak memenuhi kriteria atau berada di luar cakupan.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout ok">
+    <span class="t">Aturan otomatis</span>
+    Status laporan berpindah dari <code>baru</code> ke <code>diproses</code> secara otomatis dalam dua situasi: Anda menyimpan <b>Kirim Disposisi</b>, atau Anda menyimpan <b>Simpan Tindak Lanjut</b>. Sebaliknya, mengubah status secara manual tidak membuat disposisi maupun tindak lanjut — keduanya tetap harus dicatat sendiri.
+  </div>
+
+  <div class="callout warn">
+    <span class="t">Peringatan</span>
+    Status <b>diterbitkan</b> dan <b>ditolak</b> menyangkut keputusan resmi redaksi. Jangan mengubahnya tanpa koordinasi, dan biasakan menuliskan alasan perubahan di tindak lanjut supaya jejak audit tetap utuh.
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <h2><span class="num">4</span>Panduan Daftar Laporan</h2>
+
+  <figure class="fig">
+    <img src="panduan-img/01-daftar.jpg" alt="Halaman Laporan Warga dengan sidebar, kartu KPI, banner keterlambatan, dan tabel laporan">
+    <figcaption><b>Gambar 4.1 —</b> Halaman <b>Laporan Warga</b> (<code>/admin/laporan</code>). Menu aktif di sidebar diberi sorotan, dan badge angka di sebelahnya menunjukkan jumlah laporan <code>baru</code>. Tab <b>Daftar Laporan</b> dan <b>Bot WhatsApp</b> berada tepat di bawah judul halaman.</figcaption>
+  </figure>
+
+  <h3><span class="num">4.1</span>Kartu KPI status</h3>
+  <p>Di atas daftar ada lima kartu: <b>Semua</b>, <b>Baru</b>, <b>Diproses</b>, <b>Diterbitkan</b>, dan <b>Ditolak</b>. Masing-masing menunjukkan jumlah laporan beserta persentasenya terhadap total, sehingga Anda bisa menilai kondisi antrean dalam sekali lihat.</p>
+  <ol class="steps">
+    <li>Klik kartu status untuk memfilter daftar. Kartu yang sedang aktif ditandai garis luar tebal.</li>
+    <li>Klik <b>Semua</b> untuk membatalkan filter status.</li>
+    <li>Saat Anda memilih kartu status, filter <b>Terlambat &gt; 3 hari</b> otomatis mati agar hasilnya tidak saling bertabrakan.</li>
+  </ol>
+
+  <figure class="fig">
+    <img src="panduan-img/02-kpi.jpg" alt="Lima kartu KPI: Semua, Baru, Diproses, Diterbitkan, Ditolak beserta jumlah dan persentase">
+    <figcaption><b>Gambar 4.2 —</b> Deretan kartu KPI dengan kartu <b>Semua</b> sedang aktif (garis luar tebal). Angka besar menunjukkan jumlah laporan, sedangkan bar dan persentase di bawahnya memperlihatkan proporsinya terhadap total.</figcaption>
+  </figure>
+
+  <h3><span class="num">4.2</span>Peringatan keterlambatan</h3>
+  <p>Jika ada laporan <code>baru</code> yang sudah masuk <b>lebih dari 3 hari</b> (dihitung dari awal hari WIB), muncul banner kuning: “<em>N laporan baru belum ditangani lebih dari 3 hari.</em>” Klik <b>Tampilkan</b> dan daftar langsung disaring ke status <code>baru</code>, lengkap dengan chip <b>Terlambat &gt; 3 hari</b> serta urutan <b>Terlama</b>. Hapus chip tersebut untuk kembali ke tampilan normal.</p>
+
+  <figure class="fig strip">
+    <img src="panduan-img/03-terlambat.jpg" alt="Banner kuning satu laporan baru belum ditangani lebih dari 3 hari dengan tombol Tampilkan">
+    <figcaption><b>Gambar 4.3 —</b> Banner keterlambatan hanya muncul bila ada laporan <code>baru</code> yang berumur lebih dari 3 hari. Tombol <b>Tampilkan</b> membawa Anda langsung ke antrean laporan terlama.</figcaption>
+  </figure>
+
+  <h3><span class="num">4.3</span>Pencarian, filter, dan paginasi</h3>
+  <table>
+    <thead>
+      <tr><th style="width:34%">Kontrol</th><th>Perilaku</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Kotak cari</td><td>Pencarian berjalan 300 ms setelah Anda berhenti mengetik. Mencakup nomor laporan, judul, nama pelapor, email, telepon, lokasi, wilayah, dan kategori.</td></tr>
+      <tr><td><b>Semua Kategori</b></td><td>Menyaring daftar berdasarkan master kategori laporan.</td></tr>
+      <tr><td><b>Semua Wilayah</b></td><td>Menyaring wilayah berdasarkan nilai unik yang ada di data laporan.</td></tr>
+      <tr><td><b>Terbaru / Terlama</b></td><td>Mengurutkan berdasarkan tanggal masuk.</td></tr>
+      <tr><td><b>15 / 25 / 50 per halaman</b></td><td>Mengatur jumlah baris per halaman (default 15).</td></tr>
+    </tbody>
+  </table>
+  <p>Setiap filter yang menyala muncul sebagai chip di bawah label <b>Filter aktif</b>. Klik <b>×</b> pada satu chip untuk melepas filter itu saja, atau <b>Reset filter</b> di kanan atas panel untuk mengembalikan semuanya — status, kategori, wilayah, pencarian, urutan, dan filter terlambat.</p>
+
+  <h3><span class="num">4.4</span>Membaca baris laporan</h3>
+  <p>Satu baris memuat banyak informasi: nomor laporan, label <span class="badge b-emerald">WhatsApp</span> bila laporan berasal dari bot, label <span class="badge b-amber">Anonim</span> bila pelapor menyembunyikan identitas, dan peringatan “<em>N hari belum ditangani</em>” untuk laporan <code>baru</code> yang lewat 3 hari. Setelah itu ada judul (tautan ke detail), kategori, wilayah, waktu masuk WIB, inisial dan kontak pelapor (ikon WhatsApp membuka <code>wa.me</code>), tanggal kejadian, umur laporan, serta tombol status.</p>
+
+  <figure class="fig">
+    <img src="panduan-img/04-tabel.jpg" alt="Tabel Daftar Laporan dengan kolom pelapor, kejadian, status, dan tombol panah detail">
+    <figcaption><b>Gambar 4.4 —</b> Tiga baris teratas daftar laporan. Perhatikan label sumber (<b>Anonim</b> / <b>WhatsApp</b>) di samping nomor, umur laporan di kolom <b>Kejadian</b>, dan tombol status di kanan. Baik ikon panah maupun judul laporan dapat diklik untuk membuka detail.</figcaption>
+  </figure>
+
+  <h3><span class="num">4.5</span>Mengubah status dari daftar</h3>
+  <ol class="steps">
+    <li>Klik tombol status pada baris laporan.</li>
+    <li>Pilih status yang dituju dari menu yang muncul.</li>
+    <li>Notifikasi hijau akan menampilkan nomor laporan beserta status barunya sebagai konfirmasi.</li>
+  </ol>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <h2><span class="num">5</span>Panduan Detail Laporan</h2>
+  <p>Untuk membuka detail, klik judul laporan atau ikon panah pada barisnya. Header halaman menampilkan nomor laporan (bisa disalin), judul, badge status/kategori/wilayah/umur, penanda sumber (<b>WhatsApp Bot</b> atau <b>Form Lapor Jabar</b>), tombol <b>Lihat Percakapan</b> khusus laporan WhatsApp, dan badge <b>Anonim di publik</b> bila pelapor menyembunyikan identitas.</p>
+
+  <h3><span class="num">5.1</span>Mengubah status cepat</h3>
+  <p>Di bawah header terdapat empat tombol status: <b>Baru</b> (Belum ditangani), <b>Diproses</b> (Sedang ditangani), <b>Diterbitkan</b> (Tayang sebagai berita), dan <b>Ditolak</b> (Tidak memenuhi kriteria). Klik salah satunya untuk berpindah status; status yang sedang berlaku ditandai centang.</p>
+
+  <figure class="fig">
+    <img src="panduan-img/05-detail-top.jpg" alt="Header detail laporan: nomor, judul, badge status, pemilih status, tab Detail Disposisi Tindak Lanjut">
+    <figcaption><b>Gambar 5.1 —</b> Bagian atas halaman detail. Dari kiri ke kanan: tombol kembali dan nomor laporan, judul, badge status/kategori/wilayah/umur/sumber, tombol <b>Tindak Lanjut</b> dan <b>Buat Disposisi</b>, lalu empat tombol status cepat dengan status aktif bertanda centang. Tab <b>Detail</b>, <b>Disposisi</b>, dan <b>Tindak Lanjut</b> berada tepat di bawahnya.</figcaption>
+  </figure>
+
+  <h3><span class="num">5.2</span>Isi tab Detail</h3>
+  <table>
+    <thead>
+      <tr><th style="width:27%">Panel</th><th>Isi</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>Kronologi Laporan</b></td><td>Uraian lengkap dari pelapor beserta waktu masuk (WIB).</td></tr>
+      <tr><td><b>Pelapor &amp; Lokasi</b></td><td>Pelapor, wilayah, email, tanggal kejadian, telepon (+ tautan <b>WhatsApp</b>), lokasi (+ <b>Buka peta</b>).</td></tr>
+      <tr><td><b>Foto Pendukung</b></td><td>Galeri foto (termasuk media dari percakapan WhatsApp). Klik foto untuk lightbox; panah kiri/kanan untuk bergeser, <code>Esc</code> menutup, <b>Buka ukuran penuh</b> untuk resolusi asli.</td></tr>
+      <tr><td><b>Koordinat Lokasi</b></td><td>Badge <b>Shareloc</b> (titik koordinat pelapor) atau <b>Perkiraan alamat</b> (peta hanya perkiraan dari alamat). Koordinat dapat disalin; tersedia <b>Alamat shareloc</b> dan <b>Buka di Google Maps</b>.</td></tr>
+      <tr><td><b>Ringkasan Penanganan</b></td><td>Progres tahap 1–3, jumlah disposisi (“N belum selesai”), jumlah tindak lanjut (“N selesai”), disposisi terakhir, serta tombol <b>Buat Disposisi</b> dan <b>Catat Tindak Lanjut</b>.</td></tr>
+      <tr><td><b>Informasi Laporan</b></td><td>Nomor, waktu masuk (WIB), waktu diperbarui (relatif), dan sumber laporan.</td></tr>
+    </tbody>
+  </table>
+
+  <figure class="fig">
+    <img src="panduan-img/06-detail-panels.jpg" alt="Panel Kronologi Laporan, Pelapor dan Lokasi, Foto Pendukung, Ringkasan Penanganan">
+    <figcaption><b>Gambar 5.2 —</b> Isi tab <b>Detail</b>: kronologi, identitas pelapor dan lokasi (dengan tautan WhatsApp serta <b>Buka peta</b>), foto pendukung, dan panel kanan <b>Ringkasan Penanganan</b> yang memuat progres tahap, jumlah disposisi/tindak lanjut, dan disposisi terakhir.</figcaption>
+  </figure>
+
+  <p>Bila laporan belum disertai foto, panel menyediakan tombol <b>Minta foto</b>; bila belum ada shareloc, tersedia <b>Minta shareloc</b>. Keduanya membuka WhatsApp dengan pesan yang sudah terisi otomatis — tidak ada pengiriman lewat email atau SMS.</p>
+
+  <div class="callout">
+    <span class="t">Tips verifikasi</span>
+    Sebelum menyimpulkan lokasi, pastikan Anda membedakan badge <b>Shareloc</b> (titik nyata dari pelapor) dan <b>Perkiraan alamat</b> (hasil pencarian alamat). Jangan menuliskan koordinat sebagai “pasti” bila sumbernya hanya perkiraan alamat.
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <h2><span class="num">6</span>Disposisi</h2>
+  <p><b>Tujuan:</b> disposisi meneruskan laporan ke pegawai berwenang agar ditangani, disertai instruksi dan tenggat yang jelas. Satu laporan boleh memiliki banyak disposisi; riwayatnya tidak dibatasi.</p>
+  <p class="kv"><b>Prasyarat:</b> pegawai tujuan harus berstatus aktif (<code>status_aktif = true</code>) pada data pengguna sistem.</p>
+
+  <h3>Langkah membuat disposisi</h3>
+  <ol class="steps">
+    <li>Buka tab <b>Disposisi</b>, atau klik tombol <b>Buat Disposisi</b>.</li>
+    <li>Pilih <b>Tujuan Disposisi</b> pada dropdown daftar pegawai aktif.</li>
+    <li>Pilih <b>Prioritas</b>: Rendah, Normal (default), Tinggi, atau Segera.</li>
+    <li>Isi <b>Batas Waktu</b> bila diperlukan; tanggal yang sudah lewat (WIB) tidak diterima.</li>
+    <li>Tulis <b>Instruksi</b> yang spesifik (wajib, 5–2000 karakter).</li>
+    <li>Klik <b>Kirim Disposisi</b>.</li>
+  </ol>
+
+  <figure class="fig">
+    <img src="panduan-img/08-disposisi.jpg" alt="Form Buat Disposisi di kiri dan Riwayat Disposisi di kanan dengan kartu berstatus selesai dan menunggu">
+    <figcaption><b>Gambar 6.1 —</b> Tab <b>Disposisi</b>. Form di kiri berisi Tujuan, Prioritas, Batas Waktu, dan Instruksi; riwayat di kanan menampilkan satu kartu per disposisi. Kartu kuning menandai disposisi <b>Menunggu</b> dengan chip tanggal merah <b>lewat batas</b>, sedangkan kartu hijau sudah <b>Selesai</b>.</figcaption>
+  </figure>
+
+  <table>
+    <thead>
+      <tr><th style="width:20%">Field</th><th style="width:35%">Aturan validasi</th><th>Pesan / catatan</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Tujuan Disposisi</td><td>Wajib; harus ada di tabel <code>sys_pengguna</code></td><td>“Pilih pegawai tujuan disposisi.”</td></tr>
+      <tr><td>Instruksi</td><td>Wajib; 5–2000 karakter</td><td>“Instruksi disposisi minimal 5 karakter.”</td></tr>
+      <tr><td>Prioritas</td><td>Wajib; <code>rendah</code> / <code>normal</code> / <code>tinggi</code> / <code>segera</code></td><td>Menentukan badge dan tingkat urgensinya.</td></tr>
+      <tr><td>Batas Waktu</td><td>Opsional; tanggal ≥ hari ini (WIB)</td><td>“Batas waktu tidak boleh tanggal yang sudah lewat.”</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Status disposisi</h3>
+  <table class="tight">
+    <thead>
+      <tr><th style="width:16%">Status</th><th style="width:16%">Badge</th><th>Arti</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>menunggu</code></td><td><span class="badge b-amber">Menunggu</span></td><td>Baru dikirim dan belum dikerjakan; ini status awal otomatis.</td></tr>
+      <tr><td><code>diproses</code></td><td><span class="badge b-sky">Diproses</span></td><td>Sedang dikerjakan.</td></tr>
+      <tr><td><code>selesai</code></td><td><span class="badge b-emerald">Selesai</span></td><td>Sudah tuntas. Sistem menyetelnya otomatis ketika tindak lanjut terkait disimpan dengan status <code>selesai</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>“Lewat batas” dan penghapusan</h3>
+  <p>Penanda <b>• lewat batas</b> muncul ketika <code>batas_waktu</code> sudah lewat dari hari ini (WIB) sementara status disposisi belum <code>selesai</code>; chip tanggalnya berubah merah. Anda dapat mengubah status langsung lewat dropdown pada kartu riwayat.</p>
+  <p>Menghapus disposisi (ikon tempat sampah lalu konfirmasi) <b>tidak menghapus</b> catatan tindak lanjut terkait. Yang terjadi hanya pelepasan tautan <code>disposisi_id</code> dalam satu transaksi, sehingga riwayat penanganan tetap utuh.</p>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <h2><span class="num">7</span>Tindak Lanjut</h2>
+  <p><b>Tujuan:</b> tindak lanjut mendokumentasikan setiap kegiatan penanganan — koordinasi dengan dinas, pengecekan lokasi, konfirmasi ke pelapor, dan sebagainya — sehingga tidak ada pekerjaan yang luput dari catatan.</p>
+
+  <figure class="fig">
+    <img src="panduan-img/09-tindaklanjut.jpg" alt="Form Catat Tindak Lanjut dan timeline Riwayat Tindak Lanjut">
+    <figcaption><b>Gambar 7.1 —</b> Tab <b>Tindak Lanjut</b>. Form di kiri mencatat petugas yang sedang login secara otomatis; timeline di kanan menampilkan uraian tindakan, hasil, dan status setiap catatan. Penanda “Terkait disposisi kepada …” muncul bila catatan ditautkan ke sebuah disposisi.</figcaption>
+  </figure>
+
+  <h3>Langkah mencatat tindak lanjut</h3>
+  <ol class="steps">
+    <li>Buka tab <b>Tindak Lanjut</b>, atau klik <b>Catat Tindak Lanjut</b>. Baris “Petugas tercatat” akan terisi otomatis dari akun yang sedang login.</li>
+    <li>Pilih <b>Disposisi Terkait</b> bila ada (opsional; pilihannya hanya disposisi milik laporan ini).</li>
+    <li>Isi <b>Tanggal</b> — default hari ini WIB, dan tanggal lampau tetap boleh untuk pencatatan mundur.</li>
+    <li>Pilih <b>Status</b>: Diproses (<code>proses</code>) atau Selesai (<code>selesai</code>).</li>
+    <li>Tulis <b>Uraian Tindakan</b> (wajib, 5–3000 karakter).</li>
+    <li>Isi <b>Hasil / Catatan</b> (opsional, maks 3000 karakter).</li>
+    <li>Klik <b>Simpan Tindak Lanjut</b>.</li>
+  </ol>
+
+  <div class="callout ok">
+    <span class="t">Efek otomatis</span>
+    (a) Jika catatan tertaut disposisi dan berstatus <code>selesai</code>, disposisinya ikut menjadi <code>selesai</code>. (b) Jika laporan masih <code>baru</code>, status laporan naik menjadi <code>diproses</code>.
+  </div>
+
+  <p><b>Riwayat</b> tampil sebagai timeline dengan entri terbaru di atas, memuat petugas, tanggal, badge status, penanda “Terkait disposisi kepada …”, uraian tindakan, dan hasil. Status bisa diubah langsung lewat dropdown. Ikon tempat sampah menghapus catatan (dengan konfirmasi) tanpa mengubah status disposisi — catatan yang dihapus tidak mengembalikan disposisi ke <code>menunggu</code>.</p>
+
+  <table class="tight">
+    <thead>
+      <tr><th style="width:22%">Field</th><th>Aturan</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Disposisi Terkait</td><td>Opsional; harus disposisi milik laporan yang sama.</td></tr>
+      <tr><td>Tanggal</td><td>Wajib; tanggal valid.</td></tr>
+      <tr><td>Uraian Tindakan</td><td>Wajib; 5–3000 karakter.</td></tr>
+      <tr><td>Hasil / Catatan</td><td>Opsional; maks 3000 karakter.</td></tr>
+      <tr><td>Status</td><td>Wajib; <code>proses</code> atau <code>selesai</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <h2><span class="num">8</span>Kategori Laporan</h2>
+  <figure class="fig fit78">
+    <img src="panduan-img/10-kategori.jpg" alt="Halaman Kategori Laporan dengan ringkasan empat kartu dan tabel kategori">
+    <figcaption><b>Gambar 8.1 —</b> Halaman <b>Kategori Laporan</b>. Kartu ringkasan di atas menghitung total, aktif, nonaktif, serta laporan yang masuk. Kolom <b>Dipakai</b> menunjukkan jumlah laporan per kategori: kategori dengan pemakaian &gt; 0 tidak bisa dihapus, hanya bisa dinonaktifkan.</figcaption>
+  </figure>
+
+  <p>Buka <b>Kelola Kategori</b> dari halaman Laporan. Ringkasan di bagian atas menampilkan <b>Total Kategori</b>, <b>Aktif</b> (tampil di form publik), <b>Nonaktif</b> (disembunyikan), dan <b>Laporan Masuk</b>. Tabelnya memuat Urutan, Kategori (nama dan deskripsi), Slug, Dipakai (jumlah laporan), Status, serta Aksi.</p>
+
+  <figure class="fig narrow">
+    <img src="panduan-img/11-kategori-modal.jpg" alt="Modal Tambah Kategori Laporan berisi nama, slug, pilihan ikon, warna aksen, urutan, status, dan deskripsi">
+    <figcaption><b>Gambar 8.2 —</b> Modal <b>Tambah Kategori Laporan</b>. Slug terisi otomatis begitu nama diketik, dan baris <b>Warna Aksen</b> langsung memperlihatkan pratinjau badge. Kotak centang <b>Tampilkan di form publik</b> menentukan apakah kategori muncul di <code>/lapor</code>.</figcaption>
+  </figure>
+
+  <h3>Menambah / mengubah kategori</h3>
+  <ol class="steps">
+    <li>Klik <b>Tambah Kategori</b>.</li>
+    <li>Isi <b>Nama Kategori</b> (2–100 karakter); <b>Slug</b> akan terisi otomatis, dan <b>Edit Manual</b> sebaiknya dipakai hanya bila benar-benar perlu.</li>
+    <li>Pilih <b>Ikon</b> dari 16 pilihan Lucide (tag, car-front, cloud-lightning, building-2, leaf, shield-alert, users, more-horizontal, megaphone, alert-triangle, heart-pulse, droplets, traffic-cone, briefcase, graduation-cap, trash-2).</li>
+    <li>Tentukan <b>Warna Aksen</b> dari preset: <code>#0049B8</code>, <code>#0284C7</code>, <code>#10B981</code>, <code>#D97706</code>, <code>#DC2626</code>, <code>#8B5CF6</code>, <code>#EC4899</code>, <code>#475569</code>.</li>
+    <li>Isi <b>Deskripsi</b> (opsional, maks 500 karakter).</li>
+    <li>Atur <b>Urutan Tampil</b> (0–999; default-nya urutan tertinggi + 1).</li>
+    <li>Centang <b>Tampilkan di form publik</b> agar kategori muncul di <code>/lapor</code>.</li>
+    <li>Klik <b>Simpan Kategori</b>. Ketika mengedit, judul modal berubah menjadi <b>Edit Kategori Laporan</b> dan tombolnya menjadi <b>Simpan Perubahan</b>.</li>
+  </ol>
+
+
+  <table>
+    <thead>
+      <tr><th style="width:20%">Field</th><th>Aturan</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Nama Kategori</td><td>Wajib; 2–100 karakter.</td></tr>
+      <tr><td>Slug</td><td>Wajib; maks 100; <b>unik</b>; dinormalkan otomatis dari nama atau slug.</td></tr>
+      <tr><td>Ikon</td><td>Wajib; maks 50.</td></tr>
+      <tr><td>Kode Warna</td><td>Wajib; maks 10 karakter.</td></tr>
+      <tr><td>Deskripsi</td><td>Opsional; maks 500.</td></tr>
+      <tr><td>Urutan</td><td>Wajib; bilangan bulat 0–999.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <span class="t">Efek ganti slug</span>
+    Saat slug diubah, semua laporan dengan slug lama otomatis dimigrasikan ke slug baru (modal menampilkan peringatan ini). Kerjakan saat aktivitas sedang rendah dan koordinasikan dengan tim yang mungkin sedang memfilter per kategori.
+  </div>
+
+  <h3>Menonaktifkan vs menghapus</h3>
+  <ul class="plain">
+    <li><b>Nonaktifkan</b> (klik chip <b>Aktif/Nonaktif</b> pada kolom Status): kategori hilang dari form publik, sementara laporan lama tetap utuh. Untuk sebagian besar kasus, inilah pilihan yang dianjurkan.</li>
+    <li><b>Hapus</b>: hanya berlaku untuk kategori tanpa laporan. Jika kategori masih dipakai, sistem <b>menolak</b> penghapusan dengan pesan “*… masih digunakan oleh N laporan. Nonaktifkan kategori ini …*”.</li>
+  </ul>
+  <p>Pencarian kategori menjangkau nama, slug, dan deskripsi. Penghapusan selalu lewat konfirmasi <b>Hapus Kategori Laporan?</b> yang harus disetujui dengan <b>Ya, Hapus Sekarang</b>.</p>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <h2><span class="num">9</span>Penanganan Kasus Khusus</h2>
+  <p>Sebagian laporan tidak cukup ditangani sebagai antrean biasa. Laporan judi online, pinjaman online ilegal, serta hoaks dan disinformasi membawa risiko pidana, data pribadi, dan perhatian publik sekaligus — dan sering harus diputuskan dengan cepat. Alurnya tetap memakai modul yang sama: detail laporan, disposisi, lalu tindak lanjut. Yang berbeda adalah tingkat kehati-hatian dan rambu di setiap langkah.</p>
+
+  <h3><span class="num">9.1</span>Rambu yang berlaku untuk semua kasus</h3>
+  <ul class="plain">
+    <li><b>Verifikasi sebelum bertindak.</b> Pastikan laporan benar-benar memuat unsur yang diklaim: tautan, tangkapan layar, nomor rekening, atau kutipan pesan. Tulis hasil pemeriksaan di tindak lanjut agar terlihat siapa yang memeriksa dan kapan.</li>
+    <li><b>Jangan membuka tautan dari perangkat kerja.</b> Situs judi dan pinjol kerap memuat pelacak atau menyamar sebagai layanan lain. Cukup salin alamatnya, lalu serahkan pemeriksaan teknis kepada tim yang berwenang.</li>
+    <li><b>Lindungi identitas pelapor.</b> Penanda anonim (<code>sembunyikan_identitas</code>) hanya ditetapkan saat laporan dikirim lewat form publik; laporan dari bot selalu tercatat tidak anonim dan tidak dapat diubah dari halaman admin. Karena itu, perlindungan dijalankan lewat konten: jangan menampilkan nama, kontak, atau alamat pelapor di berita, balasan, maupun grup percakapan.</li>
+    <li><b>Jangan meneruskan konten yang dilaporkan.</b> Tautan judi, nomor rekening penampung, dan daftar kontak korban cukup disimpan sebagai bukti di catatan internal. Menyebarkannya — termasuk ke grup koordinasi — justru memperluas jangkauan konten yang ingin dihentikan.</li>
+    <li><b>Catat setiap perubahan.</b> Riwayat disposisi dan tindak lanjut bersifat permanen; itulah jejak audit ketika kasus naik ke tingkat instansi.</li>
+    <li><b>Terbitkan hanya setelah terverifikasi.</b> Status <code>diterbitkan</code> menandakan laporan siap tampil di portal. Untuk ketiga jenis kasus ini, jangan menaikkannya sebelum isi dan narasumber dikonfirmasi.</li>
+  </ul>
+
+  <h3><span class="num">9.2</span>Judi online (judol)</h3>
+  <p>Laporan judol umumnya memuat tautan situs atau aplikasi, promosi di grup warga, atau nomor rekening penampung setoran. Kategori yang lazim dipakai adalah <b>Kriminalitas</b>; bila pelapor memilih kategori lain, catat ketidaksesuaiannya di tindak lanjut agar rekap kategori tetap dapat dipertanggungjawabkan.</p>
+  <ol class="steps">
+    <li>Buka detail laporan dan periksa buktinya: tautan, tangkapan layar, nama situs atau aplikasi, serta cara pembayaran yang disebutkan.</li>
+    <li>Tentukan apakah konten masih aktif. Tautan yang sudah mati tetap dicatat, tetapi tidak perlu disposisi mendesak.</li>
+    <li>Kirim disposisi ke pegawai atau instansi berwenang dengan prioritas <b>Tinggi</b> atau <b>Segera</b> dan batas waktu 1–3 hari. Tulis instruksi spesifik, misalnya “verifikasi tautan, ajukan pemblokiran, dan laporkan nomor tiket aduan”. Disposisi otomatis mengubah status laporan dari <code>baru</code> menjadi <code>diproses</code>.</li>
+    <li>Catat tindak lanjut berstatus <b>Diproses</b>: uraikan hasil verifikasi, sebutkan instansi tujuan, dan simpan nomor tiket bila ada. Setelah pemblokiran dikonfirmasi, ubah catatan menjadi <b>Selesai</b>; bila catatan tertaut disposisi, disposisinya ikut selesai.</li>
+    <li>Jangan menaikkan status laporan menjadi <code>diterbitkan</code> bila isinya memuat tautan atau nomor rekening. Publikasi cukup lewat berita yang sudah disunting, tanpa alamat yang dapat diklik.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="t">Batas yang tidak boleh dilewati</span>
+    Jangan menempel tautan judi atau nomor rekening ke judul, kronologi publik, maupun draf berita; jangan menguji transaksi; dan jangan menghubungi pengelola situs atas nama pelapor. Semua kontak ke luar berjalan melalui disposisi resmi.
+  </div>
+
+  <h3><span class="num">9.3</span>Pinjaman online ilegal (pinjol)</h3>
+  <p>Kasus pinjol sering disertai penagihan intimidatif dan penyebaran data pribadi — nomor kontak, foto, atau dokumen identitas. Perlindungan pelapor menjadi prioritas pertama, baru kemudian penindakan.</p>
+  <ol class="steps">
+    <li>Jangan menghubungi nomor yang tertera di laporan atau kontak darurat yang disebut pelaku. Seluruh komunikasi berjalan lewat disposisi resmi.</li>
+    <li>Periksa bukti tanpa menyebarkannya: tangkapan layar pesan penagihan, aplikasi atau tautan yang dipakai, serta jumlah pinjaman dan bunganya. Simpan di tindak lanjut, bukan di kolom yang tampil ke publik.</li>
+    <li>Bila ada ancaman fisik, penyebaran data, atau pelecehan, gunakan prioritas <b>Segera</b> dengan batas waktu hari yang sama, lalu beri tahu pimpinan.</li>
+    <li>Untuk kasus tanpa ancaman, prioritas <b>Normal</b> dan batas waktu 3–7 hari sudah memadai; disposisi tetap memuat instruksi spesifik beserta instansi tujuan.</li>
+    <li>Tutup penanganan lewat tindak lanjut: catat kanal aduan, nomor tiket, dan hasilnya, lalu ubah status catatan menjadi <b>Selesai</b>.</li>
+  </ol>
+
+  <h3><span class="num">9.4</span>Hoaks dan disinformasi</h3>
+  <p>Hoaks jarang datang dengan tanda yang jelas. Ciri yang sering muncul: klaim tanpa sumber, ajakan “sebarkan sebelum dihapus”, potongan video lama yang dipakai ulang, serta judul yang sengaja memancing kemarahan. Tugas Anda bukan memutuskan benar-salah secara sepihak, melainkan memastikan keputusan diambil setelah verifikasi tercatat.</p>
+  <ol class="steps">
+    <li>Simpan tautan atau tangkapan layar, lalu catat kanal dan waktu unggahnya.</li>
+    <li>Lacak sumber pertama dan tanggal asli konten, lalu bandingkan dengan kanal resmi instansi terkait.</li>
+    <li>Jangan mengubah status laporan menjadi <code>diterbitkan</code> selama verifikasi berjalan. Bila laporan masuk lewat bot berita, tahan tombol <b>Pratinjau Berita</b> sampai hasil cek fakta selesai.</li>
+    <li>Tulis hasil cek fakta di tindak lanjut: sumber pembanding, kesimpulan (benar, salah, atau sebagian benar), dan rekomendasi redaksi. Biarkan status catatan <b>Diproses</b> selama pengecekan, lalu ubah ke <b>Selesai</b> setelah kesimpulan tercatat.</li>
+    <li>Gunakan status <code>ditolak</code> hanya untuk laporan yang tidak memenuhi syarat — bukan untuk menandai isi laporan sebagai hoaks. Kesimpulan hoaks tetap dicatat di tindak lanjut.</li>
+  </ol>
+
+  <h3><span class="num">9.5</span>Matriks eskalasi</h3>
+  <table class="tight keep">
+    <thead>
+      <tr><th style="width:36%">Jenis kasus</th><th style="width:20%">Prioritas disposisi</th><th style="width:20%">Batas waktu</th><th>Eskalasi</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Judol — konten masih aktif</td><td>Tinggi / Segera</td><td>1–3 hari</td><td>Instansi pemblokiran konten, pimpinan</td></tr>
+      <tr><td>Judol — konten sudah mati</td><td>Normal</td><td>3–7 hari</td><td>Cukup dokumentasi tindak lanjut</td></tr>
+      <tr><td>Pinjol — ada ancaman atau data pribadi tersebar</td><td>Segera</td><td>Hari yang sama</td><td>Pimpinan, instansi terkait</td></tr>
+      <tr><td>Pinjol — tanpa ancaman</td><td>Normal</td><td>3–7 hari</td><td>Instansi perlindungan konsumen</td></tr>
+      <tr><td>Hoaks — berpotensi memicu kepanikan</td><td>Tinggi</td><td>1 hari untuk verifikasi</td><td>Redaksi, pimpinan</td></tr>
+      <tr><td>Disinformasi — jangkauan terbatas</td><td>Normal</td><td>3 hari</td><td>Redaksi</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout danger">
+    <span class="t">Jangan pernah</span>
+    Menerbitkan tautan atau nomor rekening yang dilaporkan; meneruskan daftar kontak korban; serta menaikkan status laporan tanpa keputusan redaksi. Bila ragu, tahan pada status <code>diproses</code> dan minta arahan pimpinan.
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <h2><span class="num">10</span>Bot WhatsApp</h2>
+  <p>Tab <b>Bot WhatsApp</b> memiliki dua sub-tab: <b>Percakapan</b> dan <b>Pengaturan Bot</b>.</p>
+
+  <h3><span class="num">10.1</span>Percakapan</h3>
+  <ul class="plain">
+    <li><b>Filter:</b> status <b>Semua / Aktif / Selesai / Ditutup</b> (masing-masing dengan jumlah), filter bot, dan kotak cari untuk nomor, nama kontak, push name, judul/nomor laporan, serta judul berita. Urutan mengikuti pesan terakhir, 15 per halaman.</li>
+    <li><b>Panel percakapan:</b> berisi kontak, status, transkrip, dan <b>Data percakapan</b> (resume dan field terkumpul; buka atau tutup lewat tombol <b>Lihat/Tutup</b>).</li>
+    <li><b>Balas manual:</b> tulis balasan (1–2000 karakter) lalu klik <b>Kirim</b>. Kolom ini nonaktif bila percakapan <b>ditutup</b>; klik <b>Buka Kembali</b> dulu.</li>
+    <li><b>Toggle bot per percakapan:</b> ikon bot di header mengatur apakah balasan dijawab AI; bila dimatikan, hanya balasan manual yang terkirim.</li>
+    <li><b>Tutup percakapan:</b> setelah dikonfirmasi, status menjadi <code>ditutup</code> dan bot ikut dimatikan. <b>Buka Kembali</b> mengembalikan status ke <code>aktif</code>, tetapi bot tetap nonaktif sampai Anda menyalakannya sendiri.</li>
+    <li><b>Buat Laporan:</b> tombol ini tersedia selama percakapan belum tertaut laporan. Jika sudah tertaut, yang tampil adalah tautan nomor laporan dan <b>Pratinjau Berita</b>; <b>Kirim ke Menu Berita</b> menyimpannya sebagai draf lalu mengalihkan Anda ke menu Berita.</li>
+    <li><b>Buat Draf:</b> muncul pada percakapan bot bertipe berita (5W+1H) yang belum tertaut berita.</li>
+  </ul>
+
+  <figure class="fig fit88">
+    <img src="panduan-img/12-bot-percakapan.jpg" alt="Sub-tab Percakapan dengan daftar chat di kiri dan panel transkrip beserta Data percakapan di kanan">
+    <figcaption><b>Gambar 10.1 —</b> Sub-tab <b>Percakapan</b>. Daftar chat di kiri dilengkapi filter status dan pencarian; panel kanan menampilkan kontak, status bot, tautan laporan terkait, <b>Data percakapan</b> (resume dan field terkumpul), serta transkrip. Tombol <b>Pratinjau Berita</b> menyiapkan laporan sebagai draf berita.</figcaption>
+  </figure>
+
+  <h3><span class="num">10.2</span>Pengaturan Bot</h3>
+  <ol class="steps">
+    <li><b>Koneksi WhatsApp:</b> klik <b>Cek Koneksi</b> (status: Terhubung / Menghubungkan / Terputus / Belum dicek) dan <b>Sinkronkan Webhook</b>. Panel menampilkan Instance, Base URL, Akun Bot, Webhook Portal, serta <b>URL Webhook Publik</b>; alamat ini wajib berupa URL publik atau tunnel — <code>localhost</code>, <code>.test</code>, dan <code>.local</code> akan ditolak.</li>
+    <li><b>Bot &amp; Perilaku:</b> pilih bot lewat pill atau dropdown, lalu gunakan tombol <b>+</b> untuk menambah bot laporan, ikon koran untuk menambah bot berita, ikon tempat sampah untuk menghapus bot, dan sakelar <b>Bot ini</b> untuk mengaktifkan bot yang sedang dipilih.</li>
+    <li>Lengkapi field: <b>Nama Bot</b>, <b>Kata Pemicu</b> (default <code>lapor</code>), <b>Maks Riwayat</b> (default 16), <b>Timeout (jam)</b> (default 24), <b>Model Chat</b>, <b>Model Resume</b> (kosongkan bila ingin mengikuti default global), <b>Sapaan Awal</b>, dan <b>System Prompt</b>.</li>
+    <li><b>Model AI:</b> <b>API Key OpenRouter</b> (biarkan kosong untuk mempertahankan yang tersimpan), <b>Default Model Chat</b>, <b>Default Model Resume</b>, <b>Temperature</b> (default 0.4), <b>Max Tokens Chat</b> (default 1600), <b>Max Tokens Resume</b> (default 2600), lalu jalankan <b>Uji Model Bot</b> untuk memastikan model merespons.</li>
+    <li>Klik <b>Simpan</b>.</li>
+  </ol>
+
+  <table class="keep">
+    <thead>
+      <tr><th style="width:24%">Field bot</th><th>Aturan</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Nama Bot</td><td>Wajib; maks 100.</td></tr>
+      <tr><td>Kata Pemicu</td><td>Wajib; maks 30; <b>unik</b> antar bot.</td></tr>
+      <tr><td>Sapaan Awal</td><td>Opsional; maks 2000.</td></tr>
+      <tr><td>System Prompt</td><td>Wajib; 80–20.000.</td></tr>
+      <tr><td>Maks Riwayat</td><td>Wajib; bilangan bulat 4–40.</td></tr>
+      <tr><td>Timeout (jam)</td><td>Wajib; bilangan bulat 1–168.</td></tr>
+      <tr><td>Model Chat / Resume</td><td>Opsional; maks 150 (kosong = default global).</td></tr>
+      <tr><td>Webhook URL</td><td>Opsional; URL valid; maks 255.</td></tr>
+      <tr><td>Temperature</td><td>Wajib; 0–1.5 (default 0.4).</td></tr>
+      <tr><td>Max Tokens Chat / Resume</td><td>Wajib; 1600–4000 (default 1600 / 2600).</td></tr>
+      <tr><td>API Key OpenRouter</td><td>Opsional saat disimpan; maks 255.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <span class="t">Aturan penghapusan bot</span>
+    Setidaknya harus ada satu bot. Bot yang <b>sudah punya percakapan tidak bisa dihapus</b>, jadi nonaktifkan saja. Bot baru otomatis dinamai “Bot Lapor Tambahan” / “Bot Berita Tambahan” dengan pemicu unik (<code>laporan2</code>, <code>berita2</code>, dan seterusnya).
+  </div>
+
+  <figure class="fig">
+    <img src="panduan-img/13-bot-koneksi.jpg" alt="Panel Koneksi WhatsApp dengan Instance, Base URL, Webhook Portal, URL Webhook Publik dan status webhook terakhir">
+    <figcaption><b>Gambar 10.2 —</b> Panel <b>Koneksi WhatsApp</b>. Tombol <b>Cek Koneksi</b> dan <b>Sinkronkan Webhook</b> ada di kanan atas, sedangkan baris bawah menunjukkan kapan webhook terakhir diterima. <b>URL Webhook Publik</b> wajib berupa alamat publik atau tunnel — alamat <code>.test</code> dan <code>localhost</code> ditolak.</figcaption>
+  </figure>
+
+  <figure class="fig">
+    <img src="panduan-img/14-bot-perilaku.jpg" alt="Panel Bot dan Perilaku dengan tiga bot, nama bot, kata pemicu, maks riwayat, timeout, dan model">
+    <figcaption><b>Gambar 10.3 —</b> Panel <b>Bot &amp; Perilaku</b>. Setiap bot dipilih lewat pill, dan <b>Bot ini</b> adalah sakelar aktif/nonaktif untuk bot terpilih. <b>Kata Pemicu</b> harus unik antarbot agar pesan warga diarahkan ke bot yang tepat.</figcaption>
+  </figure>
+
+  <figure class="fig">
+    <img src="panduan-img/15-bot-model.jpg" alt="Panel Model AI dengan API key OpenRouter, default model chat dan resume, temperature, max tokens, dan tombol Uji Model Bot">
+    <figcaption><b>Gambar 10.4 —</b> Panel <b>Model AI</b>. Biarkan <b>API Key OpenRouter</b> kosong bila tidak ingin mengganti key yang tersimpan. <b>Uji Model Bot</b> di kanan bawah menguji model chat dan resume yang efektif untuk bot terpilih.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s11">
+  <h2><span class="num">11</span>SOP Operasional</h2>
+
+  <h3>Harian — pagi</h3>
+  <ul class="check">
+    <li>Buka <code>/admin/laporan</code>, lalu catat jumlah pada kartu <b>Baru</b> dan perhatikan apakah banner keterlambatan muncul.</li>
+    <li>Klik <b>Tampilkan</b> pada banner dan tangani laporan terlama lebih dulu.</li>
+    <li>Periksa tab <b>Bot WhatsApp</b> untuk melihat jumlah chat <b>Aktif</b>, lalu balas percakapan yang menunggu jawaban manusia.</li>
+    <li>Untuk laporan <code>baru</code> hari ini, verifikasi kategori dan wilayahnya, lalu buat disposisi bila perlu.</li>
+  </ul>
+
+  <h3>Harian — sore</h3>
+  <ul class="check">
+    <li>Pastikan tidak ada laporan <code>baru</code> tanpa disposisi atau tindak lanjut.</li>
+    <li>Perbarui status disposisi yang sudah dikerjakan.</li>
+    <li>Periksa disposisi berlabel <b>lewat batas</b> dan eskalasikan ke pimpinan bila perlu.</li>
+  </ul>
+
+  <h3>Mingguan</h3>
+  <ul class="check">
+    <li>Tinjau laporan <code>diproses</code> yang sudah berjalan lebih dari 7 hari dan minta progres tertulis.</li>
+    <li>Pastikan <b>Cek Koneksi</b> berstatus Terhubung dan <b>Uji Model Bot</b> berhasil.</li>
+    <li>Tinjau daftar kategori: nonaktifkan yang tidak lagi relevan dan rapikan urutannya.</li>
+    <li>Rekap laporan <code>diterbitkan</code> dan <code>ditolak</code> sebagai bahan rapat redaksi.</li>
+  </ul>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="s12">
+  <h2><span class="num">12</span>Praktik Dianjurkan &amp; Dilarang</h2>
+  <table>
+    <thead>
+      <tr><th style="width:50%">Dianjurkan (Do)</th><th>Dilarang (Don&rsquo;t)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Catat disposisi <b>dan</b> tindak lanjut supaya jejak audit lengkap.</td><td>Mengubah status ke <code>diterbitkan</code>/<code>ditolak</code> tanpa keputusan redaksi.</td></tr>
+      <tr><td>Tulis instruksi disposisi secara spesifik dengan tenggat yang realistis.</td><td>Mengirim disposisi tanpa instruksi yang jelas.</td></tr>
+      <tr><td>Gunakan <b>Edit Manual</b> slug hanya bila benar-benar perlu.</td><td>Mengganti slug kategori pada jam sibuk karena memicu migrasi data.</td></tr>
+      <tr><td>Nonaktifkan kategori yang tidak dipakai lagi.</td><td>Memaksa menghapus kategori yang masih dipakai laporan.</td></tr>
+      <tr><td>Nonaktifkan bot yang sudah punya percakapan.</td><td>Menghapus bot aktif yang masih melayani warga.</td></tr>
+      <tr><td>Samarkan data pribadi pelapor setiap kali membuat tangkapan layar.</td><td>Membagikan kredensial atau API key melalui chat.</td></tr>
+      <tr><td>Simpan bukti kasus judol dan pinjol di catatan internal, lalu catat kesimpulan cek fakta hoaks di tindak lanjut.</td><td>Meneruskan tautan judi atau daftar kontak korban pinjol ke grup koordinasi mana pun.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout danger">
+    <span class="t">Privasi pelapor</span>
+    Laporan bisa memuat nomor telepon, email, foto, dan koordinat. Bagikan detailnya hanya kepada pegawai yang berkepentingan, dan gunakan jalur disposisi resmi di dalam sistem — bukan pesan pribadi.
+  </div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="s13">
+  <h2><span class="num">13</span>Troubleshooting &amp; FAQ</h2>
+  <table>
+    <thead>
+      <tr><th style="width:24%">Gejala</th><th style="width:34%">Penyebab umum</th><th>Solusi</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Halaman atau aksi menghasilkan <b>403</b></td><td>Peran Anda tidak memenuhi syarat untuk modul ini.</td><td>Minta peran <code>editor-berita</code> atau hak akses modul, lalu login ulang.</td></tr>
+      <tr><td>Disposisi gagal disimpan</td><td>Tujuan kosong atau nonaktif, instruksi kurang dari 5 karakter, atau batas waktu sudah lewat.</td><td>Pilih pegawai aktif, lengkapi instruksi, dan pilih tanggal ≥ hari ini (WIB).</td></tr>
+      <tr><td>Kategori tidak bisa dihapus</td><td>Masih dipakai oleh laporan.</td><td><b>Nonaktifkan</b> kategori tersebut.</td></tr>
+      <tr><td>Foto tidak tampil</td><td>Berkas tidak ada di storage atau tautan sementara kedaluwarsa.</td><td>Muat ulang halaman, verifikasi berkas di storage; untuk laporan bot, foto diambil dari media percakapan.</td></tr>
+      <tr><td>Bot tidak membalas</td><td>Koneksi WA terputus, bot nonaktif, pemicu salah, atau bot percakapan dimatikan.</td><td>Periksa <b>Cek Koneksi</b>, aktifkan <b>Bot ini</b>, pastikan pesan diawali <b>Kata Pemicu</b>, dan nyalakan toggle bot pada percakapan.</td></tr>
+      <tr><td>Webhook gagal disinkronkan</td><td>URL masih <code>localhost</code>/<code>.test</code>.</td><td>Isi URL publik/tunnel, lalu <b>Sinkronkan Webhook</b>.</td></tr>
+      <tr><td>Semua laporan tampak “telat”</td><td>Filter <b>Terlambat &gt; 3 hari</b> masih aktif.</td><td>Klik <b>×</b> pada chip atau <b>Reset filter</b>.</td></tr>
+      <tr><td>Tanggal terasa berbeda</td><td>Data disimpan UTC, tampilan WIB.</td><td>Wajar; tidak perlu tindakan.</td></tr>
+      <tr><td>Tombol balas tidak bisa dipakai</td><td>Percakapan berstatus <b>ditutup</b>.</td><td>Klik <b>Buka Kembali</b>.</td></tr>
+      <tr><td>Status <b>Selesai</b> tidak bisa dipilih pada percakapan</td><td>Panel admin hanya menyediakan aksi tutup/buka; <code>selesai</code> adalah status penanda/filter.</td><td>Tutup percakapan yang sudah tuntas, atau gunakan filter <b>Selesai</b> untuk meninjau.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>FAQ</h3>
+  <div class="faq">
+    <p class="kv"><b>Apakah ada ekspor PDF/Excel?</b> Tidak. Modul ini belum menyediakan fitur ekspor; gunakan pencarian atau filter, lalu salin data yang Anda perlukan.</p>
+    <p class="kv"><b>Bisakah satu laporan punya banyak disposisi?</b> Ya. Setiap laporan bisa memiliki riwayat disposisi sebanyak yang dibutuhkan.</p>
+    <p class="kv"><b>Apakah pelapor bisa melihat status laporan?</b> Tidak. Status laporan hanya untuk kalangan internal redaksi.</p>
+    <p class="kv"><b>Apakah laporan <code>ditolak</code> bisa dikembalikan?</b> Bisa, lewat perubahan manual — tetapi catat alasannya di tindak lanjut.</p>
+    <p class="kv"><b>Apakah menghapus disposisi menghapus tindak lanjut?</b> Tidak. Catatan tindak lanjut tetap ada; hanya tautan disposisinya yang dilepas.</p>
+    <p class="kv"><b>Apakah admin bisa menyembunyikan identitas pelapor?</b> Tidak dari halaman admin. Penanda anonim hanya ditetapkan pelapor lewat form publik, dan laporan dari bot selalu tercatat tidak anonim. Lindungi identitas dengan tidak menuliskannya di berita maupun balasan.</p>
+    <p class="kv"><b>Apakah status <code>ditolak</code> dipakai untuk menandai hoaks?</b> Bukan. Status itu berarti laporan tidak memenuhi syarat. Kesimpulan hoaks dicatat di tindak lanjut agar tetap menjadi bagian dari jejak penanganan.</p>
+  </div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section id="s14">
+  <h2><span class="num">14</span>Glosarium</h2>
+  <table class="tight">
+    <thead>
+      <tr><th style="width:24%">Istilah</th><th>Arti</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>Laporan Warga</b></td><td>Aduan masyarakat yang masuk lewat <code>/lapor</code> atau Bot WhatsApp.</td></tr>
+      <tr><td><b>Nomor Laporan</b></td><td>Kode unik laporan (maks 25 karakter), dapat disalin dari header detail.</td></tr>
+      <tr><td><b>Disposisi</b></td><td>Penugasan laporan ke pegawai lain beserta instruksi, prioritas, dan tenggat.</td></tr>
+      <tr><td><b>Tindak Lanjut</b></td><td>Catatan kegiatan penanganan oleh petugas.</td></tr>
+      <tr><td><b>Lewat Batas</b></td><td>Disposisi yang melewati <code>batas_waktu</code> dan belum berstatus selesai.</td></tr>
+      <tr><td><b>Shareloc</b></td><td>Titik koordinat lokasi yang dibagikan pelapor via WhatsApp.</td></tr>
+      <tr><td><b>Anonim</b></td><td>Pelapor memilih menyembunyikan identitas di publik (<code>sembunyikan_identitas</code>).</td></tr>
+      <tr><td><b>Kata Pemicu</b></td><td>Kata awal pesan WhatsApp yang mengarahkan ke bot tertentu (default <code>lapor</code>).</td></tr>
+      <tr><td><b>Resume</b></td><td>Ringkasan percakapan yang disusun bot untuk konteks lanjutan.</td></tr>
+      <tr><td><b>WIB</b></td><td>Waktu Indonesia Barat (Asia/Jakarta), zona tampilan seluruh modul.</td></tr>
+      <tr><td><b>Judol</b></td><td>Judi online; laporan umumnya memuat tautan/aplikasi atau nomor rekening penampung.</td></tr>
+      <tr><td><b>Pinjol</b></td><td>Pinjaman online, termasuk praktik ilegal dengan penagihan intimidatif.</td></tr>
+      <tr><td><b>Hoaks / Disinformasi</b></td><td>Informasi palsu yang disebarkan; disinformasi adalah versi yang sengaja menyesatkan.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 15 ============ -->
+<section id="s15">
+  <h2><span class="num">15</span>Lampiran Teknis</h2>
+  <p>Bagian ini ditujukan untuk admin teknis dan developer. Admin operasional tidak perlu menghafalnya, tetapi isinya berguna saat memverifikasi data atau melaporkan bug.</p>
+
+  <h3><span class="num">15.1</span>Skema data</h3>
+  <table class="tight">
+    <thead>
+      <tr><th style="width:27%">Tabel</th><th>Kolom penting</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">portal_laporan_warga</td><td><code>nomor_laporan</code> (unik, 25), <code>nama_pelapor</code>, <code>email</code>, <code>telepon</code>, <code>wilayah</code>, <code>kategori</code>, <code>judul</code>, <code>lokasi</code>, <code>tanggal_kejadian</code>, <code>kronologi</code>, <code>foto_path</code>, <code>sembunyikan_identitas</code>, <code>status</code> (enum 4 nilai), <code>sumber</code> (<code>form</code>/<code>whatsapp</code>), <code>wa_chat_id</code></td></tr>
+      <tr><td class="mono">portal_laporan_kategori</td><td><code>nama_kategori</code>, <code>slug</code> (unik), <code>ikon</code>, <code>kode_warna_hex</code>, <code>deskripsi</code>, <code>urutan</code>, <code>aktif</code></td></tr>
+      <tr><td class="mono">portal_laporan_disposisi</td><td><code>laporan_id</code>, <code>dari_pengguna_id</code>, <code>dari_nama</code>, <code>ke_pengguna_id</code>, <code>ke_nama</code>, <code>instruksi</code>, <code>prioritas</code>, <code>batas_waktu</code>, <code>status</code></td></tr>
+      <tr><td class="mono">portal_laporan_tindaklanjut</td><td><code>laporan_id</code>, <code>disposisi_id</code> (nullable), <code>pengguna_id</code>, <code>petugas</code>, <code>tanggal</code>, <code>isi</code>, <code>hasil</code>, <code>status</code></td></tr>
+      <tr><td class="mono">portal_laporan_wa_chat</td><td><code>nomor_whatsapp</code>, <code>nama_kontak</code>, <code>push_name</code>, <code>status</code> (aktif/selesai/ditutup), <code>bot_aktif</code>, <code>laporan_id</code>, <code>resume</code>, <code>data_terkumpul</code> (JSON), <code>terakhir_pesan_pada</code></td></tr>
+      <tr><td class="mono">portal_laporan_wa_pesan</td><td><code>chat_id</code>, <code>arah</code>, <code>tipe</code>, <code>isi</code>, <code>payload</code> (JSON), <code>wa_message_id</code></td></tr>
+      <tr><td class="mono">portal_wa_bot</td><td><code>kunci</code>, <code>nama</code>, <code>tipe</code> (laporan/berita), <code>aktif</code>, <code>kata_pemicu</code>, <code>sapaan</code>, <code>system_prompt</code>, <code>maks_riwayat</code>, <code>timeout_jam</code>, <code>model_chat</code>, <code>model_resume</code>, <code>urutan</code></td></tr>
+    </tbody>
+  </table>
+  <p class="kv"><b>Relasi utama:</b> laporan → kategori (via <code>slug</code>), laporan → wa_chat (via <code>wa_chat_id</code>), disposisi &amp; tindak lanjut → laporan (via <code>laporan_id</code>), tindak lanjut → disposisi (via <code>disposisi_id</code>, nullable).</p>
+
+  <h3><span class="num">15.2</span>Komponen, rute, dan webhook</h3>
+  <table class="tight keep">
+    <thead>
+      <tr><th style="width:44%">Komponen / Endpoint</th><th>Keterangan</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>Backend\Laporan\LaporanKelola</code></td><td>Daftar + KPI + filter + tab bot (<code>admin.laporan</code>).</td></tr>
+      <tr><td><code>Backend\Laporan\LaporanDetail</code></td><td>Detail + disposisi + tindak lanjut (<code>admin.laporan.detail</code>).</td></tr>
+      <tr><td><code>Backend\Laporan\KategoriLaporanKelola</code></td><td>CRUD kategori (<code>admin.laporan.kategori</code>).</td></tr>
+      <tr><td><code>Backend\Laporan\LaporanBotWhatsapp</code></td><td>Percakapan &amp; pengaturan bot (nested di halaman laporan).</td></tr>
+      <tr><td class="mono">POST /api/webhook/whatsapp</td><td>Webhook Evolution API; throttle 120 request/menit.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <span class="t">Catatan tanggal</span>
+    Batas “hari ini” dan “3 hari” dihitung dari awal hari <b>Asia/Jakarta</b> yang dikonversi ke UTC. Karena itu, laporan pukul 00:30 WIB tetap dihitung masuk hari tersebut, meskipun di database tanggal UTC-nya masih tercatat sehari sebelumnya.
+  </div>
+
+  <h3><span class="num">15.3</span>Riwayat dokumen &amp; dukungan</h3>
+  <table class="tight keep">
+    <thead>
+      <tr><th style="width:12%">Versi</th><th style="width:24%">Tanggal</th><th>Perubahan</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1.3</td><td>26 November 2026</td><td>Menambahkan bab <b>Penanganan Kasus Khusus</b>: rambu umum, langkah untuk judi online, pinjaman online ilegal, serta hoaks dan disinformasi, lengkap dengan matriks eskalasi.</td></tr>
+      <tr><td>1.2</td><td>25 November 2026</td><td>Penyuntingan gaya bahasa: kalimat diubah agar lebih mengalir, formal, dan edukatif tanpa mengubah fakta teknis maupun prosedur.</td></tr>
+      <tr><td>1.1</td><td>25 November 2026</td><td>Menambahkan 14 tangkapan layar antarmuka admin pada langkah daftar, detail, disposisi, tindak lanjut, kategori, dan Bot WhatsApp.</td></tr>
+      <tr><td>1.0</td><td>25 November 2026</td><td>Dokumen awal; diverifikasi terhadap kode modul Laporan Warga.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout ok">
+    <span class="t">Dukungan internal</span>
+    Saat melaporkan bug atau perilaku tak terduga, sertakan nomor laporan, URL halaman, waktu kejadian (WIB), langkah reproduksi, serta tangkapan layar dengan data pribadi pelapor yang sudah disamarkan. Setiap perubahan perilaku aplikasi wajib diikuti pembaruan dokumen ini.
+  </div>
+</section>
+
+<div class="endnote">
+  <b>Panduan Pengelolaan Laporan Warga — CMS KORMI.</b> Dokumen ini disusun dari kode sumber aplikasi: komponen Livewire <code>LaporanKelola</code>, <code>LaporanDetail</code>, <code>KategoriLaporanKelola</code>, <code>LaporanBotWhatsapp</code>; model <code>LaporanWarga</code>, <code>LaporanDisposisi</code>, <code>LaporanTindakLanjut</code>, <code>LaporanKategori</code>; middleware <code>CekPeran</code>; rute backend, frontend, dan api; serta migrasi modul laporan. Bila perilaku aplikasi berubah, perbarui dokumen ini bersamaan dengan perubahan kode.
+  <div class="doc-foot">Versi 1.3 · November 2026 · Dokumen internal — jangan dibagikan ke luar tanpa izin.</div>
+</div>
+
+</body>
+</html>
