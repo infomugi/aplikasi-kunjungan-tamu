@@ -6,12 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Undangan {{ $kunjungan->nomor }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css'])
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased">
+<body class="bg-alabaster font-sans text-slate-900 antialiased">
     <main class="max-w-md mx-auto p-4 sm:py-10">
-        <div class="bg-white border border-slate-200 rounded-2xl p-6">
-            <h1 class="text-xl font-bold">Undangan kunjungan</h1>
+        <div class="kartu-tamu p-6">
+            <h1 class="font-serif text-2xl font-extrabold">Undangan kunjungan</h1>
             <p class="text-[14px] text-slate-600">{{ $kunjungan->nomor }}, {{ $kunjungan->instansi?->nama }}</p>
             <div class="flex justify-center my-5" role="img" aria-label="Kode QR untuk check-in">{!! $qr !!}</div>
             <p class="text-center text-[13px] text-slate-600">Tunjukkan kode ini kepada resepsionis saat datang.</p>

@@ -6,6 +6,7 @@ use App\Models\Core\PengaturanSitus;
 use App\Models\Kunjungan\HariLibur;
 use App\Services\Kunjungan\AuditKunjungan;
 use App\Services\Kunjungan\KalenderKerja;
+use App\Support\Kunjungan\AturanIsian;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -37,8 +38,8 @@ class HariLiburKelola extends Component
     {
         $data = $this->validate([
             'tanggal' => 'required|date_format:Y-m-d',
-            'keterangan' => 'required|string|min:3|max:150',
-        ], ['tanggal.*' => 'Pilih tanggal.', 'keterangan.*' => 'Isi keterangan, minimal 3 karakter.']);
+            'keterangan' => ['required', 'string', 'min:3', 'max:150', AturanIsian::TEKS],
+        ], ['tanggal.*' => 'Pilih tanggal.', 'keterangan.*' => 'Isi keterangan dengan huruf, minimal 3 karakter.']);
 
         if (HariLibur::whereDate('tanggal', $data['tanggal'])->exists()) {
             $this->addError('tanggal', 'Tanggal ini sudah terdaftar.');
@@ -69,7 +70,7 @@ class HariLiburKelola extends Component
             $aturan["batas.{$nama}"] = 'required|integer|min:'.($nama === 'pengajuan' ? 0 : 1).'|max:60';
         }
 
-        $this->validate($aturan, ['batas.*' => 'Isi 1 sampai 60 hari kerja.']);
+        $this->validate($aturan, ['batas.pengajuan.*' => 'Isi 0 sampai 60 hari kerja.', 'batas.*' => 'Isi 1 sampai 60 hari kerja.']);
 
         DB::transaction(function () use ($kalender, $audit): void {
             $lama = $baru = [];

@@ -67,7 +67,7 @@ class CheckIn extends Component
     public function checkIn(JadwalService $layanan): void
     {
         abort_if($this->jadwalId === null, 404);
-        $this->validate(['jumlah' => 'required|integer|min:1|max:1000'], ['jumlah.*' => 'Isi jumlah tamu yang hadir, minimal 1.']);
+        $this->validate(['jumlah' => 'required|integer|min:1|max:1000'], ['jumlah.*' => 'Isi angka 1 sampai 1000.']);
 
         if ($this->jalankan(fn () => $layanan->checkIn($this->jadwal($this->jadwalId), auth()->user(), (int) $this->jumlah), 'Check-in berhasil.')) {
             $this->batal();
@@ -76,6 +76,8 @@ class CheckIn extends Component
 
     public function checkOut(string $kunjunganId, JadwalService $layanan): void
     {
+        $this->validate(['alasan' => 'nullable|string|max:500']);
+
         if ($this->jalankan(fn () => $layanan->checkOut($this->kunjungan($kunjunganId), auth()->user(), $this->alasan), 'Check-out berhasil.')) {
             $this->reset('alasan');
         }

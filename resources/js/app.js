@@ -1,5 +1,7 @@
 import '../css/app.css';
 import './bootstrap';
+import './saring-isian';
+import './pilih-cari';
 import { createIcons, icons } from 'lucide';
 import flatpickr from 'flatpickr';
 import { Indonesian } from 'flatpickr/dist/l10n/id.js';

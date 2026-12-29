@@ -10,6 +10,7 @@ use App\Services\Kunjungan\KalenderKerja;
 use App\Services\Kunjungan\KunjunganStateMachine;
 use App\Services\Kunjungan\PermohonanService;
 use App\Services\Kunjungan\TokenQrService;
+use App\Support\Kunjungan\AturanIsian;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -42,7 +43,7 @@ class LacakKunjungan extends Component
 
     public function buka(): void
     {
-        $this->validate(['nomor' => 'required|string|max:20', 'telepon' => 'required|string|max:20'], $this->pesanIsi());
+        $this->validate(['nomor' => ['required', 'string', 'regex:/^\s*KJ-\d{4}-\d{6,}\s*$/i'], 'telepon' => ['required', 'string', AturanIsian::TELEPON]], ['telepon.regex' => 'Isi nomor WhatsApp dengan angka, minimal 8 digit.'] + $this->pesanIsi());
 
         // Nomor kunjungan berurutan dan mudah ditebak, jadi tebakan nomor telepon dibatasi
         // per alamat IP dan per nomor kunjungan.
@@ -91,7 +92,7 @@ class LacakKunjungan extends Component
     public function batalkan(PermohonanService $layanan): void
     {
         $kunjungan = $this->milikTamu();
-        $this->validate(['alasan_batal' => 'required|string|min:5|max:500'], $this->pesanIsi());
+        $this->validate(['alasan_batal' => ['required', 'string', 'min:5', 'max:500', AturanIsian::TEKS]], $this->pesanIsi());
         $this->jalankan(fn () => $layanan->batalkan($kunjungan, $this->alasan_batal), 'Kunjungan sudah dibatalkan.');
     }
 

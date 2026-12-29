@@ -22,7 +22,7 @@
                         </x-ui.alert>
                     @endif
                     <x-kunjungan.isian label="Bidang pembina" name="bidang" hint="Menentukan Asisten yang memutuskan. Kosongkan bila langsung ke Sekretaris Daerah.">
-                        <x-form.select name="bidang" wire:model="bidang"><option value="">Sekretaris Daerah</option>@foreach($unitBidang as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach</x-form.select>
+                        <x-kunjungan.pilih name="bidang" wire:model="bidang"><option value="">Sekretaris Daerah</option>@foreach($unitBidang as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach</x-kunjungan.pilih>
                     </x-kunjungan.isian>
                     <x-kunjungan.isian label="Alasan atau catatan" name="alasan" hint="Wajib untuk minta perbaikan dan usul tolak. Catatan perbaikan dibaca tamu."><x-form.textarea name="alasan" wire:model="alasan" rows="3" maxlength="1000" /></x-kunjungan.isian>
                     <div class="flex flex-wrap gap-2">
@@ -39,7 +39,7 @@
                         <x-ui.alert type="warning" title="Verifikator mengusulkan penolakan"><p class="whitespace-pre-line">{{ $k->usulan_alasan }}</p></x-ui.alert>
                     @endif
                     <x-kunjungan.isian label="Unit koordinator" name="koordinator">
-                        <x-form.select name="koordinator" wire:model.live="koordinator"><option value="">Pilih unit</option>@foreach($unitTujuan as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach</x-form.select>
+                        <x-kunjungan.pilih name="koordinator" wire:model.live="koordinator"><option value="">Pilih unit</option>@foreach($unitTujuan as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach</x-kunjungan.pilih>
                     </x-kunjungan.isian>
                     <fieldset>
                         <legend class="text-[13px] font-medium text-slate-700 mb-1.5">Unit pendukung (opsional)</legend>
@@ -50,7 +50,7 @@
                     <x-kunjungan.isian label="Instruksi" name="instruksi"><x-form.textarea name="instruksi" wire:model="instruksi" rows="3" maxlength="2000" /></x-kunjungan.isian>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <x-kunjungan.isian label="Sifat" name="sifat"><x-form.select name="sifat" wire:model="sifat"><option value="biasa">Biasa</option><option value="segera">Segera</option><option value="rahasia">Rahasia</option></x-form.select></x-kunjungan.isian>
-                        <x-kunjungan.isian label="Batas waktu (opsional)" name="batas_waktu"><x-form.input name="batas_waktu" type="date" wire:model="batas_waktu" /></x-kunjungan.isian>
+                        <x-kunjungan.isian label="Batas waktu (opsional)" name="batas_waktu"><x-form.input name="batas_waktu" type="date" min="{{ today('Asia/Jakarta')->toDateString() }}" wire:model="batas_waktu" /></x-kunjungan.isian>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         @if($hak['putuskan'])<x-form.button wire:click="kirimDisposisi" loading-target="kirimDisposisi">Kirim disposisi</x-form.button>@endif
@@ -114,13 +114,13 @@
                         </div>
                     @endif
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <x-kunjungan.isian class="col-span-2" label="Tanggal" name="tanggal"><x-form.input name="tanggal" type="date" wire:model.live="tanggal" /></x-kunjungan.isian>
+                        <x-kunjungan.isian class="col-span-2" label="Tanggal" name="tanggal"><x-form.input name="tanggal" type="date" min="{{ today('Asia/Jakarta')->toDateString() }}" wire:model.live="tanggal" /></x-kunjungan.isian>
                         <x-kunjungan.isian label="Mulai" name="jam_mulai"><x-form.input name="jam_mulai" type="time" wire:model="jam_mulai" /></x-kunjungan.isian>
                         <x-kunjungan.isian label="Selesai" name="jam_selesai"><x-form.input name="jam_selesai" type="time" wire:model="jam_selesai" /></x-kunjungan.isian>
                     </div>
                     @if($hak['jadwal'])
                         <x-kunjungan.isian label="Ruang" name="ruang" :hint="'Rombongan '.$k->jumlah_rencana.' orang.'">
-                            <x-form.select name="ruang" wire:model.live="ruang"><option value="">Pilih ruang</option>@foreach($daftarRuang as $r)<option value="{{ $r->id }}">{{ $r->nama }}{{ $r->kapasitas ? ' (kapasitas '.$r->kapasitas.')' : '' }}{{ isset($terpakai[$r->id]) ? ', terpakai '.$terpakai[$r->id] : '' }}</option>@endforeach</x-form.select>
+                            <x-kunjungan.pilih name="ruang" wire:model.live="ruang"><option value="">Pilih ruang</option>@foreach($daftarRuang as $r)<option value="{{ $r->id }}">{{ $r->nama }}{{ $r->kapasitas ? ' (kapasitas '.$r->kapasitas.')' : '' }}{{ isset($terpakai[$r->id]) ? ', terpakai '.$terpakai[$r->id] : '' }}</option>@endforeach</x-kunjungan.pilih>
                         </x-kunjungan.isian>
                         @php $dipilih = $daftarRuang->firstWhere('id', $ruang); @endphp
                         @if($dipilih?->kapasitas && $dipilih->kapasitas < $k->jumlah_rencana)<x-ui.alert type="warning">Rombongan melebihi kapasitas ruang ini.</x-ui.alert>@endif
@@ -143,8 +143,8 @@
                             <legend class="px-1 text-[13px] font-medium text-slate-700">Tindak lanjut {{ $i + 1 }}</legend>
                             <x-kunjungan.isian label="Uraian" name="tindak_lanjut.{{ $i }}.uraian"><x-form.input name="tindak_lanjut.{{ $i }}.uraian" wire:model="tindak_lanjut.{{ $i }}.uraian" maxlength="1000" /></x-kunjungan.isian>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <x-kunjungan.isian label="Penanggung jawab" name="tindak_lanjut.{{ $i }}.unit_kerja_id"><x-form.select name="tindak_lanjut.{{ $i }}.unit_kerja_id" wire:model="tindak_lanjut.{{ $i }}.unit_kerja_id"><option value="">Pilih unit</option>@foreach($unitTerlibat as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach</x-form.select></x-kunjungan.isian>
-                                <x-kunjungan.isian label="Tenggat" name="tindak_lanjut.{{ $i }}.tenggat"><x-form.input name="tindak_lanjut.{{ $i }}.tenggat" type="date" wire:model="tindak_lanjut.{{ $i }}.tenggat" /></x-kunjungan.isian>
+                                <x-kunjungan.isian label="Penanggung jawab" name="tindak_lanjut.{{ $i }}.unit_kerja_id"><x-kunjungan.pilih name="tindak_lanjut.{{ $i }}.unit_kerja_id" wire:model="tindak_lanjut.{{ $i }}.unit_kerja_id"><option value="">Pilih unit</option>@foreach($unitTerlibat as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach</x-kunjungan.pilih></x-kunjungan.isian>
+                                <x-kunjungan.isian label="Tenggat" name="tindak_lanjut.{{ $i }}.tenggat"><x-form.input name="tindak_lanjut.{{ $i }}.tenggat" type="date" min="{{ today('Asia/Jakarta')->toDateString() }}" wire:model="tindak_lanjut.{{ $i }}.tenggat" /></x-kunjungan.isian>
                             </div>
                             <x-form.button size="sm" variant="danger" wire:click="hapusTindakLanjut({{ $i }})">Hapus</x-form.button>
                         </fieldset>

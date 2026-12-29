@@ -183,11 +183,14 @@ class PermohonanService
         return sprintf('KJ-%d-%06d', $tahun, $terakhir);
     }
 
+    /** Nama yang sama di wilayah berbeda adalah instansi berbeda. Tanpa wilayah, cukup cocokkan nama. */
     private function instansi(array $data): InstansiAsal
     {
         $nama = Str::squish($data['nama']);
 
-        return InstansiAsal::whereRaw('LOWER(nama) = ?', [mb_strtolower($nama)])->first()
+        return InstansiAsal::whereRaw('LOWER(nama) = ?', [mb_strtolower($nama)])
+            ->when($data['provinsi'] ?? null, fn ($q, $provinsi) => $q->where('provinsi', $provinsi)->where('kabupaten_kota', $data['kabupaten_kota'] ?? null))
+            ->first()
             ?? InstansiAsal::create([...$data, 'nama' => $nama]);
     }
 

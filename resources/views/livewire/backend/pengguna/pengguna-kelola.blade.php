@@ -701,7 +701,7 @@
                                     <x-form.input 
                                         type="tel" 
                                         name="nomor_telepon" 
-                                        wire:model="nomor_telepon" 
+                                        wire:model="nomor_telepon" inputmode="numeric" data-saring="telepon"
                                         placeholder="08123456789" 
                                         icon="phone"
                                     />

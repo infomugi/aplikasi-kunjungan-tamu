@@ -39,7 +39,7 @@ class Daftar extends Component
     protected $rules = [
         'nama_lengkap' => 'required|min:3|max:100',
         'email' => 'required|email|unique:sys_pengguna,email',
-        'nomor_telepon' => 'nullable|min:9|max:15',
+        'nomor_telepon' => ['nullable', \App\Support\Kunjungan\AturanIsian::TELEPON],
         'kata_sandi' => 'required|min:6|same:konfirmasi_kata_sandi',
         'konfirmasi_kata_sandi' => 'required',
         'setuju_syarat' => 'accepted',
@@ -51,7 +51,7 @@ class Daftar extends Component
         'email.required' => 'Alamat email wajib diisi.',
         'email.email' => 'Format alamat email tidak valid.',
         'email.unique' => 'Alamat email sudah terdaftar. Silakan masuk atau gunakan email lain.',
-        'nomor_telepon.min' => 'Nomor telepon/WhatsApp minimal 9 digit.',
+        'nomor_telepon.regex' => 'Isi nomor telepon dengan angka, 8 sampai 15 digit.',
         'kata_sandi.required' => 'Kata sandi wajib diisi.',
         'kata_sandi.min' => 'Kata sandi minimal berisi :min karakter.',
         'kata_sandi.same' => 'Konfirmasi kata sandi tidak cocok.',

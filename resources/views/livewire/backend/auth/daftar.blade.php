@@ -258,7 +258,7 @@
                                 type="tel" 
                                 id="nomor_telepon"
                                 name="nomor_telepon"
-                                wire:model="nomor_telepon" 
+                                wire:model="nomor_telepon" inputmode="numeric" data-saring="telepon"
                                 placeholder="081234567890" 
                                 autocomplete="tel"
                                 class="{{ $hp ? $hpInput('nomor_telepon') : 'w-full h-11 sm:h-12 pl-10 pr-4 bg-zinc-50 hover:bg-zinc-50/80 focus:bg-white border ' . ($errors->has('nomor_telepon') ? 'border-rose-400 ring-2 ring-rose-400/20' : 'border-zinc-200 focus:border-[#0049B8] focus:ring-4 focus:ring-[#0049B8]/10') . ' rounded-xl text-xs sm:text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:outline-none transition-all' }}"

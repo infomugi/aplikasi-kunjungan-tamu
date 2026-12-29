@@ -27,7 +27,7 @@
             <x-kunjungan.panel judul="Batas waktu" keterangan="Dalam hari kerja.">
                 <form wire:submit="simpanBatas" class="space-y-4">
                     @foreach(\App\Services\Kunjungan\KalenderKerja::BATAS as $nama => [$bawaan, $label])
-                        <x-kunjungan.isian :label="$label" name="batas.{{ $nama }}"><x-form.input name="batas.{{ $nama }}" type="number" min="0" max="60" wire:model="batas.{{ $nama }}" /></x-kunjungan.isian>
+                        <x-kunjungan.isian :label="$label" name="batas.{{ $nama }}"><x-form.input name="batas.{{ $nama }}" inputmode="numeric" maxlength="2" data-saring="angka" wire:model="batas.{{ $nama }}" /></x-kunjungan.isian>
                     @endforeach
                     <x-form.button type="submit" loading-target="simpanBatas">Simpan</x-form.button>
                 </form>

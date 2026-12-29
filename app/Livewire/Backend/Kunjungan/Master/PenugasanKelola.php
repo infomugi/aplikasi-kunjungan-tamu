@@ -6,6 +6,7 @@ use App\Models\Core\Pengguna;
 use App\Models\Kunjungan\Penugasan;
 use App\Models\Kunjungan\UnitKerja;
 use App\Services\Kunjungan\AuditKunjungan;
+use App\Support\Kunjungan\AturanIsian;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -71,7 +72,7 @@ class PenugasanKelola extends Component
         $data = $this->validate([
             'pengguna_id' => ['required', Rule::exists('sys_pengguna', 'id')->whereNull('dihapus_pada')],
             'unit_kerja_id' => ['required', Rule::exists('ref_unit_kerja', 'id')->where('aktif', true)],
-            'jabatan' => 'required|string|max:150',
+            'jabatan' => ['required', 'string', 'min:3', 'max:150', AturanIsian::TEKS],
             'peran' => ['required', Rule::in(array_keys(Penugasan::PERAN))],
             'mulai' => 'required|date_format:Y-m-d',
             'selesai' => 'nullable|date_format:Y-m-d|after_or_equal:mulai',
@@ -80,6 +81,7 @@ class PenugasanKelola extends Component
             'pengguna_id.*' => 'Pilih pengguna.',
             'unit_kerja_id.*' => 'Pilih unit kerja yang aktif.',
             'jabatan.required' => 'Jabatan wajib diisi.',
+            'jabatan.*' => 'Isi jabatan dengan huruf, 3 sampai 150 karakter.',
             'peran.*' => 'Pilih peran.',
             'mulai.*' => 'Tanggal mulai wajib diisi.',
             'selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',

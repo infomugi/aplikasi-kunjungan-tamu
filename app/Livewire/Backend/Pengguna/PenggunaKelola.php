@@ -60,7 +60,7 @@ class PenggunaKelola extends Component
         $rules = [
             'nama_lengkap' => 'required|min:3|max:100',
             'email' => 'required|email|unique:sys_pengguna,email,' . ($this->penggunaId ?? 'NULL') . ',id,dihapus_pada,NULL',
-            'nomor_telepon' => 'nullable|min:8|max:20',
+            'nomor_telepon' => ['nullable', \App\Support\Kunjungan\AturanIsian::TELEPON],
             'peran_id' => 'required|exists:sys_peran,id',
             'status_aktif' => 'boolean',
             'uploadFotoProfil' => 'nullable|image|max:5120',
@@ -85,7 +85,7 @@ class PenggunaKelola extends Component
         'peran_id.exists' => 'Peran yang dipilih tidak valid.',
         'kata_sandi.required' => 'Kata sandi wajib diisi untuk pengguna baru.',
         'kata_sandi.min' => 'Kata sandi minimal berisi :min karakter.',
-        'nomor_telepon.min' => 'Nomor telepon minimal 8 digit.',
+        'nomor_telepon.regex' => 'Isi nomor telepon dengan angka, 8 sampai 15 digit.',
     ];
 
     public function updatedCari(): void

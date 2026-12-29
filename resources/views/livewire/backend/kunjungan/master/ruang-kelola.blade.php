@@ -25,7 +25,7 @@
             <form wire:submit="simpan" class="space-y-4">
                 <x-kunjungan.isian label="Nama ruang" name="nama"><x-form.input name="nama" wire:model="nama" maxlength="100" /></x-kunjungan.isian>
                 <x-kunjungan.isian label="Lokasi (opsional)" name="lokasi" hint="Dicantumkan di undangan tamu."><x-form.input name="lokasi" wire:model="lokasi" maxlength="200" /></x-kunjungan.isian>
-                <x-kunjungan.isian label="Kapasitas (opsional)" name="kapasitas"><x-form.input name="kapasitas" type="number" min="1" wire:model="kapasitas" /></x-kunjungan.isian>
+                <x-kunjungan.isian label="Kapasitas (opsional)" name="kapasitas"><x-form.input name="kapasitas" inputmode="numeric" maxlength="5" data-saring="angka" wire:model="kapasitas" /></x-kunjungan.isian>
                 <div class="flex justify-end gap-2.5 pt-3"><x-form.button variant="secondary" wire:click="tutup">Batal</x-form.button><x-form.button type="submit" loading-target="simpan">Simpan</x-form.button></div>
             </form>
         </x-ui.dialog>

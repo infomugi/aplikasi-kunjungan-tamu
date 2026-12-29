@@ -16,7 +16,7 @@
                 <x-kunjungan.panel judul="Konfirmasi kedatangan">
                     <div class="text-[13.5px] text-slate-800"><p class="font-semibold">{{ $dipilih->kunjungan->instansi?->nama }}</p><p>{{ $dipilih->kunjungan->kontak->first()?->nama }}</p><p class="text-slate-600">{{ $dipilih->kunjungan->nomor }}, {{ $dipilih->mulai->timezone('Asia/Jakarta')->format('H.i') }} di {{ $dipilih->ruang->nama }}</p></div>
                     <form wire:submit="checkIn" class="space-y-4">
-                        <x-kunjungan.isian label="Jumlah tamu yang hadir" name="jumlah"><x-form.input name="jumlah" type="number" min="1" max="1000" wire:model="jumlah" /></x-kunjungan.isian>
+                        <x-kunjungan.isian label="Jumlah tamu yang hadir" name="jumlah"><x-form.input name="jumlah" inputmode="numeric" maxlength="4" data-saring="angka" wire:model="jumlah" /></x-kunjungan.isian>
                         <div class="flex gap-2"><x-form.button type="submit" loading-target="checkIn">Check-in</x-form.button><x-form.button variant="secondary" wire:click="batal">Batal</x-form.button></div>
                     </form>
                 </x-kunjungan.panel>
@@ -34,7 +34,7 @@
                                     @if($j->kehadiran)<x-kunjungan.lencana class="mt-1" :nada="$terlewat ? 'bahaya' : 'sukses'">Masuk {{ $j->kehadiran->masuk->timezone('Asia/Jakarta')->locale('id')->isoFormat($terlewat ? 'D MMM, HH.mm' : 'HH.mm') }}</x-kunjungan.lencana>@endif</x-table.td>
                                 <x-table.td align="right">
                                     @if($j->kehadiran)
-                                        @if($terlewat)<div class="mb-2"><x-form.input size="sm" name="alasan-{{ $j->id }}" wire:model="alasan" placeholder="Alasan terlambat check-out" aria-label="Alasan terlambat check-out" /></div>@endif
+                                        @if($terlewat)<div class="mb-2"><x-form.input size="sm" name="alasan-{{ $j->id }}" wire:model="alasan" maxlength="500" placeholder="Alasan terlambat check-out" aria-label="Alasan terlambat check-out" /></div>@endif
                                         <x-form.button size="sm" variant="secondary" class="whitespace-nowrap" wire:click="checkOut('{{ $j->kunjungan_id }}')" :loading-target="'checkOut(\''.$j->kunjungan_id.'\')'">Check-out</x-form.button>
                                     @else
                                         <div class="flex flex-wrap justify-end gap-1.5">

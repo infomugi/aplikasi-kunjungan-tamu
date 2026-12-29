@@ -72,7 +72,7 @@ class ProfilSaya extends Component
         $this->validate([
             'nama_lengkap' => 'required|min:3|max:100',
             'email' => 'required|email|unique:sys_pengguna,email,' . $user->id . ',id,dihapus_pada,NULL',
-            'nomor_telepon' => 'nullable|min:8|max:20',
+            'nomor_telepon' => ['nullable', \App\Support\Kunjungan\AturanIsian::TELEPON],
             'uploadFotoProfil' => 'nullable|image|max:5120', // Maks 5MB
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
@@ -80,7 +80,7 @@ class ProfilSaya extends Component
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Alamat email sudah digunakan oleh pengguna lain.',
-            'nomor_telepon.min' => 'Nomor telepon minimal 8 karakter.',
+            'nomor_telepon.regex' => 'Isi nomor telepon dengan angka, 8 sampai 15 digit.',
             'uploadFotoProfil.image' => 'Berkas foto profil harus berupa format gambar (JPG, PNG, WEBP).',
             'uploadFotoProfil.max' => 'Ukuran foto profil maksimal 5MB.',
         ]);

@@ -57,7 +57,7 @@ class RuangKelola extends Component
             'nama' => ['required', 'string', 'min:2', 'max:100', Rule::unique('ref_ruang', 'nama')->ignore($this->editId)],
             'lokasi' => 'nullable|string|max:200',
             'kapasitas' => 'nullable|integer|min:1|max:10000',
-        ], ['nama.required' => 'Nama ruang wajib diisi.', 'nama.unique' => 'Nama ruang sudah dipakai.', 'kapasitas.*' => 'Kapasitas harus berupa angka minimal 1.']);
+        ], ['nama.required' => 'Nama ruang wajib diisi.', 'nama.min' => 'Nama ruang minimal 2 karakter.', 'nama.unique' => 'Nama ruang sudah dipakai.', 'kapasitas.*' => 'Isi angka 1 sampai 10000.']);
         $data = ['nama' => trim($data['nama']), 'lokasi' => trim((string) $data['lokasi']) ?: null, 'kapasitas' => $data['kapasitas'] ? (int) $data['kapasitas'] : null];
 
         DB::transaction(function () use ($data, $audit): void {

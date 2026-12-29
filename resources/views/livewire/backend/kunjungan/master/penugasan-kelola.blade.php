@@ -60,23 +60,23 @@
         <x-ui.dialog title="Tambah penugasan" max-width="max-w-[600px]" on-close="tutup">
             <form wire:submit="simpan" class="space-y-4" novalidate>
                 <x-kunjungan.isian label="Pegawai" name="pengguna_id">
-                    <x-form.select name="pengguna_id" wire:model="pengguna_id">
+                    <x-kunjungan.pilih name="pengguna_id" wire:model="pengguna_id">
                         <option value="">Pilih pegawai</option>
                         @foreach($pilihanPengguna as $u)<option value="{{ $u->id }}">{{ $u->nama_lengkap }} ({{ $u->email }})</option>@endforeach
-                    </x-form.select>
+                    </x-kunjungan.pilih>
                 </x-kunjungan.isian>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <x-kunjungan.isian label="Unit kerja" name="unit_kerja_id">
-                        <x-form.select name="unit_kerja_id" wire:model="unit_kerja_id">
+                        <x-kunjungan.pilih name="unit_kerja_id" wire:model="unit_kerja_id">
                             <option value="">Pilih unit</option>
                             @foreach($pilihanUnit as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach
-                        </x-form.select>
+                        </x-kunjungan.pilih>
                     </x-kunjungan.isian>
                     <x-kunjungan.isian label="Peran" name="peran">
-                        <x-form.select name="peran" wire:model="peran">
+                        <x-kunjungan.pilih name="peran" wire:model="peran">
                             <option value="">Pilih peran</option>
                             @foreach(\App\Models\Kunjungan\Penugasan::PERAN as $nilai => $label)<option value="{{ $nilai }}">{{ $label }}</option>@endforeach
-                        </x-form.select>
+                        </x-kunjungan.pilih>
                     </x-kunjungan.isian>
                 </div>
                 <x-kunjungan.isian label="Jabatan" name="jabatan">
@@ -91,10 +91,10 @@
                     </x-kunjungan.isian>
                 </div>
                 <x-kunjungan.isian label="Mewakili pejabat (untuk Plt/Plh)" name="mewakili_id">
-                    <x-form.select name="mewakili_id" wire:model="mewakili_id">
+                    <x-kunjungan.pilih name="mewakili_id" wire:model="mewakili_id">
                         <option value="">Bukan Plt/Plh</option>
                         @foreach($pilihanDiwakili as $d)<option value="{{ $d->id }}">{{ $d->pengguna?->nama_lengkap }}, {{ $d->jabatan }} ({{ $d->unitKerja->nama }})</option>@endforeach
-                    </x-form.select>
+                    </x-kunjungan.pilih>
                 </x-kunjungan.isian>
                 <div class="flex justify-end gap-2.5 pt-3">
                     <x-form.button variant="secondary" wire:click="tutup">Batal</x-form.button>

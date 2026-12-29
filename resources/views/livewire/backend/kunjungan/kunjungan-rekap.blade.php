@@ -12,9 +12,9 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
             <x-kunjungan.isian label="Dari" name="dari"><x-form.input name="dari" type="date" wire:model.live="dari" /></x-kunjungan.isian>
             <x-kunjungan.isian label="Sampai" name="sampai"><x-form.input name="sampai" type="date" wire:model.live="sampai" /></x-kunjungan.isian>
-            <x-kunjungan.isian label="Asal" name="asal"><x-form.input name="asal" wire:model.live.debounce.400ms="asal" placeholder="Instansi atau daerah" /></x-kunjungan.isian>
-            <x-kunjungan.isian label="OPD koordinator" name="unit"><x-form.select name="unit" wire:model.live="unit"><option value="">Semua</option>@foreach($daftarUnit as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach</x-form.select></x-kunjungan.isian>
-            <x-kunjungan.isian label="Status" name="status"><x-form.select name="status" wire:model.live="status"><option value="">Semua</option>@foreach(\App\Models\Kunjungan\Kunjungan::STATUS as $n => $l)<option value="{{ $n }}">{{ $l }}</option>@endforeach</x-form.select></x-kunjungan.isian>
+            <x-kunjungan.isian label="Asal" name="asal"><x-form.input name="asal" wire:model.live.debounce.400ms="asal" maxlength="100" placeholder="Instansi atau daerah" /></x-kunjungan.isian>
+            <x-kunjungan.isian label="OPD koordinator" name="unit"><x-kunjungan.pilih name="unit" wire:model.live="unit"><option value="">Semua</option>@foreach($daftarUnit as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach</x-kunjungan.pilih></x-kunjungan.isian>
+            <x-kunjungan.isian label="Status" name="status"><x-kunjungan.pilih name="status" wire:model.live="status"><option value="">Semua</option>@foreach(\App\Models\Kunjungan\Kunjungan::STATUS as $n => $l)<option value="{{ $n }}">{{ $l }}</option>@endforeach</x-kunjungan.pilih></x-kunjungan.isian>
         </div>
         @unless($sah)<p role="alert" class="text-[13px] text-rose-700">Periode tidak sah. Tanggal akhir harus sama atau setelah tanggal awal.</p>@endunless
     </x-kunjungan.panel>

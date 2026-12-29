@@ -19,6 +19,7 @@ use App\Services\Kunjungan\LaporanService;
 use App\Services\Kunjungan\NotifikasiKunjungan;
 use App\Services\Kunjungan\PermohonanService;
 use App\Support\Kunjungan\AksesKunjungan;
+use App\Support\Kunjungan\AturanIsian;
 use Closure;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -98,7 +99,7 @@ class KunjunganDetail extends Component
     {
         abort_unless(in_array($keputusan, ['setuju', 'perbaiki', 'usul_tolak'], true), 422);
         $this->validate([
-            'alasan' => ($keputusan === 'setuju' ? 'nullable' : 'required').'|string|max:1000',
+            'alasan' => $keputusan === 'setuju' ? 'nullable|string|max:1000' : ['required', 'string', 'min:5', 'max:1000', AturanIsian::TEKS],
             'bidang' => 'nullable|exists:ref_unit_kerja,id',
         ], $this->pesanValidasi());
         $this->kerjakan(fn (Kunjungan $k) => $layanan->verifikasi($k, $this->versi, auth()->user(), $keputusan, $this->alasan, $this->bidang), 'Hasil verifikasi disimpan.');
@@ -131,7 +132,7 @@ class KunjunganDetail extends Component
     public function tanggapi(string $penerimaId, bool $terima, DisposisiService $layanan): void
     {
         if (! $terima) {
-            $this->validate(['alasan_kembali' => 'required|string|min:5|max:1000'], $this->pesanValidasi());
+            $this->validate(['alasan_kembali' => ['required', 'string', 'min:5', 'max:1000', AturanIsian::TEKS]], $this->pesanValidasi());
         }
 
         $this->kerjakan(fn () => $layanan->tanggapi($this->penerima($penerimaId), auth()->user(), $terima, $this->alasan_kembali), $terima ? 'Disposisi diterima.' : 'Disposisi dikembalikan.');
@@ -139,7 +140,7 @@ class KunjunganDetail extends Component
 
     public function teruskan(string $penerimaId, DisposisiService $layanan): void
     {
-        $this->validate(['unit_terusan' => 'required|array|min:1', 'unit_terusan.*' => 'uuid', 'instruksi_terusan' => 'required|string|max:2000'], $this->pesanValidasi());
+        $this->validate(['unit_terusan' => 'required|array|min:1', 'unit_terusan.*' => 'uuid', 'instruksi_terusan' => ['required', 'string', 'min:5', 'max:2000', AturanIsian::TEKS]], $this->pesanValidasi());
         $this->kerjakan(fn () => $layanan->teruskan($this->penerima($penerimaId), auth()->user(), $this->unit_terusan, $this->instruksi_terusan), 'Disposisi diteruskan.');
     }
 
@@ -211,14 +212,14 @@ class KunjunganDetail extends Component
     public function simpanLaporan(LaporanService $layanan): void
     {
         $data = $this->validate([
-            'ringkasan' => 'required|string|min:10|max:5000',
+            'ringkasan' => ['required', 'string', 'min:10', 'max:5000', AturanIsian::TEKS],
             'peserta' => 'nullable|string|max:3000',
             'dokumentasi' => 'array|max:10',
             'dokumentasi.*' => ['file', 'max:'.config('kunjungan.maks_berkas_kb'), 'mimes:pdf,jpg,jpeg,png'],
             'tindak_lanjut' => 'array|max:20',
-            'tindak_lanjut.*.uraian' => 'required|string|max:1000',
+            'tindak_lanjut.*.uraian' => ['required', 'string', 'min:5', 'max:1000', AturanIsian::TEKS],
             'tindak_lanjut.*.unit_kerja_id' => 'required|exists:ref_unit_kerja,id',
-            'tindak_lanjut.*.tenggat' => 'required|date_format:Y-m-d',
+            'tindak_lanjut.*.tenggat' => 'required|date_format:Y-m-d|after_or_equal:'.now(KalenderKerja::ZONA)->toDateString(),
         ], $this->pesanValidasi());
         $tindakLanjut = array_map(fn (array $t) => ['uraian' => $t['uraian'], 'unit_kerja_id' => $t['unit_kerja_id'], 'tenggat' => $t['tenggat']], $data['tindak_lanjut'] ?? []);
 
@@ -280,7 +281,7 @@ class KunjunganDetail extends Component
 
     private function wajibAlasan(): void
     {
-        $this->validate(['alasan' => 'required|string|min:5|max:1000'], $this->pesanValidasi());
+        $this->validate(['alasan' => ['required', 'string', 'min:5', 'max:1000', AturanIsian::TEKS]], $this->pesanValidasi());
     }
 
     private function dataDisposisi(): array
@@ -289,7 +290,7 @@ class KunjunganDetail extends Component
             'koordinator' => 'required|exists:ref_unit_kerja,id',
             'pendukung' => 'array',
             'pendukung.*' => 'exists:ref_unit_kerja,id',
-            'instruksi' => 'required|string|min:5|max:2000',
+            'instruksi' => ['required', 'string', 'min:5', 'max:2000', AturanIsian::TEKS],
             'sifat' => 'required|in:biasa,segera,rahasia',
             'batas_waktu' => 'nullable|date_format:Y-m-d|after_or_equal:'.now(KalenderKerja::ZONA)->toDateString(),
         ], $this->pesanValidasi());
@@ -298,7 +299,7 @@ class KunjunganDetail extends Component
     private function waktuJadwal(): array
     {
         $this->validate([
-            'tanggal' => 'required|date_format:Y-m-d',
+            'tanggal' => 'required|date_format:Y-m-d|after_or_equal:'.now(KalenderKerja::ZONA)->toDateString(),
             'jam_mulai' => 'required|date_format:H:i',
             'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
         ], $this->pesanValidasi());
@@ -317,14 +318,14 @@ class KunjunganDetail extends Component
     {
         return [
             'required' => 'Bagian ini wajib diisi.',
-            'min.string' => 'Isi minimal :min karakter.',
-            'max.string' => 'Isi maksimal :max karakter.',
-            'max.file' => 'Ukuran berkas maksimal 10 MB.',
+            'min' => ['string' => 'Isi minimal :min karakter.', 'array' => 'Pilih minimal :min.'],
+            'max' => ['string' => 'Isi maksimal :max karakter.', 'file' => 'Ukuran berkas maksimal 10 MB.', 'array' => 'Maksimal :max isian.'],
             'mimes' => 'Berkas harus PDF, JPG, atau PNG.',
             'exists' => 'Pilihan tidak ditemukan.',
             'after' => 'Jam selesai harus setelah jam mulai.',
-            'after_or_equal' => 'Batas waktu tidak boleh sudah lewat.',
+            'after_or_equal' => 'Tanggal tidak boleh sudah lewat.',
             'date_format' => 'Format tidak sah.',
+            'regex' => 'Isian harus memuat huruf.',
         ];
     }
 

@@ -141,7 +141,7 @@ Semua tabel memakai UUID, `dibuat_pada`, dan `diperbarui_pada`. Model mewarisi `
 | Tabel | Kolom utama | Aturan |
 | --- | --- | --- |
 | `ref_unit_kerja` | `induk_id`, `nama`, `singkatan`, `jenis`, `aktif` | Berjenjang; OPD dan bagian di Setda |
-| `ref_instansi_asal` | `nama`, `jenis`, `kabupaten_kota`, `provinsi` | Satu instansi, banyak kunjungan |
+| `ref_instansi_asal` | `nama`, `jenis`, `kabupaten_kota`, `provinsi` | Satu instansi, banyak kunjungan. Kabupaten/kota dipilih menurut provinsi (`WilayahIndonesia`). Nama sama di wilayah berbeda dicatat sebagai instansi berbeda |
 | `ref_ruang` | `nama`, `lokasi`, `kapasitas`, `aktif` | Kapasitas memicu peringatan, bukan penolakan |
 | `ref_hari_libur` | `tanggal`, `keterangan` | `tanggal` unik |
 | `kunjungan` | `nomor`, `jenis`, `instansi_id`, `topik`, `tujuan`, `jumlah_rencana`, `jumlah_hadir`, `status`, `status_sejak`, `versi`, `usulan_keputusan`, `usulan_alasan`, `disetujui_pada`, `versi_persetujuan` | `nomor` unik, format `KJ-2026-000123` |
@@ -374,7 +374,12 @@ Komponen bersama ada di `resources/views/components/kunjungan/`. Pakai komponen 
 
 - `lencana`, `status`, `tanggapan`: semua lencana status.
 - `isian`, `centang`, `berkas`: isian formulir. Isian yang salah diberi garis merah dan fokus berpindah ke isian pertama yang salah (lihat `MenanganiAlurKunjungan::exception`).
+- `pilih`: dropdown dengan pencarian, pengganti `x-form.select` untuk daftar panjang. `<select>` aslinya tetap ada, jadi `wire:model` dan `optgroup` berlaku.
 - `pesan` dan `x-ui.alert`: pesan hasil tindakan dan peringatan.
 - `identitas`, `saringan`, `langkah`: kolom kunjungan di tabel, saringan cepat, dan tahap kunjungan untuk tamu maupun petugas.
 
 Judul halaman memakai huruf besar tiap kata. Judul kartu, kolom, tombol, dan dialog memakai huruf besar di awal saja.
+
+Halaman tamu (Ajukan, Lacak, undangan) mengikuti gaya `/lapor`: kerangka `publik`, tombol `tombol`, penunjuk langkah `tahapan`, dan gaya isian `.kunjungan-publik` di `app.css`. Formulir Ajukan terdiri atas tiga tahap (identitas, rencana, berkas); tiap tahap divalidasi sebelum lanjut dan semuanya divalidasi ulang saat dikirim. Panel petugas tetap memakai tema panel.
+
+Validasi isian: pola bersama ada di `App\Support\Kunjungan\AturanIsian`; ketikan disaring dengan atribut `data-saring` (`angka`, `telepon`, `nama`, `nomor-kunjungan`) dari `resources/js/saring-isian.js`. Isian angka memakai `inputmode="numeric"`, bukan `type="number"`. Formulir tamu memeriksa tiap isian saat ditinggalkan. Server selalu memeriksa ulang.

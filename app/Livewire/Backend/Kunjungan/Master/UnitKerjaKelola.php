@@ -4,6 +4,7 @@ namespace App\Livewire\Backend\Kunjungan\Master;
 
 use App\Models\Kunjungan\UnitKerja;
 use App\Services\Kunjungan\AuditKunjungan;
+use App\Support\Kunjungan\AturanIsian;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -72,12 +73,14 @@ class UnitKerjaKelola extends Component
         $jenis = $puncak ? [UnitKerja::SETDA] : array_diff(array_keys(UnitKerja::JENIS), [UnitKerja::SETDA]);
 
         $data = $this->validate([
-            'nama' => ['required', 'string', 'min:3', 'max:150', Rule::unique('ref_unit_kerja', 'nama')->ignore($this->editId)],
-            'singkatan' => 'nullable|string|max:30',
+            'nama' => ['required', 'string', 'min:3', 'max:150', AturanIsian::TEKS, Rule::unique('ref_unit_kerja', 'nama')->ignore($this->editId)],
+            'singkatan' => ['nullable', 'string', 'max:30', AturanIsian::TEKS],
             'jenis' => ['required', Rule::in($jenis)],
             'induk_id' => $puncak ? 'nullable' : 'required|exists:ref_unit_kerja,id',
         ], [
             'nama.required' => 'Nama unit wajib diisi.',
+            'nama.regex' => 'Nama unit harus memuat huruf.',
+            'singkatan.regex' => 'Singkatan harus memuat huruf.',
             'nama.min' => 'Nama unit minimal 3 karakter.',
             'nama.unique' => 'Nama unit sudah dipakai.',
             'jenis.in' => 'Jenis unit tidak dapat dipilih.',

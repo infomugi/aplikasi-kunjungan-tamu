@@ -426,3 +426,37 @@ input[type="range"].coral-slider::-webkit-slider-thumb:hover {
     transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
 }
 
+
+/* Halaman tamu (Ajukan, Lacak, undangan) mengikuti gaya /lapor.
+   Isian bersama tetap memakai komponen panel, jadi gayanya ditimpa di sini. */
+.kartu-tamu,
+.kunjungan-publik .panel-kunjungan {
+    @apply bg-white rounded-2xl border border-line;
+    border-top: 2px solid theme('colors.gold.DEFAULT');
+}
+.kunjungan-publik label:not(:has(input)),
+.kunjungan-publik legend {
+    @apply text-[12.5px] font-bold text-slate-700;
+}
+.kunjungan-publik :is(input:not([type='checkbox'], [type='file']), select, textarea, [data-pilih]) {
+    @apply rounded-lg border-line shadow-none;
+}
+.kunjungan-publik :is(input:not([type='checkbox'], [type='file']), select, textarea, [data-pilih]):focus {
+    border-color: theme('colors.gold.DEFAULT') !important;
+    box-shadow: 0 0 0 2px rgb(from theme('colors.gold.DEFAULT') r g b / 0.4) !important;
+}
+.kunjungan-publik legend {
+    @apply text-[13px] font-extrabold text-slate-900;
+}
+.kunjungan-publik .border-dashed.bg-slate-50 {
+    @apply bg-alabaster border-slate-300;
+}
+.kunjungan-publik input[type='checkbox'] {
+    accent-color: theme('colors.forest.DEFAULT') !important;
+}
+/* iOS memperbesar halaman bila teks isian di bawah 16px. */
+@media (max-width: 639px) {
+    .kunjungan-publik :is(input, select, textarea, [data-pilih]) {
+        font-size: 16px !important;
+    }
+}

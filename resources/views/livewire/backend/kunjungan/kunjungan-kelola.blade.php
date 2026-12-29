@@ -5,10 +5,10 @@
     <x-kunjungan.saringan model="tugas" :aktif="$tugas" label="Lingkup daftar" :opsi="[[true, 'Perlu tindakan saya ('.$jumlahTugas.')'], [false, 'Semua kunjungan']]" />
 
     <x-table.filter-bar search-placeholder="Cari nomor, instansi, atau topik..." search-model="cari">
-        <x-form.select name="status" wire:model.live="status" aria-label="Status">
+        <x-kunjungan.pilih name="status" wire:model.live="status" aria-label="Status">
             <option value="">Semua status</option>
             @foreach(\App\Models\Kunjungan\Kunjungan::STATUS as $nilai => $label)<option value="{{ $nilai }}">{{ $label }}</option>@endforeach
-        </x-form.select>
+        </x-kunjungan.pilih>
     </x-table.filter-bar>
 
     <x-table.card>

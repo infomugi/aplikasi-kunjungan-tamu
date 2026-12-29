@@ -67,12 +67,12 @@
                         </x-form.select>
                     </x-kunjungan.isian>
                     <x-kunjungan.isian label="Unit induk" name="induk_id">
-                        <x-form.select name="induk_id" wire:model="induk_id">
+                        <x-kunjungan.pilih name="induk_id" wire:model="induk_id">
                             <option value="">Pilih unit induk</option>
                             @foreach($pilihanInduk as $induk)
                                 <option value="{{ $induk->id }}">{{ $induk->nama }}</option>
                             @endforeach
-                        </x-form.select>
+                        </x-kunjungan.pilih>
                     </x-kunjungan.isian>
                 @endif
                 <div class="flex justify-end gap-2.5 pt-3">
