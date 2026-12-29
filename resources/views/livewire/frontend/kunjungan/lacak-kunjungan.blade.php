@@ -20,6 +20,17 @@
                 <div><p class="font-bold text-slate-900">{{ $kunjungan->nomor }}</p><p class="text-[13.5px] text-slate-600">{{ $kunjungan->instansi?->nama }}, {{ $kunjungan->topik }}</p></div>
                 <x-kunjungan.status :status="$kunjungan->status" />
             </div>
+            @php $posisi = ['DIAJUKAN' => 0, 'PERLU_PERBAIKAN' => 0, 'TERVERIFIKASI' => 1, 'DIDISPOSISI' => 2, 'DIJADWALKAN' => 3, 'BERLANGSUNG' => 4, 'MENUNGGU_LAPORAN' => 5, 'SELESAI' => 5][$kunjungan->status] ?? null; @endphp
+            @if($posisi !== null)
+                <ol class="space-y-2 text-[13.5px]">
+                    @foreach(['Pemeriksaan berkas', 'Keputusan pimpinan', 'Persiapan unit terkait', 'Jadwal ditetapkan', 'Kunjungan berlangsung'] as $i => $langkahnya)
+                        <li @if($i === $posisi) aria-current="step" @endif class="flex items-center gap-2.5 {{ $i === $posisi ? 'font-semibold text-slate-900' : ($i < $posisi ? 'text-slate-700' : 'text-slate-500') }}">
+                            <span aria-hidden="true" class="w-5 h-5 shrink-0 rounded-full border flex items-center justify-center text-[11px] {{ $i < $posisi ? 'bg-emerald-700 border-emerald-700 text-white' : ($i === $posisi ? 'border-slate-900' : 'border-slate-300') }}">{{ $i < $posisi ? '✓' : $i + 1 }}</span>
+                            {{ $langkahnya }}<span class="sr-only">{{ $i < $posisi ? ' (selesai)' : ($i === $posisi ? ' (sekarang)' : '') }}</span>
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
             @if($catatan)<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-[13.5px] text-amber-950"><p class="font-semibold">Catatan petugas</p><p class="whitespace-pre-line">{{ $catatan }}</p></div>@endif
             @if($kunjungan->status === 'DIJADWALKAN' && $kunjungan->jadwalAktif)
                 <p class="text-[14px] text-slate-700">{{ $kunjungan->jadwalAktif->mulai->timezone($zona)->locale('id')->isoFormat('dddd, D MMMM Y, HH.mm') }} WIB di {{ $kunjungan->jadwalAktif->ruang->nama }}.</p>

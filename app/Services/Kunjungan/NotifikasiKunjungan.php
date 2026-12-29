@@ -2,6 +2,7 @@
 
 namespace App\Services\Kunjungan;
 
+use App\Exceptions\AlurKunjunganException;
 use App\Jobs\KirimNotifikasiKunjunganJob;
 use App\Models\Core\Pengguna;
 use App\Models\Kunjungan\Kunjungan;
@@ -10,6 +11,9 @@ use App\Services\Kunjungan\Notifikasi\KanalEmail;
 use App\Services\Kunjungan\Notifikasi\KanalNotifikasi;
 use App\Services\Kunjungan\Notifikasi\KanalWhatsapp;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 /**
  * Pesan keluar hanya memuat nomor kunjungan, waktu, lokasi, dan tautan.
@@ -34,10 +38,11 @@ class NotifikasiKunjungan
         'tugas' => ['Kunjungan menunggu tindakan Anda', 'Ada kunjungan yang menunggu tindakan Anda.'],
         'pic' => ['Anda ditunjuk sebagai PIC', 'Anda ditunjuk mendampingi kunjungan ini.'],
         'pengingat' => ['Pengingat batas waktu', 'Kunjungan ini sudah melewati batas waktu dan masih menunggu tindakan Anda.'],
+        'tindak_lanjut' => ['Tindak lanjut melewati tenggat', 'Tindak lanjut kunjungan ini melewati tenggat dan belum ditandai tuntas.'],
         'eskalasi' => ['Disposisi terlambat ditanggapi', 'Disposisi yang Anda kirim sudah lewat batas waktu lebih dari satu hari kerja.'],
     ];
 
-    public function __construct(private TokenQrService $token) {}
+    public function __construct(private TokenQrService $token, private AuditKunjungan $audit) {}
 
     public static function kanal(string $nama): KanalNotifikasi
     {
@@ -49,6 +54,31 @@ class NotifikasiKunjungan
         if (isset(self::TAMU[$kunjungan->status])) {
             $this->antrekan($kunjungan, null, $kunjungan->status, "v{$kunjungan->versi}");
         }
+    }
+
+    public static function bisaKirimUlang(Kunjungan $kunjungan): bool
+    {
+        return isset(self::TAMU[$kunjungan->status]);
+    }
+
+    /** Mengirim lagi pesan status terakhir ke tamu, misalnya undangan yang tidak sampai. */
+    public function kirimUlang(Kunjungan $kunjungan, Pengguna $pelaku): void
+    {
+        Gate::forUser($pelaku)->authorize('verifikasi', $kunjungan);
+        $kunjungan->refresh();
+
+        if (! self::bisaKirimUlang($kunjungan)) {
+            throw new AlurKunjunganException('Tidak ada pesan untuk tamu pada status ini.');
+        }
+
+        if (! RateLimiter::attempt('kirim-ulang:'.$kunjungan->getKey(), 3, fn () => true, 3600)) {
+            throw new AlurKunjunganException('Pesan sudah dikirim ulang tiga kali dalam satu jam. Hubungi tamu langsung.');
+        }
+
+        DB::transaction(function () use ($kunjungan): void {
+            $this->audit->catat('kirim_ulang_pesan', $kunjungan, null, ['templat' => $kunjungan->status]);
+            $this->antrekan($kunjungan, null, $kunjungan->status, 'ulang-'.Str::random(8));
+        });
     }
 
     /** @param iterable<Pengguna> $penerima */

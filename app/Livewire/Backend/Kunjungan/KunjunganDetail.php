@@ -5,6 +5,7 @@ namespace App\Livewire\Backend\Kunjungan;
 use App\Livewire\Concerns\MenanganiAlurKunjungan;
 use App\Models\Kunjungan\DisposisiPenerima;
 use App\Models\Kunjungan\Disposisi;
+use App\Models\Kunjungan\Jadwal;
 use App\Models\Kunjungan\Kunjungan;
 use App\Models\Kunjungan\Penugasan;
 use App\Models\Kunjungan\Ruang;
@@ -15,6 +16,7 @@ use App\Services\Kunjungan\DisposisiService;
 use App\Services\Kunjungan\JadwalService;
 use App\Services\Kunjungan\KalenderKerja;
 use App\Services\Kunjungan\LaporanService;
+use App\Services\Kunjungan\NotifikasiKunjungan;
 use App\Services\Kunjungan\PermohonanService;
 use App\Support\Kunjungan\AksesKunjungan;
 use Closure;
@@ -174,6 +176,25 @@ class KunjunganDetail extends Component
         $this->kerjakan(fn (Kunjungan $k) => $layanan->ubah($k, $this->versi, auth()->user(), $this->alasan), 'Jadwal lama dan kode QR-nya dicabut. Tetapkan jadwal baru.');
     }
 
+    public function kirimUlang(NotifikasiKunjungan $notifikasi): void
+    {
+        $this->kerjakan(fn (Kunjungan $k) => $notifikasi->kirimUlang($k, auth()->user()), 'Pesan untuk tamu dikirim ulang.', kosongkan: false);
+    }
+
+    /** Pemakaian ruang pada tanggal yang dipilih, supaya bentrok terlihat sebelum disimpan. */
+    private function pemakaianRuang(): \Illuminate\Support\Collection
+    {
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->tanggal) || strtotime($this->tanggal) === false) {
+            return collect();
+        }
+
+        $awal = KalenderKerja::waktu($this->tanggal, '00:00');
+
+        return Jadwal::where('aktif', true)->where('mulai', '<', $awal->addDay()->utc())->where('selesai', '>', $awal->utc())
+            ->orderBy('mulai')->get(['ruang_id', 'mulai', 'selesai'])->groupBy('ruang_id')
+            ->map(fn ($j) => $j->map(fn (Jadwal $x) => $x->mulai->timezone(KalenderKerja::ZONA)->format('H.i').'-'.$x->selesai->timezone(KalenderKerja::ZONA)->format('H.i'))->join(', '));
+    }
+
     public function tambahTindakLanjut(): void
     {
         if (count($this->tindak_lanjut) < 20) {
@@ -307,7 +328,7 @@ class KunjunganDetail extends Component
         ];
     }
 
-    public function render(PermohonanService $permohonan, DisposisiService $disposisi)
+    public function render(PermohonanService $permohonan, DisposisiService $disposisi, KalenderKerja $kalender)
     {
         $user = auth()->user();
         $k = $this->muat()->load('instansi', 'unitBidang', 'kontak', 'usulanJadwal', 'jadwalAktif.ruang', 'jadwalAktif.kehadiran', 'pic.pengguna', 'pic.unitKerja', 'riwayat.pelaku');
@@ -343,6 +364,9 @@ class KunjunganDetail extends Component
             'unitTujuan' => $hak['konsep'] ? UnitKerja::aktif()->whereIn('jenis', ['bagian', 'opd', 'kecamatan'])->orderBy('nama')->get() : collect(),
             'calonPic' => $hak['pic'] ? $disposisi->calonPic($k)->unique('pengguna_id') : collect(),
             'daftarRuang' => $hak['jadwal'] ? Ruang::where('aktif', true)->orderBy('nama')->get() : collect(),
+            'terpakai' => $hak['jadwal'] ? $this->pemakaianRuang() : collect(),
+            'tenggat' => $kalender->tenggat($k),
+            'bisaKirimUlang' => NotifikasiKunjungan::bisaKirimUlang($k) && $this->boleh('verifikasi', $k),
             'laporan' => $lihatIsi ? $k->laporan()->with('pembuat', 'tindakLanjut.unitKerja')->first() : null,
             'unitTerlibat' => $hak['laporan'] ? UnitKerja::whereKey(LaporanService::unitTerlibat($k))->orderBy('nama')->get() : collect(),
             'unitAdmin' => $unitAdmin,

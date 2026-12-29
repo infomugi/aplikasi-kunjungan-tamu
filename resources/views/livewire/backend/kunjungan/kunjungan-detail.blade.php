@@ -11,7 +11,7 @@
             <h1 class="text-xl font-bold text-slate-900">{{ $k->instansi?->nama ?? 'Tamu perorangan' }}</h1>
             <p class="text-[13px] text-slate-600">{{ $k->nomor }}{{ $k->jenis === \App\Models\Kunjungan\Kunjungan::LANGSUNG ? ', tamu tanpa janji' : '' }}, masuk {{ $wib($k->dibuat_pada) }}</p>
         </div>
-        <x-kunjungan.status :status="$k->status" />
+        <div class="text-right"><x-kunjungan.status :status="$k->status" /><x-kunjungan.tenggat :tenggat="$tenggat" class="mt-1.5" /></div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
@@ -118,13 +118,13 @@
                         </div>
                     @endif
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <x-kunjungan.isian class="col-span-2" label="Tanggal" name="tanggal"><x-form.input name="tanggal" type="date" wire:model="tanggal" /></x-kunjungan.isian>
+                        <x-kunjungan.isian class="col-span-2" label="Tanggal" name="tanggal"><x-form.input name="tanggal" type="date" wire:model.live="tanggal" /></x-kunjungan.isian>
                         <x-kunjungan.isian label="Mulai" name="jam_mulai"><x-form.input name="jam_mulai" type="time" wire:model="jam_mulai" /></x-kunjungan.isian>
                         <x-kunjungan.isian label="Selesai" name="jam_selesai"><x-form.input name="jam_selesai" type="time" wire:model="jam_selesai" /></x-kunjungan.isian>
                     </div>
                     @if($hak['jadwal'])
                         <x-kunjungan.isian label="Ruang" name="ruang" :hint="'Rombongan '.$k->jumlah_rencana.' orang.'">
-                            <x-form.select name="ruang" wire:model.live="ruang"><option value="">Pilih ruang</option>@foreach($daftarRuang as $r)<option value="{{ $r->id }}">{{ $r->nama }}{{ $r->kapasitas ? ' (kapasitas '.$r->kapasitas.')' : '' }}</option>@endforeach</x-form.select>
+                            <x-form.select name="ruang" wire:model.live="ruang"><option value="">Pilih ruang</option>@foreach($daftarRuang as $r)<option value="{{ $r->id }}">{{ $r->nama }}{{ $r->kapasitas ? ' (kapasitas '.$r->kapasitas.')' : '' }}{{ isset($terpakai[$r->id]) ? ', terpakai '.$terpakai[$r->id] : '' }}</option>@endforeach</x-form.select>
                         </x-kunjungan.isian>
                         @php $dipilih = $daftarRuang->firstWhere('id', $ruang); @endphp
                         @if($dipilih?->kapasitas && $dipilih->kapasitas < $k->jumlah_rencana)<p class="text-[13px] text-amber-900">Rombongan melebihi kapasitas ruang ini.</p>@endif
@@ -220,6 +220,7 @@
                             @if($lihatIsi)@if($c->telepon)<dd class="text-slate-700">{{ $c->telepon }}</dd>@endif @if($c->email)<dd class="text-slate-700 break-all">{{ $c->email }}</dd>@endif @endif</div>
                     @endforeach
                     <div><dt class="text-slate-600">Rombongan</dt><dd class="font-medium text-slate-900">{{ $k->jumlah_rencana }} orang{{ $k->jumlah_hadir ? ', hadir '.$k->jumlah_hadir : '' }}</dd></div>
+                    @if($bisaKirimUlang)<div><x-form.button size="sm" variant="secondary" wire:click="kirimUlang" wire:confirm="Kirim ulang pesan terakhir ke tamu?" loading-target="kirimUlang">{{ $k->status === 'DIJADWALKAN' ? 'Kirim ulang undangan' : 'Kirim ulang pesan status' }}</x-form.button></div>@endif
                     @if($k->unitBidang)<div><dt class="text-slate-600">Bidang pembina</dt><dd class="font-medium text-slate-900">{{ $k->unitBidang->nama }}</dd></div>@endif
                     @if($k->pic->isNotEmpty())<div><dt class="text-slate-600">PIC</dt>@foreach($k->pic as $p)<dd class="font-medium text-slate-900">{{ $p->pengguna->nama_lengkap }}, {{ $p->unitKerja->nama }}</dd>@endforeach</div>@endif
                 </dl>

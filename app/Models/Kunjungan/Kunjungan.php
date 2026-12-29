@@ -114,6 +114,11 @@ class Kunjungan extends ModelDasar
             ->first();
     }
 
+    public function scopePerluTindakan(Builder $query, Pengguna $pengguna): Builder
+    {
+        return AksesKunjungan::perluTindakan($query, $pengguna);
+    }
+
     /**
      * Wajib dipakai di setiap query kunjungan pada panel.
      */

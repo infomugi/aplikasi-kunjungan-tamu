@@ -2,6 +2,7 @@
 
 namespace App\Support\Kunjungan;
 
+use App\Livewire\Backend\Kunjungan\TindakLanjutKelola;
 use App\Models\Core\Pengguna;
 use App\Models\Kunjungan\Penugasan;
 
@@ -34,6 +35,7 @@ final class MenuKunjungan
         return array_values(array_filter([
             $peran !== [] ? $buat('Daftar Kunjungan', 'admin.kunjungan', 'clipboard-list') : null,
             $punya(Penugasan::ADMIN_OPD, Penugasan::PIC_OPD) ? $buat('Disposisi Masuk', 'admin.disposisi', 'inbox') : null,
+            $punya(...TindakLanjutKelola::peran()) ? $buat('Tindak Lanjut', 'admin.tindak-lanjut', 'list-checks') : null,
             // Muat penuh: izin kamera ditentukan oleh header halaman ini.
             $punya(Penugasan::RESEPSIONIS) ? $buat('Check-in', 'admin.checkin', 'scan-line', true) : null,
             $punya(Penugasan::RESEPSIONIS) ? $buat('Tamu Tanpa Janji', 'admin.kunjungan.langsung', 'user-plus') : null,

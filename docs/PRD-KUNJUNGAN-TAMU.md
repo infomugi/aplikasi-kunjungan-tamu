@@ -151,7 +151,7 @@ Semua tabel memakai UUID, `dibuat_pada`, dan `diperbarui_pada`. Model mewarisi `
 | `kunjungan_otp` | `tujuan_hash`, `kode_hash`, `keperluan`, `percobaan`, `kedaluwarsa_pada`, `dipakai_pada` | 6 digit, 5 menit, maksimal 5 percobaan |
 | `kunjungan_penugasan` | `pengguna_id`, `unit_kerja_id`, `jabatan`, `peran`, `mulai`, `selesai`, `mewakili_id` | Riwayat jabatan dan pelaksana harian |
 | `kunjungan_disposisi` | `kunjungan_id`, `induk_id`, `pengirim_id`, `jabatan_pengirim`, `instruksi`, `sifat`, `batas_waktu`, `dikirim_pada` | `induk_id` membentuk rantai |
-| `kunjungan_disposisi_penerima` | `disposisi_id`, `unit_kerja_id`, `sebagai`, `status`, `dibaca_pada`, `alasan` | Tepat satu koordinator pada disposisi awal |
+| `kunjungan_disposisi_penerima` | `disposisi_id`, `unit_kerja_id`, `sebagai`, `status`, `dibaca_pada`, `ditanggapi_pada`, `alasan` | Tepat satu koordinator pada disposisi awal |
 | `kunjungan_pic` | `kunjungan_id`, `pengguna_id`, `unit_kerja_id` | Minimal satu dari OPD koordinator |
 | `kunjungan_jadwal` | `kunjungan_id`, `ruang_id`, `mulai`, `selesai`, `token_qr_hash`, `aktif` | Satu jadwal aktif per kunjungan |
 | `kunjungan_kehadiran` | `jadwal_id`, `masuk`, `keluar`, `petugas_id` | `jadwal_id` unik |
@@ -205,6 +205,7 @@ Aksi dikelompokkan per tahap dalam empat layanan, bukan satu kelas per aksi. Set
 | `/admin/kunjungan/langsung` | `KunjunganLangsung` | Resepsionis |
 | `/admin/kunjungan/{id}` | `KunjunganDetail` | Sesuai Policy |
 | `/admin/disposisi` | `DisposisiMasuk` | Admin OPD, PIC |
+| `/admin/tindak-lanjut` | `TindakLanjutKelola` | Verifikator, pimpinan, admin OPD, PIC |
 | `/admin/jadwal-ruang` | `JadwalRuang` | Verifikator, pimpinan |
 | `/admin/checkin` | `CheckIn` | Resepsionis |
 | `/admin/kunjungan/rekap` | `KunjunganRekap` | Verifikator, pimpinan |
@@ -303,6 +304,15 @@ Berita, iklan, video, marketing, dan bot WhatsApp tidak dibutuhkan alur kunjunga
 - Pengingat dikirim sekali per tahap. Eskalasi ke pemberi disposisi berlaku untuk tahap tanggapan OPD dan laporan.
 - Jadwal modul bawaan (berita, video, marketing) mati kecuali `JADWAL_CMS=true`.
 - Ekspor dibatasi 1.000 baris untuk PDF dan 20.000 baris untuk XLSX, dan tidak memuat data kontak.
+
+### Penyempurnaan setelah Tahap 3
+
+- **Antrean tugas:** daftar kunjungan dan dashboard menampilkan yang perlu ditindak petugas (`Kunjungan::perluTindakan()`), lengkap dengan batas waktunya. Scope ini selalu dipakai bersama `terlihatOleh()`.
+- **Tindak lanjut:** dipantau di satu halaman; yang melewati tenggat diingatkan sekali ke admin OPD dan PIC.
+- **Kirim ulang:** verifikator dapat mengirim ulang pesan status terakhir atau undangan ke tamu, maksimal tiga kali per jam.
+- **Ruang:** jam yang sudah terpakai tampil saat memilih ruang.
+- **Ketepatan tanggapan OPD:** tampil di rekap untuk mengukur target 90% pada Tahap 5. Disposisi yang masih dalam batas waktu atau ditarik sebelum ditanggapi tidak dinilai.
+- **Data contoh:** `php artisan kunjungan:contoh` membuat akun dan kunjungan contoh, hanya di lingkungan lokal.
 
 Persiapan server sebelum rilis:
 

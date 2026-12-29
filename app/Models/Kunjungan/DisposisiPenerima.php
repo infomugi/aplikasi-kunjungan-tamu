@@ -18,7 +18,7 @@ class DisposisiPenerima extends ModelDasar
     public const KOORDINATOR = 'koordinator';
     public const PENDUKUNG = 'pendukung';
 
-    protected $casts = ['dibaca_pada' => 'datetime'];
+    protected $casts = ['dibaca_pada' => 'datetime', 'ditanggapi_pada' => 'datetime'];
 
     public function disposisi(): BelongsTo
     {

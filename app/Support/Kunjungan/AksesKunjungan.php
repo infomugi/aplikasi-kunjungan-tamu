@@ -110,6 +110,55 @@ final class AksesKunjungan
         });
     }
 
+    /**
+     * Menyaring kunjungan yang menunggu tindakan pengguna ini. Dipakai bersama
+     * Kunjungan::terlihatOleh(), bukan sebagai penggantinya.
+     *
+     * @param  Builder<Kunjungan>  $query
+     * @return Builder<Kunjungan>
+     */
+    public static function perluTindakan(Builder $query, Pengguna $pengguna): Builder
+    {
+        $penugasan = self::penugasan($pengguna);
+        $punya = fn (string ...$peran): bool => $penugasan->whereIn('peran', $peran)->isNotEmpty();
+        $adminUnit = $penugasan->where('peran', Penugasan::ADMIN_OPD)->pluck('unit_kerja_id')->all();
+        $koordinatorMenerima = fn (?array $unit) => fn (Builder $d) => $d->whereNotNull('dikirim_pada')->whereNull('induk_id')
+            ->whereHas('penerima', fn (Builder $p) => $p->where('sebagai', DisposisiPenerima::KOORDINATOR)
+                ->where('status', DisposisiPenerima::DITERIMA)
+                ->when($unit !== null, fn (Builder $u) => $u->whereIn('unit_kerja_id', $unit)));
+
+        return $query->where(function (Builder $q) use ($pengguna, $punya, $adminUnit, $koordinatorMenerima): void {
+            $q->whereRaw('1 = 0');
+
+            if ($punya(Penugasan::VERIFIKATOR)) {
+                $q->orWhere('status', 'DIAJUKAN')
+                    ->orWhere(fn (Builder $s) => $s->where('status', 'DIDISPOSISI')->has('pic')->whereHas('disposisi', $koordinatorMenerima(null)));
+            }
+
+            if ($punya(Penugasan::PIMPINAN, Penugasan::STAF_PIMPINAN)) {
+                $q->orWhere('status', 'TERVERIFIKASI');
+            }
+
+            if ($adminUnit !== []) {
+                $q->orWhere(fn (Builder $s) => $s->where('status', 'DIDISPOSISI')->where(fn (Builder $a) => $a
+                    ->whereHas('disposisi', fn (Builder $d) => $d->whereNotNull('dikirim_pada')
+                        ->whereHas('penerima', fn (Builder $p) => $p->whereIn('unit_kerja_id', $adminUnit)->where('status', DisposisiPenerima::TERKIRIM)))
+                    ->orWhere(fn (Builder $t) => $t->doesntHave('pic')->whereHas('disposisi', $koordinatorMenerima($adminUnit)))));
+            }
+
+            if ($punya(Penugasan::PIC_OPD)) {
+                $q->orWhere(fn (Builder $s) => $s->where('status', 'MENUNGGU_LAPORAN')
+                    ->whereHas('pic', fn (Builder $p) => $p->where('pengguna_id', $pengguna->getKey())));
+            }
+
+            if ($punya(Penugasan::RESEPSIONIS)) {
+                $q->orWhere('status', 'BERLANGSUNG')
+                    ->orWhere(fn (Builder $s) => $s->where('status', 'DIJADWALKAN')->whereHas('jadwal', fn (Builder $j) => $j->where('aktif', true)
+                        ->where('mulai', '>=', today('Asia/Jakarta')->utc())->where('mulai', '<', today('Asia/Jakarta')->addDay()->utc())));
+            }
+        });
+    }
+
     private static function sedangImpersonasi(Pengguna $pengguna): bool
     {
         return auth()->id() === $pengguna->getKey() && session()->has('impersonator_id');

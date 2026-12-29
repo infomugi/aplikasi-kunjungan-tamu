@@ -4,6 +4,7 @@ namespace App\Services\Kunjungan;
 
 use App\Models\Core\PengaturanSitus;
 use App\Models\Kunjungan\HariLibur;
+use App\Models\Kunjungan\Kunjungan;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 
@@ -21,6 +22,9 @@ class KalenderKerja
         'laporan' => [3, 'Laporan hasil setelah kunjungan'],
     ];
 
+    /** Status yang punya batas waktu => nama batasnya. */
+    public const TAHAP = ['DIAJUKAN' => 'verifikasi', 'TERVERIFIKASI' => 'disposisi', 'DIDISPOSISI' => 'tanggapan', 'MENUNGGU_LAPORAN' => 'laporan'];
+
     /** @var array<string, bool>|null */
     private ?array $libur = null;
 
@@ -33,6 +37,15 @@ class KalenderKerja
     public function batas(string $nama): int
     {
         return max(0, (int) PengaturanSitus::ambil('kunjungan_batas_'.$nama, (string) self::BATAS[$nama][0]));
+    }
+
+    /** Akhir batas waktu tahap yang sedang berjalan; null bila tahapnya tanpa batas. */
+    public function tenggat(Kunjungan $kunjungan): ?CarbonImmutable
+    {
+        $batas = self::TAHAP[$kunjungan->status] ?? null;
+
+        return $batas === null || $kunjungan->status_sejak === null ? null
+            : $this->tambah($kunjungan->status_sejak, $this->batas($batas));
     }
 
     public function hariKerja(DateTimeInterface $waktu): bool

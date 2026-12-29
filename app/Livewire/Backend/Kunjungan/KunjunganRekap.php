@@ -45,6 +45,7 @@ class KunjunganRekap extends Component
             'total' => (int) $perStatus->sum(),
             'hadir' => $kueri ? (int) (clone $kueri)->sum('jumlah_hadir') : 0,
             'baris' => $kueri ? $rekap->baris((clone $kueri)->limit(50)) : [],
+            'ketepatan' => $kueri ? $rekap->ketepatan($kueri) : null,
             'daftarUnit' => UnitKerja::whereIn('jenis', ['bagian', 'opd', 'kecamatan'])->orderBy('nama')->get(['id', 'nama']),
             'tautan' => fn (string $format) => route('admin.kunjungan.rekap.unduh', ['format' => $format, ...array_filter($saring)]),
         ]);

@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Kunjungan\Disposisi;
 use App\Models\Kunjungan\Kunjungan;
+use App\Models\Kunjungan\Penugasan;
+use App\Models\Kunjungan\TindakLanjut;
 use App\Services\Kunjungan\KalenderKerja;
 use App\Services\Kunjungan\NotifikasiKunjungan;
 use App\Services\Kunjungan\PelaksanaKunjungan;
@@ -15,8 +17,6 @@ class KunjunganPengingat extends Command
 
     protected $description = 'Kirim pengingat dan eskalasi kunjungan yang melewati batas waktu';
 
-    private const TAHAP = ['DIAJUKAN' => 'verifikasi', 'TERVERIFIKASI' => 'disposisi', 'DIDISPOSISI' => 'tanggapan', 'MENUNGGU_LAPORAN' => 'laporan'];
-
     public function handle(KalenderKerja $kalender, NotifikasiKunjungan $notifikasi, PelaksanaKunjungan $pelaksana): int
     {
         if (! $kalender->hariKerja(now())) {
@@ -27,9 +27,9 @@ class KunjunganPengingat extends Command
 
         $jumlah = 0;
 
-        Kunjungan::whereIn('status', array_keys(self::TAHAP))->whereNotNull('status_sejak')
+        Kunjungan::whereIn('status', array_keys(KalenderKerja::TAHAP))->whereNotNull('status_sejak')
             ->lazyById(200)->each(function (Kunjungan $k) use ($kalender, $notifikasi, $pelaksana, &$jumlah): void {
-                $batas = $kalender->tambah($k->status_sejak, $kalender->batas(self::TAHAP[$k->status]));
+                $batas = $kalender->tenggat($k);
 
                 if ($batas->isFuture()) {
                     return;
@@ -51,6 +51,17 @@ class KunjunganPengingat extends Command
             });
 
         $this->info("{$jumlah} kunjungan melewati batas waktu.");
+
+        $terlewat = 0;
+        TindakLanjut::with('laporan.kunjungan.pic.pengguna')->where('status', TindakLanjut::TERBUKA)
+            ->whereDate('tenggat', '<', now(KalenderKerja::ZONA)->toDateString())
+            ->lazyById(200)->each(function (TindakLanjut $t) use ($notifikasi, $pelaksana, &$terlewat): void {
+                $k = $t->laporan->kunjungan;
+                $penerima = $pelaksana->bertugas(Penugasan::ADMIN_OPD, [$t->unit_kerja_id])->concat($k->pic->pluck('pengguna')->filter());
+                $notifikasi->pegawai($k, $penerima, 'tindak_lanjut', 'tl-'.substr($t->getKey(), -12));
+                $terlewat++;
+            });
+        $this->info("{$terlewat} tindak lanjut melewati tenggat.");
 
         return self::SUCCESS;
     }

@@ -86,7 +86,7 @@ class DisposisiService
             }
 
             $status = $terima ? DisposisiPenerima::DITERIMA : DisposisiPenerima::DIKEMBALIKAN;
-            $baris->update(['status' => $status, 'alasan' => $terima ? null : $alasan, 'dibaca_pada' => $baris->dibaca_pada ?? now()]);
+            $baris->update(['status' => $status, 'alasan' => $terima ? null : $alasan, 'dibaca_pada' => $baris->dibaca_pada ?? now(), 'ditanggapi_pada' => now()]);
             $this->audit->catat('tanggapi_disposisi', $baris, ['status' => DisposisiPenerima::TERKIRIM], ['status' => $status, 'alasan' => $alasan]);
 
             // Pengembalian oleh pendukung atau unit terusan tidak menahan kunjungan.

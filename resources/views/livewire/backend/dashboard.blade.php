@@ -40,7 +40,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-            <x-table.card title="Kunjungan Terbaru" class="lg:col-span-2">
+            <x-table.card title="Perlu Tindakan Anda" class="lg:col-span-2">
                 <x-table.table>
                     <x-table.thead>
                         <tr>
@@ -50,20 +50,21 @@
                         </tr>
                     </x-table.thead>
                     <x-table.tbody>
-                        @forelse($terbaru as $k)
+                        @forelse($antrean as $k)
                             <x-table.tr wire:key="kunjungan-{{ $k->id }}">
                                 <x-table.td>
                                     <a href="{{ route('admin.kunjungan.detail', $k->id) }}" wire:navigate class="text-[13px] font-semibold text-slate-900 hover:underline">{{ $k->instansi?->nama ?? 'Tamu perorangan' }}</a>
                                     <p class="text-[12px] text-slate-600 line-clamp-1">{{ $k->nomor }}, {{ $k->topik }}</p>
                                 </x-table.td>
-                                <x-table.td>{{ \App\Models\Kunjungan\Kunjungan::STATUS[$k->status] ?? $k->status }}</x-table.td>
+                                <x-table.td><x-kunjungan.status :status="$k->status" /><x-kunjungan.tenggat :tenggat="$kalender->tenggat($k)" class="mt-1" /></x-table.td>
                                 <x-table.td align="right"><span class="whitespace-nowrap">{{ $k->dibuat_pada->timezone('Asia/Jakarta')->locale('id')->isoFormat('D MMM, HH.mm') }}</span></x-table.td>
                             </x-table.tr>
                         @empty
-                            <x-table.empty colspan="3" icon="inbox" title="Belum ada kunjungan" description="Kunjungan yang menjadi tugas Anda akan muncul di sini." />
+                            <x-table.empty colspan="3" icon="inbox" title="Tidak ada yang menunggu" description="Kunjungan yang perlu Anda tindak lanjuti akan muncul di sini." />
                         @endforelse
                     </x-table.tbody>
                 </x-table.table>
+                <a href="{{ route('admin.kunjungan', $menunggu > 0 ? ['tugas' => 1] : []) }}" wire:navigate class="block px-5 py-3.5 border-t border-slate-100 text-[13px] font-semibold hover:underline {{ $tautan }}">{{ $menunggu > 0 ? 'Lihat semua tugas' : 'Lihat daftar kunjungan' }}</a>
             </x-table.card>
 
             <x-table.card title="Menurut Status">

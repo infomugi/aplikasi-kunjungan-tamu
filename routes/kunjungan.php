@@ -14,6 +14,7 @@ use App\Livewire\Backend\Kunjungan\Master\HariLiburKelola;
 use App\Livewire\Backend\Kunjungan\Master\PenugasanKelola;
 use App\Livewire\Backend\Kunjungan\Master\RuangKelola;
 use App\Livewire\Backend\Kunjungan\Master\UnitKerjaKelola;
+use App\Livewire\Backend\Kunjungan\TindakLanjutKelola;
 use App\Livewire\Frontend\Kunjungan\AjukanKunjungan;
 use App\Livewire\Frontend\Kunjungan\LacakKunjungan;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,7 @@ Route::prefix('admin')->middleware(['auth', 'dua-faktor'])->group(function () {
     Route::get('/kunjungan/rekap/unduh/{format}', RekapUnduhController::class)->whereIn('format', ['xlsx', 'pdf'])->name('admin.kunjungan.rekap.unduh');
     Route::get('/kunjungan/berkas/{berkas}', UnduhBerkasKunjunganController::class)->middleware('signed')->name('admin.kunjungan.berkas');
     Route::get('/disposisi', DisposisiMasuk::class)->name('admin.disposisi');
+    Route::get('/tindak-lanjut', TindakLanjutKelola::class)->name('admin.tindak-lanjut');
     Route::get('/jadwal-ruang', JadwalRuang::class)->name('admin.jadwal-ruang');
     Route::get('/checkin', CheckIn::class)->name('admin.checkin');
     Route::get('/kunjungan/{id}', KunjunganDetail::class)->whereUuid('id')->name('admin.kunjungan.detail');
