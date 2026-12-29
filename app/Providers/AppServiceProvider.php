@@ -25,6 +25,26 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        // Permintaan Livewire lanjutan ikut memeriksa ulang peran dan 2FA rutenya.
+        \Livewire\Livewire::addPersistentMiddleware([
+            \App\Http\Middleware\CekPeran::class,
+            \App\Http\Middleware\WajibDuaFaktor::class,
+        ]);
+
+        \Illuminate\Support\Facades\Gate::policy(\App\Models\Kunjungan\Kunjungan::class, \App\Policies\KunjunganPolicy::class);
+
+        \Illuminate\Auth\Notifications\ResetPassword::toMailUsing(function ($pengguna, string $token) {
+            return (new \Illuminate\Notifications\Messages\MailMessage)
+                ->subject('Buat kata sandi baru')
+                ->greeting('Halo '.$pengguna->nama_lengkap.',')
+                ->line('Kami menerima permintaan untuk mengganti kata sandi akun Anda.')
+                ->action('Buat Kata Sandi Baru', route('admin.reset-password', [
+                    'token' => $token, 'email' => $pengguna->getEmailForPasswordReset(),
+                ]))
+                ->line('Tautan berlaku 60 menit. Abaikan email ini bila Anda tidak memintanya.');
+        });
+
+        // Model kunjungan sengaja tidak didaftarkan di sini; auditnya memakai AuditKunjungan.
         $observer = \App\Observers\AktivitasObserver::class;
         
         \App\Models\Content\Berita::observe($observer);

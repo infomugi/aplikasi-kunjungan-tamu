@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/portal.js',
                 'resources/css/kantor.css',
                 'resources/js/kantor.js',
+                'resources/js/checkin.js',
             ],
             refresh: true,
         }),

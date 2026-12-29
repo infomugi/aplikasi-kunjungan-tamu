@@ -22,6 +22,8 @@ class AdminCmsRoutesTest extends TestCase
 
     public function test_register_page_renders_successfully(): void
     {
+        \App\Models\Core\PengaturanSitus::simpan('izinkan_registrasi', '1');
+
         $response = $this->get('/admin/daftar');
         $response->assertStatus(200);
         $response->assertSee('Daftar Akun Baru');
@@ -29,6 +31,8 @@ class AdminCmsRoutesTest extends TestCase
 
     public function test_user_registration_requires_admin_approval_to_login(): void
     {
+        \App\Models\Core\PengaturanSitus::simpan('izinkan_registrasi', '1');
+
         $regEmail = 'calon_admin_' . time() . '@kormibdg.id';
 
         \Livewire\Livewire::test(\App\Livewire\Backend\Auth\Daftar::class)

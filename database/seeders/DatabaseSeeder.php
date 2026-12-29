@@ -140,6 +140,9 @@ class DatabaseSeeder extends Seeder
         // 7. Modul Iklan: placement key default, pengaturan kelompok 'iklan', contoh nonaktif
         $this->call(IklanSeeder::class);
 
+        // Modul kunjungan: peran pegawai dan unit kerja puncak
+        $this->call(KunjunganSeeder::class);
+
         // 8. Sinkronisasi Menu Default
         Menu::sinkronkanDefault();
     }

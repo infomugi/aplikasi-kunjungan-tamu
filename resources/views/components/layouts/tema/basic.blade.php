@@ -389,7 +389,6 @@
                 @php
                     $user = auth()->user();
                     $isSuper = $user?->isSuperAdmin() ?? true;
-                    $isEditor = $isSuper || ($user?->isEditorBerita() ?? false);
                 @endphp
 
                 <!-- 1. UTAMA (Dashboard) -->
@@ -417,251 +416,33 @@
                     </div>
                 </div>
 
-                @if($isEditor)
-                <!-- 2. LAYANAN WARGA -->
-                <div x-show="$store.sidebar?.expanded && (!$store.sidebar?.menuSearch || 'layanan warga laporan kategori aduan citizen report'.includes($store.sidebar?.menuSearch.toLowerCase()))" class="px-3 pt-4 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50 flex items-center justify-between">
-                    <span>Layanan Warga</span>
+                @php $menuKunjungan = \App\Support\Kunjungan\MenuKunjungan::untuk(auth()->user()); @endphp
+                @if($menuKunjungan)
+                <!-- KUNJUNGAN TAMU -->
+                <div x-show="$store.sidebar?.expanded && (!$store.sidebar?.menuSearch || 'kunjungan tamu penugasan jabatan unit kerja opd bagian asisten'.includes($store.sidebar?.menuSearch.toLowerCase()))" class="px-3 pt-4 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50 flex items-center justify-between">
+                    <span>Kunjungan Tamu</span>
                     <span class="w-1.5 h-1.5 rounded-full bg-[#1F93FF]/50 shadow-xs shadow-[#1F93FF]"></span>
                 </div>
 
-                <!-- Laporan Warga -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'layanan laporan warga citizen report aduan'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.laporan') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs(['admin.laporan', 'admin.laporan.detail']) ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
+                @foreach($menuKunjungan as $m)
+                <!-- Menu kunjungan sesuai peran -->
+                <div class="relative group" x-show="!$store.sidebar?.menuSearch || {{ \Illuminate\Support\Js::from('kunjungan tamu '.mb_strtolower($m['label'])) }}.includes($store.sidebar?.menuSearch.toLowerCase())">
+                    <a href="{{ $m['url'] }}" @unless($m['penuh']) wire:navigate @endunless
+                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs($m['pattern']) ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
                         :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs(['admin.laporan', 'admin.laporan.detail']))
+                        @if(request()->routeIs($m['pattern']))
                             <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
                         @endif
                         <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="megaphone" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs(['admin.laporan', 'admin.laporan.detail']) ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
+                            <i data-lucide="{{ $m['icon'] }}" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs($m['pattern']) ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
                         </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Laporan Warga</span>
-                        @if($cmsJumlahLaporanBaru > 0)
-                            <span class="sr-only">, {{ $cmsJumlahLaporanBaru }} laporan baru belum ditindaklanjuti</span>
-                            <span x-show="$store.sidebar?.expanded" aria-hidden="true" title="{{ $cmsJumlahLaporanBaru }} laporan baru belum ditindaklanjuti"
-                                class="ml-auto inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-[#1F93FF] px-1.5 text-[10px] font-black leading-none text-white shadow-sm shadow-[#1F93FF]/40">
-                                {{ $cmsJumlahLaporanBaru > 99 ? '99+' : $cmsJumlahLaporanBaru }}
-                            </span>
-                            <span x-show="!$store.sidebar?.expanded" aria-hidden="true"
-                                class="absolute right-1 top-1 inline-flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#1F93FF] px-1 text-[8px] font-black leading-none text-white shadow-sm">
-                                {{ $cmsJumlahLaporanBaru > 99 ? '99+' : $cmsJumlahLaporanBaru }}
-                            </span>
-                        @endif
+                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">{{ $m['label'] }}</span>
                     </a>
                     <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Laporan Warga{{ $cmsJumlahLaporanBaru > 0 ? ' · ' . $cmsJumlahLaporanBaru . ' baru' : '' }}
+                        {{ $m['label'] }}
                     </div>
                 </div>
-
-                <!-- Kategori Laporan -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'kategori laporan jenis aduan klasifikasi'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.laporan.kategori') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.laporan.kategori') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.laporan.kategori'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="tag" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.laporan.kategori') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Kategori Laporan</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Kategori Laporan
-                    </div>
-                </div>
-
-                <!-- 3. KONTEN & MEDIA -->
-                <div x-show="$store.sidebar?.expanded && (!$store.sidebar?.menuSearch || 'konten media berita artikel galeri foto album dokumen unduhan download rekap laporan pdf'.includes($store.sidebar?.menuSearch.toLowerCase()))" class="px-3 pt-4 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50 flex items-center justify-between">
-                    <span>Konten & Media</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#1F93FF]/50 shadow-xs shadow-[#1F93FF]"></span>
-                </div>
-
-                <!-- Berita & Warta -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'berita artikel warta publikasi liputan'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.berita') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs(['admin.berita', 'admin.berita.import', 'admin.berita.tambah', 'admin.berita.edit', 'admin.berita.upload-foto-konten']) ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs(['admin.berita', 'admin.berita.import', 'admin.berita.tambah', 'admin.berita.edit', 'admin.berita.upload-foto-konten']))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="newspaper" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs(['admin.berita', 'admin.berita.import', 'admin.berita.tambah', 'admin.berita.edit', 'admin.berita.upload-foto-konten']) ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Berita & Warta</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Berita & Warta
-                    </div>
-                </div>
-
-                <!-- Integrasi Berita -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'integrasi berita api rss sinkron sumber eksternal'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.berita.integrasi') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.berita.integrasi*') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.berita.integrasi*'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="plug" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.berita.integrasi*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Integrasi Berita</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Integrasi Berita
-                    </div>
-                </div>
-
-                <!-- Rekap Laporan Berita -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'rekap laporan pdf unduh cetak arsip'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.berita.rekap') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.berita.rekap*') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.berita.rekap*'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="file-text" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.berita.rekap*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Rekap Laporan Berita</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Rekap Laporan Berita
-                    </div>
-                </div>
-
-                <!-- Broadcast WhatsApp -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'broadcast whatsapp wa siaran pesan'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.berita.broadcast') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.berita.broadcast*') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.berita.broadcast*'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="message-circle" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.berita.broadcast*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Broadcast WhatsApp</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Broadcast WhatsApp
-                    </div>
-                </div>
-
-                <!-- Galeri Foto -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'galeri foto album gambar visual'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.galeri') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.galeri*') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.galeri*'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="image" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.galeri*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Galeri Foto</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Galeri Foto
-                    </div>
-                </div>
-
-                <!-- Dokumen Unduhan -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'unduhan dokumen berkas file download regulasi'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.unduhan') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.unduhan*') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.unduhan*'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="file-down" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.unduhan*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Dokumen Unduhan</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Dokumen Unduhan
-                    </div>
-                </div>
-
-                <!-- Sumber Video -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'video youtube tiktok sumber sinkron shorts'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.video') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.video*') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.video*'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="youtube" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.video*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Sumber Video</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Sumber Video
-                    </div>
-                </div>
-
-                <!-- Data Iklan -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'iklan banner adsense slot monetisasi statistik klik impresi'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.iklan') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.iklan') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.iklan'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="megaphone" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.iklan*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Data Iklan</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Data Iklan
-                    </div>
-                </div>
-
-                <!-- Slot & Pengaturan Iklan -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'slot iklan penempatan AdSense layout grid pengaturan cache'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.iklan.slot') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.iklan.slot') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.iklan.slot'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="layout-grid" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.iklan*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Slot & Pengaturan Iklan</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Slot & Pengaturan Iklan
-                    </div>
-                </div>
-
-                <!-- 4. MASTER DATA -->
-                <div x-show="$store.sidebar?.expanded && (!$store.sidebar?.menuSearch || 'master data kategori referensi tags topik'.includes($store.sidebar?.menuSearch.toLowerCase()))" class="px-3 pt-4 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50 flex items-center justify-between">
-                    <span>Master Data</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#1F93FF]/50 shadow-xs shadow-[#1F93FF]"></span>
-                </div>
-
-                <!-- Master Kategori -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'master kategori tags topik jenis'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.kategori') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.kategori*') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.kategori*'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="tags" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.kategori*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Master Kategori</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Master Kategori
-                    </div>
-                </div>
+                @endforeach
                 @endif
 
                 @if($isSuper)
@@ -707,28 +488,10 @@
                     </div>
                 </div>
 
-                <!-- 6. PENGATURAN CMS -->
-                <div x-show="$store.sidebar?.expanded && (!$store.sidebar?.menuSearch || 'konfigurasi sistem navigasi menu tautan link pengaturan setting website'.includes($store.sidebar?.menuSearch.toLowerCase()))" class="px-3 pt-4 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50 flex items-center justify-between">
-                    <span>Pengaturan CMS</span>
+                <!-- 6. PENGATURAN -->
+                <div x-show="$store.sidebar?.expanded && (!$store.sidebar?.menuSearch || 'konfigurasi sistem pengaturan setting website'.includes($store.sidebar?.menuSearch.toLowerCase()))" class="px-3 pt-4 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50 flex items-center justify-between">
+                    <span>Pengaturan</span>
                     <span class="w-1.5 h-1.5 rounded-full bg-[#1F93FF]/50 shadow-xs shadow-[#1F93FF]"></span>
-                </div>
-
-                <!-- Struktur Navigasi -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'menu navigasi link tautan header footer struktur'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.menu') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.menu*') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.menu*'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="menu" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.menu*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Struktur Navigasi</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Struktur Navigasi
-                    </div>
                 </div>
 
                 <!-- Konfigurasi Situs -->
@@ -750,54 +513,6 @@
                 </div>
 
                 @endif
-
-                <!-- PEMANTAUAN -->
-                <div x-show="$store.sidebar?.expanded && (!$store.sidebar?.menuSearch || 'pemantauan kantor agent 3d isometrik monitor qoder'.includes($store.sidebar?.menuSearch.toLowerCase()))" class="px-3 pt-4 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50 flex items-center justify-between">
-                    <span>Pemantauan</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#1F93FF]/50 shadow-xs shadow-[#1F93FF]"></span>
-                </div>
-
-                <!-- Kantor Agent 3D -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'kantor agent 3d isometrik monitor qoder denah meja telemetri simulasi'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.kantor-agent') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.kantor-agent*') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.kantor-agent*'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="building-2" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.kantor-agent*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Kantor Agent 3D</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Kantor Agent 3D
-                    </div>
-                </div>
-
-                <!-- REFERENSI -->
-                <div x-show="$store.sidebar?.expanded && (!$store.sidebar?.menuSearch || 'referensi dokumentasi api integrasi developer'.includes($store.sidebar?.menuSearch.toLowerCase()))" class="px-3 pt-4 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50 flex items-center justify-between">
-                    <span>Referensi</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#1F93FF]/50 shadow-xs shadow-[#1F93FF]"></span>
-                </div>
-
-                <!-- Dokumentasi API -->
-                <div class="relative group" x-show="!$store.sidebar?.menuSearch || 'dokumentasi api postman endpoint rss curl integrasi developer'.includes($store.sidebar?.menuSearch.toLowerCase())">
-                    <a href="{{ route('admin.dokumentasi-api') }}" wire:navigate
-                        class="flex items-center rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 relative overflow-hidden {{ request()->routeIs('admin.dokumentasi-api*') ? 'bg-gradient-to-r from-[#0049B8] via-[#005CE6] to-[#1F93FF] text-white font-extrabold shadow-lg shadow-[#0049B8]/40 border border-white/25 ring-1 ring-white/20' : 'text-blue-100/80 hover:text-white hover:bg-white/[0.08] hover:border-white/10 border border-transparent' }}"
-                        :class="$store.sidebar?.expanded ? 'px-3 py-2.5 gap-3' : 'w-11 h-11 justify-center mx-auto'">
-                        @if(request()->routeIs('admin.dokumentasi-api*'))
-                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-white rounded-r-md shadow-md"></div>
-                        @endif
-                        <div class="w-5 h-5 flex items-center justify-center shrink-0">
-                            <i data-lucide="code-2" class="w-4.5 h-4.5 transition-transform duration-200 group-hover:scale-110 {{ request()->routeIs('admin.dokumentasi-api*') ? 'text-white drop-shadow' : 'text-[#85CEFF] group-hover:text-white' }}"></i>
-                        </div>
-                        <span x-show="$store.sidebar?.expanded" class="truncate whitespace-nowrap">Dokumentasi API</span>
-                    </a>
-                    <div x-show="!$store.sidebar?.expanded" class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold whitespace-nowrap shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-                        Dokumentasi API
-                    </div>
-                </div>
 
                 <!-- 7. AKUN -->
                 <div x-show="$store.sidebar?.expanded && (!$store.sidebar?.menuSearch || 'akun profil saya pribadi pengaturan'.includes($store.sidebar?.menuSearch.toLowerCase()))" class="px-3 pt-4 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50 flex items-center justify-between">
@@ -902,53 +617,13 @@
                 <i data-lucide="layout-dashboard" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Dashboard
             </a>
 
-            @if($isEditor)
-            <div class="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50">Layanan Warga</div>
-            <a href="{{ route('admin.laporan') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs(['admin.laporan', 'admin.laporan.detail']) ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="megaphone" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i>
-                <span>Laporan Warga</span>
-                @if($cmsJumlahLaporanBaru > 0)
-                    <span class="sr-only">, {{ $cmsJumlahLaporanBaru }} laporan baru belum ditindaklanjuti</span>
-                    <span aria-hidden="true" title="{{ $cmsJumlahLaporanBaru }} laporan baru belum ditindaklanjuti"
-                        class="ml-auto inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#1F93FF] px-1.5 text-[10px] font-black leading-none text-white">
-                        {{ $cmsJumlahLaporanBaru > 99 ? '99+' : $cmsJumlahLaporanBaru }}
-                    </span>
-                @endif
+            @if($menuKunjungan)
+            <div class="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50">Kunjungan Tamu</div>
+            @foreach($menuKunjungan as $m)
+            <a href="{{ $m['url'] }}" @unless($m['penuh']) wire:navigate @endunless @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs($m['pattern']) ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
+                <i data-lucide="{{ $m['icon'] }}" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> {{ $m['label'] }}
             </a>
-            <a href="{{ route('admin.laporan.kategori') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.laporan.kategori') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="tag" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Kategori Laporan
-            </a>
-
-            <div class="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50">Konten & Media</div>
-            <a href="{{ route('admin.berita') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs(['admin.berita', 'admin.berita.import', 'admin.berita.tambah', 'admin.berita.edit', 'admin.berita.upload-foto-konten']) ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="newspaper" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Berita & Warta
-            </a>
-            <a href="{{ route('admin.berita.integrasi') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.berita.integrasi*') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="plug" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Integrasi Berita
-            </a>
-            <a href="{{ route('admin.berita.rekap') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.berita.rekap*') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="file-text" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Rekap Laporan Berita
-            </a>
-            <a href="{{ route('admin.berita.broadcast') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.berita.broadcast*') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="message-circle" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Broadcast WhatsApp
-            </a>
-            <a href="{{ route('admin.galeri') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.galeri*') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="image" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Galeri Foto
-            </a>
-            <a href="{{ route('admin.unduhan') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.unduhan*') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="file-down" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Dokumen Unduhan
-            </a>
-            <a href="{{ route('admin.iklan') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.iklan') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="megaphone" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Data Iklan
-            </a>
-            <a href="{{ route('admin.iklan.slot') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.iklan.slot') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="layout-grid" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Slot & Pengaturan Iklan
-            </a>
-
-            <div class="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50">Master Data</div>
-            <a href="{{ route('admin.kategori') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.kategori*') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="tags" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Master Kategori
-            </a>
+            @endforeach
             @endif
 
             @if($isSuper)
@@ -960,24 +635,11 @@
                 <i data-lucide="shield-check" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Peran & Hak Akses
             </a>
 
-            <div class="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50">Pengaturan CMS</div>
-            <a href="{{ route('admin.menu') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.menu*') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="menu" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Struktur Navigasi
-            </a>
+            <div class="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50">Pengaturan</div>
             <a href="{{ route('admin.pengaturan') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.pengaturan*') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
                 <i data-lucide="sliders-horizontal" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Konfigurasi Situs
             </a>
             @endif
-
-            <div class="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50">Pemantauan</div>
-            <a href="{{ route('admin.kantor-agent') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.kantor-agent*') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="building-2" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Kantor Agent 3D
-            </a>
-
-            <div class="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50">Referensi</div>
-            <a href="{{ route('admin.dokumentasi-api') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.dokumentasi-api*') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
-                <i data-lucide="code-2" class="w-4 h-4 {{ $warnaAktif['sidebar_text_sub'] }}"></i> Dokumentasi API
-            </a>
 
             <div class="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-wider text-blue-200/50">Akun</div>
             <a href="{{ route('admin.profil') }}" wire:navigate @click="$store.sidebar.mobileOpen = false" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs {{ request()->routeIs('admin.profil*') ? 'admin-active-menu text-white font-extrabold shadow-md' : 'text-blue-100 hover:bg-white/10' }}">
@@ -999,17 +661,15 @@
                     <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5" style="{{ request()->routeIs('admin.dashboard') ? 'color: var(--cms-primary);' : '' }}"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="{{ route('admin.berita') }}" wire:navigate class="flex flex-col items-center justify-center flex-1 py-1 font-bold text-[10px] {{ request()->routeIs(['admin.berita', 'admin.berita.import', 'admin.berita.tambah', 'admin.berita.edit', 'admin.berita.upload-foto-konten', 'admin.berita.rekap*', 'admin.berita.integrasi']) ? 'font-black' : 'text-zinc-500' }}" style="{{ request()->routeIs(['admin.berita', 'admin.berita.import', 'admin.berita.tambah', 'admin.berita.edit', 'admin.berita.upload-foto-konten', 'admin.berita.rekap*', 'admin.berita.integrasi']) ? 'color: var(--cms-primary);' : '' }}">
-                    <i data-lucide="newspaper" class="w-5 h-5 mb-0.5" style="{{ request()->routeIs(['admin.berita', 'admin.berita.import', 'admin.berita.tambah', 'admin.berita.edit', 'admin.berita.upload-foto-konten', 'admin.berita.rekap*', 'admin.berita.integrasi']) ? 'color: var(--cms-primary);' : '' }}"></i>
-                    <span>Berita</span>
+                @foreach(array_slice($menuKunjungan, 0, 3) as $m)
+                <a href="{{ $m['url'] }}" @unless($m['penuh']) wire:navigate @endunless class="flex flex-col items-center justify-center flex-1 py-1 font-bold text-[10px] {{ request()->routeIs($m['pattern']) ? 'font-black' : 'text-zinc-500' }}" style="{{ request()->routeIs($m['pattern']) ? 'color: var(--cms-primary);' : '' }}">
+                    <i data-lucide="{{ $m['icon'] }}" class="w-5 h-5 mb-0.5" style="{{ request()->routeIs($m['pattern']) ? 'color: var(--cms-primary);' : '' }}"></i>
+                    <span class="text-center leading-tight">{{ $m['label'] }}</span>
                 </a>
-                <a href="{{ route('admin.galeri') }}" wire:navigate class="flex flex-col items-center justify-center flex-1 py-1 font-bold text-[10px] {{ request()->routeIs('admin.galeri*') ? 'font-black' : 'text-zinc-500' }}" style="{{ request()->routeIs('admin.galeri*') ? 'color: var(--cms-primary);' : '' }}">
-                    <i data-lucide="image" class="w-5 h-5 mb-0.5" style="{{ request()->routeIs('admin.galeri*') ? 'color: var(--cms-primary);' : '' }}"></i>
-                    <span>Galeri</span>
-                </a>
-                <a href="{{ route('admin.pengaturan') }}" wire:navigate class="flex flex-col items-center justify-center flex-1 py-1 font-bold text-[10px] {{ request()->routeIs('admin.pengaturan*') ? 'font-black' : 'text-zinc-500' }}" style="{{ request()->routeIs('admin.pengaturan*') ? 'color: var(--cms-primary);' : '' }}">
-                    <i data-lucide="settings" class="w-5 h-5 mb-0.5" style="{{ request()->routeIs('admin.pengaturan*') ? 'color: var(--cms-primary);' : '' }}"></i>
-                    <span>Pengaturan</span>
+                @endforeach
+                <a href="{{ route('admin.profil') }}" wire:navigate class="flex flex-col items-center justify-center flex-1 py-1 font-bold text-[10px] {{ request()->routeIs('admin.profil*') ? 'font-black' : 'text-zinc-500' }}" style="{{ request()->routeIs('admin.profil*') ? 'color: var(--cms-primary);' : '' }}">
+                    <i data-lucide="user-round" class="w-5 h-5 mb-0.5" style="{{ request()->routeIs('admin.profil*') ? 'color: var(--cms-primary);' : '' }}"></i>
+                    <span>Profil</span>
                 </a>
             </div>
         </nav>

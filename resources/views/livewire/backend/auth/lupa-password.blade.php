@@ -142,8 +142,8 @@
                     </div>
                     <h2 class="{{ $hp ? 'text-xl sm:text-2xl font-semibold text-hpanel-text tracking-tight' : 'text-xl sm:text-2xl font-black text-slate-900 tracking-tight' }}">Lupa Kata Sandi</h2>
                     <p class="{{ $hp ? 'text-[12.5px] text-gray-500 mt-1' : 'text-xs sm:text-sm text-slate-500 font-medium mt-1' }}">
-                        @if(!$isEmailVerified)
-                            Masukkan alamat email terdaftar Anda untuk verifikasi.
+                        @if($token === '')
+                            Masukkan alamat email terdaftar Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.
                         @else
                             Buat kata sandi baru untuk akun <strong class="{{ $hp ? 'text-hpanel-text font-semibold' : 'text-slate-800' }}">{{ $email }}</strong>.
                         @endif
@@ -182,9 +182,9 @@
                     $hpInput = fn ($field, $pr = 'pr-3') => 'w-full h-10 pl-10 ' . $pr . ' bg-white border ' . ($errors->has($field) ? 'border-hpanel-red/40 ring-2 ring-hpanel-red/10' : 'border-gray-200 focus:border-hpanel-purple focus:ring-2 focus:ring-hpanel-purple/15') . ' rounded-lg text-[13.5px] text-hpanel-text placeholder:text-gray-400 focus:outline-none transition-all font-normal';
                 @endphp
 
-                @if (!$isEmailVerified)
-                    <!-- STEP 1: VERIFY EMAIL -->
-                    <form wire:submit="checkEmail" class="space-y-4">
+                @if ($token === '')
+                    <!-- MINTA TAUTAN RESET -->
+                    <form wire:submit="kirimTautan" class="space-y-4">
                         <!-- Email Field -->
                         <div class="space-y-1.5">
                             <label for="email" class="{{ $hp ? 'block text-[12.5px] font-medium text-gray-600' : 'block text-xs sm:text-sm font-bold text-slate-700' }}">
@@ -199,7 +199,7 @@
                                     id="email"
                                     name="email"
                                     wire:model="email" 
-                                    placeholder="nama@kormibdg.id" 
+                                    placeholder="nama@domain.com" 
                                     required
                                     autocomplete="email"
                                     class="{{ $hp ? $hpInput('email') : 'w-full h-11 sm:h-12 pl-10 pr-4 bg-slate-50/70 hover:bg-slate-50 focus:bg-white border ' . ($errors->has('email') ? 'border-rose-400 ring-2 ring-rose-400/20' : 'border-slate-200 focus:border-[#0049B8] focus:ring-4 focus:ring-[#0049B8]/10') . ' rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all' }}"
@@ -216,25 +216,25 @@
                         <!-- Submit Button -->
                         <button 
                             type="submit" 
-                            wire:target="checkEmail"
+                            wire:target="kirimTautan"
                             wire:loading.attr="disabled"
                             class="{{ $hp ? 'w-full h-11 rounded-lg bg-hpanel-purple hover:bg-hpanel-purpleHover text-white font-semibold text-[13.5px] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer mt-2' : 'w-full h-11 sm:h-12 rounded-xl sm:rounded-2xl bg-[#0049B8] hover:bg-[#003580] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-[#0049B8]/25 hover:shadow-[#0049B8]/40 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer mt-2' }}"
                         >
-                            <span wire:loading.remove wire:target="checkEmail" class="flex items-center gap-2">
-                                <span>Periksa Akun</span>
+                            <span wire:loading.remove wire:target="kirimTautan" class="flex items-center gap-2">
+                                <span>Kirim Tautan</span>
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </span>
-                            <span wire:loading.flex wire:target="checkEmail" class="items-center justify-center gap-2">
+                            <span wire:loading.flex wire:target="kirimTautan" class="items-center justify-center gap-2">
                                 <svg class="animate-spin-custom w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
-                                <span>Memeriksa Email...</span>
+                                <span>Mengirim...</span>
                             </span>
                         </button>
                     </form>
                 @else
-                    <!-- STEP 2: SET NEW PASSWORD -->
+                    <!-- SANDI BARU (DARI TAUTAN BERTOKEN) -->
                     <form wire:submit="resetPassword" class="space-y-4">
                         <!-- Password Field -->
                         <div class="space-y-1.5">
@@ -250,7 +250,7 @@
                                     id="kata_sandi_baru"
                                     name="kata_sandi_baru"
                                     wire:model="kata_sandi_baru" 
-                                    placeholder="Min. 6 karakter" 
+                                    placeholder="Min. 8 karakter" 
                                     required
                                     autocomplete="new-password"
                                     class="{{ $hp ? $hpInput('kata_sandi_baru', 'pr-9') : 'w-full h-11 sm:h-12 pl-10 pr-10 bg-slate-50/70 hover:bg-slate-50 focus:bg-white border ' . ($errors->has('kata_sandi_baru') ? 'border-rose-400 ring-2 ring-rose-400/20' : 'border-slate-200 focus:border-[#0049B8] focus:ring-4 focus:ring-[#0049B8]/10') . ' rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all' }}"
@@ -303,15 +303,6 @@
                             @enderror
                         </div>
 
-                        <div class="flex items-center justify-between pt-1">
-                            <button 
-                                type="button" 
-                                wire:click="resetState" 
-                                class="{{ $hp ? 'text-[12px] font-medium text-gray-500 hover:text-hpanel-purple transition-colors' : 'text-xs font-bold text-slate-500 hover:text-rose-600 transition-colors' }}"
-                            >
-                                Ganti Email
-                            </button>
-                        </div>
 
                         <!-- Submit Button -->
                         <button 

@@ -38,6 +38,16 @@ return [
             'report' => false,
         ],
 
+        // Berkas tamu: tanpa URL dan tanpa 'serve'. Unduhan hanya lewat
+        // UnduhBerkasKunjunganController (Policy, tautan 5 menit, audit).
+        'kunjungan' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/berkas-kunjungan'),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

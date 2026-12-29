@@ -33,6 +33,9 @@
             ['label' => 'Kantor Agent 3D', 'url' => route('admin.kantor-agent'), 'keywords' => 'kantor agent 3d isometrik monitor qoder denah meja telemetri simulasi'],
             ['label' => 'Dokumentasi API', 'url' => route('admin.dokumentasi-api'), 'keywords' => 'dokumentasi api postman endpoint rss curl integrasi'],
         ];
+        foreach (\App\Support\Kunjungan\MenuKunjungan::untuk($navUser) as $m) {
+            $menuCepat[] = ['label' => $m['label'], 'url' => $m['url'], 'keywords' => 'kunjungan tamu '.mb_strtolower($m['label'])];
+        }
         if ($isEditor) {
             $menuCepat = array_merge($menuCepat, [
                 ['label' => 'Laporan Warga', 'url' => route('admin.laporan'), 'keywords' => 'laporan warga aduan citizen report'],

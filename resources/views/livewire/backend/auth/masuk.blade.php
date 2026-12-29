@@ -14,7 +14,7 @@
         $cmsFaviconUrl = \App\Support\SeoSitus::faviconAsetUrl();
         $cmsHeroJudul = \App\Models\Core\PengaturanSitus::ambil('hero_judul', 'Satu fondasi untuk mengelola konten dan ekosistem digital');
         $cmsHeroDeskripsi = \App\Models\Core\PengaturanSitus::ambil('hero_deskripsi', 'Akses panel kontrol terpadu untuk pengelolaan portal informasi publik, analitik, dan administrasi peran.');
-        $izinkanRegistrasi = filter_var(\App\Models\Core\PengaturanSitus::ambil('izinkan_registrasi', '1'), FILTER_VALIDATE_BOOLEAN);
+        $izinkanRegistrasi = filter_var(\App\Models\Core\PengaturanSitus::ambil('izinkan_registrasi', '0'), FILTER_VALIDATE_BOOLEAN);
     @endphp
 
     <!-- LEFT PANEL: LUXURY BRANDING & STATS -->

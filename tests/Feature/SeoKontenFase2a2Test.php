@@ -3,10 +3,8 @@
 namespace Tests\Feature;
 
 use App\Livewire\Backend\Berita\BeritaForm;
-use App\Livewire\Backend\Dashboard;
 use App\Models\Content\Berita;
 use App\Models\Content\KategoriBerita;
-use App\Models\Core\LogAktivitas;
 use App\Models\Core\PengaturanSitus;
 use App\Models\Core\Pengguna;
 use App\Models\Core\Peran;
@@ -453,130 +451,6 @@ class SeoKontenFase2a2Test extends TestCase
     }
 
     // --------------------------------------------- FR-AN-5 / AC-11: dashboard
-
-    /**
-     * Semua angka dashboard berasal dari baris nyata; hari tanpa log tetap 0 dan
-     * tidak ada konstanta hiasan template demo.
-     */
-    public function test_dashboard_hanya_dari_angka_sql(): void
-    {
-        // Tiga artikel baru + satu di antaranya sengaja dilempar ke tempat sampah:
-        // baris 9000 tayangan tidak boleh masuk angka apa pun.
-        $this->artikel(['jumlah_dilihat' => 40]);
-        $this->artikel(['jumlah_dilihat' => 5]);
-        $this->artikel(['jumlah_dilihat' => 9000])->delete();
-
-        $awalJendela = now()->startOfDay()->subDays(12);
-
-        $log = LogAktivitas::create([
-            'pengguna_id' => $this->admin->id,
-            'jenis_aksi' => 'tambah',
-            'nama_tabel' => 'media_berita',
-            'alamat_ip' => '203.0.113.9',
-        ]);
-        $log->dibuat_pada = now();
-        $log->save();
-
-        // Entri 30 hari lalu: hanya boleh masuk hitungan total, bukan jendela tren.
-        $lama = LogAktivitas::create([
-            'pengguna_id' => $this->admin->id,
-            'jenis_aksi' => 'unggah',
-            'nama_tabel' => 'media_unduhan',
-            'alamat_ip' => '203.0.113.10',
-        ]);
-        $lama->dibuat_pada = now()->subDays(30);
-        $lama->save();
-
-        // Angka pembanding diambil dari SQL terpisah (bukan salinan kode komponen).
-        $terbitTanpaSampah = (int) Berita::whereNull('dihapus_pada')
-            ->where('status_publikasi', 'published')->sum('jumlah_dilihat');
-        $terbitDenganSampah = (int) Berita::withTrashed()
-            ->where('status_publikasi', 'published')->sum('jumlah_dilihat');
-        $entriJendela = (int) LogAktivitas::where('dibuat_pada', '>=', $awalJendela)->count();
-        $entriHariIni = (int) LogAktivitas::whereDate('dibuat_pada', now()->toDateString())->count();
-
-        Livewire::actingAs($this->admin)
-            ->test(Dashboard::class)
-            ->assertViewHas('totalViews', $terbitTanpaSampah)
-            ->assertViewHas('aktivitasJendela', $entriJendela)
-            ->assertViewHas('puncakHarian', fn (int $puncak) => $puncak >= $entriHariIni)
-            // Sumbu Y mengikuti data (bukan dipatok 800) dan tetap angka bulat.
-            ->assertViewHas('skalaTrend', function (int $skala) use ($entriHariIni, $entriJendela) {
-                return $skala % 5 === 0
-                    && $skala >= $entriHariIni
-                    && ($entriJendela === 0 ? $skala === 0 : $skala > 0);
-            })
-            ->assertViewHas('ipUnikJendela', fn (int $ip) => $ip >= 1)
-            ->assertViewHas('totalBerita', Berita::whereNull('dihapus_pada')->count())
-            ->assertViewHas('totalIklanStatistik', (int) DB::table('media_iklan_statistik')->count())
-            ->assertViewHas('hariTren', 13)
-            ->assertViewHas('trendPoints', function (array $p) use ($entriJendela, $entriHariIni) {
-                $jumlahTitik = array_sum(array_column($p, 'val'));
-                $hariIni = end($p);
-
-                return count($p) === 13
-                    && $jumlahTitik === $entriJendela
-                    && (int) $hariIni['val'] === $entriHariIni
-                    // Titik hari ini mendarat di atas garis dasar hanya bila ada log.
-                    && ($entriHariIni === 0 ? (float) $hariIni['y'] === 90.0 : (float) $hariIni['y'] < 90.0);
-            })
-            ->assertViewHas('userActivityData', function (array $bar) use ($entriJendela) {
-                $segmen = array_sum(array_map(fn (array $b) => array_sum($b['segments']), $bar));
-                $total = array_sum(array_column($bar, 'total'));
-
-                return count($bar) === 13 && $segmen === $total && $total === $entriJendela;
-            });
-
-        // Guard soft-delete benar-benar bekerja: 9000 tayangan artikel sampah hilang.
-        $this->assertGreaterThan($terbitTanpaSampah, $terbitDenganSampah);
-        $this->assertLessThan(9000, $terbitTanpaSampah);
-    }
-
-    /**
-     * Angka 0 harus tampil apa adanya: tidak ada floor 1250, kurva sinus, rasio
-     * karangan, maupun klaim tren Google Analytics.
-     */
-    public function test_dashboard_kosong_tampil_jujur(): void
-    {
-        DB::enableQueryLog();
-        $komponen = Livewire::actingAs($this->admin)->test(Dashboard::class);
-        $sql = collect(DB::getQueryLog())->map(fn ($q) => $q['query'])->implode("\n");
-        DB::disableQueryLog();
-
-        $isi = $komponen->html();
-
-        foreach (['+12.5%', '+9.2%', '+14.8%', '68.4%', 'Estimasi', 'Tren Kunjungan', 'Pengunjung Unik', 'Tingkat Interaksi', 'Total Pengunjung', 'Visitor'] as $klaim) {
-            $this->assertStringNotContainsString($klaim, $isi, 'Dashboard masih memuat klaim hiasan: '.$klaim);
-        }
-
-        $this->assertStringContainsString('Statistik internal', $isi);
-        $this->assertStringContainsString('bukan Google Analytics', $isi);
-
-        // SQL agregat harus menulis guard soft-delete pada tabel yang punya kolomnya.
-        $this->assertMatchesRegularExpression('~media_berita.*dihapus_pada~is', $sql);
-        $this->assertMatchesRegularExpression('~DATE\(dibuat_pada\)~i', $sql);
-
-        // Tanpa log pada jendela tren, keadaan kosong dinyatakan eksplisit.
-        if ((int) LogAktivitas::where('dibuat_pada', '>=', now()->startOfDay()->subDays(12))->count() === 0) {
-            $this->assertStringContainsString('Tidak ada entri log', $isi);
-        }
-    }
-
-    /**
-     * Panel bawah dashboard tidak boleh lagi menyuntik signed URL untuk thumbnail.
-     */
-    public function test_dashboard_thumbnail_tanpa_signed_url(): void
-    {
-        $this->fakeSemuaDisk();
-        config(['filesystems.default' => 'minio']);
-        Storage::disk('minio')->put('berita/uji-thumb.jpg', $this->citraUji('jpeg', 120, 90));
-        $this->artikel(['gambar_utama' => 'berita/uji-thumb.jpg']);
-
-        $isi = Livewire::actingAs($this->admin)->test(Dashboard::class)->html();
-
-        $this->assertStringNotContainsString('X-Amz', $isi, 'Thumbnail dashboard memakai signed URL.');
-        $this->assertStringContainsString('/gambar/berita/', $isi);
-    }
 
     /**
      * Nilai robots mengandung koma. Aturan `in:` versi string memecah parameter

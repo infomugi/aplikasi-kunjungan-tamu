@@ -3,6 +3,7 @@
 use App\Http\Middleware\CekPeran;
 use App\Http\Middleware\CekStatusFrontend;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\WajibDuaFaktor;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,14 +17,24 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->trustProxies(at: '*');
+        // Proxy tepercaya diatur di config/trustedproxy.php (TRUSTED_PROXIES).
         $middleware->append(SecurityHeaders::class);
         $middleware->alias([
             'peran' => CekPeran::class,
+            'dua-faktor' => WajibDuaFaktor::class,
             'frontend.aktif' => CekStatusFrontend::class,
         ]);
     })
     ->withSchedule(function (Schedule $schedule) {
+        // Modul kunjungan tamu. Jam mengikuti WIB.
+        $schedule->command('kunjungan:pengingat')->hourly()->between('08:00', '16:00')->timezone('Asia/Jakarta')->withoutOverlapping(30);
+        $schedule->command('kunjungan:tidak-hadir')->dailyAt('23:45')->timezone('Asia/Jakarta')->withoutOverlapping(30);
+        $schedule->command('kunjungan:anonimkan')->dailyAt('02:15')->timezone('Asia/Jakarta')->withoutOverlapping(60);
+
+        if (! config('kunjungan.jadwal_cms')) {
+            return;
+        }
+
         $schedule->command('marketing:dispatch')->everyMinute()->withoutOverlapping(5);
         // Sinkronisasi video beranda tiap 6 jam. Di produksi pastikan cron
         // menjalankan `php artisan schedule:run` tiap menit.

@@ -31,7 +31,9 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
         // 5. Restrict sensitive browser features via Permissions-Policy
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+        // Kamera hanya dibuka untuk pemindai QR di halaman check-in.
+        $kamera = $request->routeIs('admin.checkin') ? '(self)' : '()';
+        $response->headers->set('Permissions-Policy', 'camera='.$kamera.', microphone=(), geolocation=(), payment=()');
 
         return $response;
     }

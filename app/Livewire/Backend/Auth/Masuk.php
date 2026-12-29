@@ -40,24 +40,6 @@ class Masuk extends Component
         $this->showPassword = !$this->showPassword;
     }
 
-    public function directBypassLogin()
-    {
-        try {
-            $admin = \App\Models\Core\Pengguna::first();
-
-            if ($admin) {
-                Auth::login($admin, false); // false = don't use remember_token cookie
-                session()->regenerate();
-                return redirect()->to(route('admin.dashboard'));
-            }
-
-            $this->addError('email', 'Akun admin belum ditemukan di database.');
-        } catch (\Throwable $e) {
-            $this->addError('email', 'Terjadi kesalahan sistem saat proses masuk: ' . $e->getMessage());
-        }
-    }
-
-
     public function login()
     {
         $this->resetErrorBag();

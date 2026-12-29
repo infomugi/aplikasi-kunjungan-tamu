@@ -1,0 +1,38 @@
+<div class="space-y-6">
+    <x-table.header title="Rekap Kunjungan" subtitle="Menurut tanggal permohonan masuk." badge="Modul Kunjungan" icon="file-text" color="idds">
+        @if($sah)
+            <x-slot:actions>
+                <x-form.button variant="secondary" :href="$tautan('xlsx')">Unduh XLSX</x-form.button>
+                <x-form.button variant="secondary" :href="$tautan('pdf')">Unduh PDF</x-form.button>
+            </x-slot:actions>
+        @endif
+    </x-table.header>
+
+    <x-kunjungan.panel judul="Saringan">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+            <x-kunjungan.isian label="Dari" name="dari"><x-form.input name="dari" type="date" wire:model.live="dari" /></x-kunjungan.isian>
+            <x-kunjungan.isian label="Sampai" name="sampai"><x-form.input name="sampai" type="date" wire:model.live="sampai" /></x-kunjungan.isian>
+            <x-kunjungan.isian label="Asal" name="asal"><x-form.input name="asal" wire:model.live.debounce.400ms="asal" placeholder="Instansi atau daerah" /></x-kunjungan.isian>
+            <x-kunjungan.isian label="OPD koordinator" name="unit"><x-form.select name="unit" wire:model.live="unit"><option value="">Semua</option>@foreach($daftarUnit as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach</x-form.select></x-kunjungan.isian>
+            <x-kunjungan.isian label="Status" name="status"><x-form.select name="status" wire:model.live="status"><option value="">Semua</option>@foreach(\App\Models\Kunjungan\Kunjungan::STATUS as $n => $l)<option value="{{ $n }}">{{ $l }}</option>@endforeach</x-form.select></x-kunjungan.isian>
+        </div>
+        @unless($sah)<p role="alert" class="text-[13px] text-rose-700">Periode tidak sah. Tanggal akhir harus sama atau setelah tanggal awal.</p>@endunless
+    </x-kunjungan.panel>
+
+    @if($sah)
+        <p class="text-[14px] text-slate-800"><strong>{{ $total }}</strong> kunjungan, <strong>{{ $hadir }}</strong> tamu hadir.@foreach($perStatus as $label => $jumlah) {{ $label }}: {{ $jumlah }}{{ $loop->last ? '.' : ',' }}@endforeach</p>
+        <x-table.card>
+            <x-table.table loading-target="dari,sampai,status,asal,unit">
+                <x-table.thead><tr>@foreach(\App\Services\Kunjungan\RekapService::KOLOM as $kolom)<x-table.th>{{ $kolom }}</x-table.th>@endforeach</tr></x-table.thead>
+                <x-table.tbody>
+                    @forelse($baris as $b)
+                        <x-table.tr wire:key="b-{{ $b[0] }}">@foreach($b as $sel)<x-table.td>{{ $sel === '' ? '-' : $sel }}</x-table.td>@endforeach</x-table.tr>
+                    @empty
+                        <x-table.empty colspan="10" icon="file-text" title="Tidak ada data" description="Tidak ada kunjungan pada saringan ini." />
+                    @endforelse
+                </x-table.tbody>
+            </x-table.table>
+        </x-table.card>
+        @if($total > 50)<p class="text-[13px] text-slate-600">Menampilkan 50 baris pertama. Unduhan memuat semuanya.</p>@endif
+    @endif
+</div>

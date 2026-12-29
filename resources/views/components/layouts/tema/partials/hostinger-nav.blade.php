@@ -1,56 +1,21 @@
 @php
     $navUser = auth()->user();
     $isSuper = $navUser?->isSuperAdmin() ?? true;
-    $isEditor = $isSuper || ($navUser?->isEditorBerita() ?? false);
 
     $link = 'flex items-center gap-3 px-3 py-2 rounded-lg transition-colors';
     $linkIdle = 'hover:bg-black/[0.04]';
     $linkActive = 'bg-white text-hpanel-text font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.05)]';
     $iconIdle = 'text-[#5B5E6D]';
 
-    $jumlahLaporanBaru = (int) ($cmsJumlahLaporanBaru ?? 0);
-
     $menuUtama = [
         ['label' => 'Dashboard', 'url' => route('admin.dashboard'), 'pattern' => 'admin.dashboard', 'icon' => 'layout-dashboard'],
     ];
 
+    // Menu CMS bawaan starterkit (berita, galeri, iklan, laporan warga, dll.) sengaja
+    // tidak ditampilkan. Rutenya tetap ada dan masih dapat dibuka lewat pencarian cepat.
     $grup = [];
-    if ($isEditor) {
-        $grup[] = [
-            'key' => 'layanan',
-            'label' => 'Layanan Warga',
-            'items' => [
-                ['label' => 'Laporan Warga', 'url' => route('admin.laporan'), 'pattern' => ['admin.laporan', 'admin.laporan.detail'], 'icon' => 'megaphone', 'badge' => $jumlahLaporanBaru],
-                ['label' => 'Kategori Laporan', 'url' => route('admin.laporan.kategori'), 'pattern' => 'admin.laporan.kategori', 'icon' => 'tag'],
-            ],
-        ];
-        $grup[] = [
-            'key' => 'konten',
-            'label' => 'Konten & Media',
-            'items' => [
-                ['label' => 'Berita & Warta', 'url' => route('admin.berita'), 'pattern' => ['admin.berita', 'admin.berita.import', 'admin.berita.tambah', 'admin.berita.edit', 'admin.berita.upload-foto-konten'], 'icon' => 'newspaper'],
-                ['label' => 'Integrasi Berita', 'url' => route('admin.berita.integrasi'), 'pattern' => 'admin.berita.integrasi*', 'icon' => 'plug'],
-                ['label' => 'Rekap Laporan Berita', 'url' => route('admin.berita.rekap'), 'pattern' => 'admin.berita.rekap*', 'icon' => 'file-text'],
-                ['label' => 'Broadcast WhatsApp', 'url' => route('admin.berita.broadcast'), 'pattern' => 'admin.berita.broadcast*', 'icon' => 'message-circle'],
-                ['label' => 'Galeri Foto', 'url' => route('admin.galeri'), 'pattern' => 'admin.galeri*', 'icon' => 'image'],
-                ['label' => 'Dokumen Unduhan', 'url' => route('admin.unduhan'), 'pattern' => 'admin.unduhan*', 'icon' => 'file-down'],
-            ],
-        ];
-        $grup[] = [
-            'key' => 'iklan',
-            'label' => 'Manajemen Iklan',
-            'items' => [
-                ['label' => 'Data Iklan', 'url' => route('admin.iklan'), 'pattern' => 'admin.iklan', 'icon' => 'megaphone'],
-                ['label' => 'Slot & Pengaturan Iklan', 'url' => route('admin.iklan.slot'), 'pattern' => 'admin.iklan.slot', 'icon' => 'layout-grid'],
-            ],
-        ];
-        $grup[] = [
-            'key' => 'master',
-            'label' => 'Master Data',
-            'items' => [
-                ['label' => 'Master Kategori', 'url' => route('admin.kategori'), 'pattern' => 'admin.kategori*', 'icon' => 'tags'],
-            ],
-        ];
+    if ($menuKunjungan = \App\Support\Kunjungan\MenuKunjungan::untuk($navUser)) {
+        $grup[] = ['key' => 'kunjungan', 'label' => 'Kunjungan Tamu', 'items' => $menuKunjungan];
     }
     if ($isSuper) {
         $grup[] = [
@@ -63,27 +28,12 @@
         ];
         $grup[] = [
             'key' => 'cms',
-            'label' => 'Pengaturan CMS',
+            'label' => 'Pengaturan',
             'items' => [
-                ['label' => 'Struktur Navigasi', 'url' => route('admin.menu'), 'pattern' => 'admin.menu*', 'icon' => 'menu'],
                 ['label' => 'Konfigurasi Situs', 'url' => route('admin.pengaturan'), 'pattern' => 'admin.pengaturan*', 'icon' => 'sliders-horizontal'],
             ],
         ];
     }
-    $grup[] = [
-        'key' => 'pemantauan',
-        'label' => 'Pemantauan',
-        'items' => [
-            ['label' => 'Kantor Agent 3D', 'url' => route('admin.kantor-agent'), 'pattern' => 'admin.kantor-agent*', 'icon' => 'building-2'],
-        ],
-    ];
-    $grup[] = [
-        'key' => 'referensi',
-        'label' => 'Referensi',
-        'items' => [
-            ['label' => 'Dokumentasi API', 'url' => route('admin.dokumentasi-api'), 'pattern' => 'admin.dokumentasi-api*', 'icon' => 'code-2'],
-        ],
-    ];
     $grup[] = [
         'key' => 'akun',
         'label' => 'Akun',
@@ -128,7 +78,7 @@
             <div x-show="open" x-cloak class="mt-0.5 space-y-0.5">
                 @foreach($g['items'] as $item)
                     @php $aktif = request()->routeIs($item['pattern']); @endphp
-                    <a href="{{ $item['url'] }}" wire:navigate @click="mobileOpen = false"
+                    <a href="{{ $item['url'] }}" @unless($item['penuh'] ?? false) wire:navigate @endunless @click="mobileOpen = false"
                         @if($aktif) aria-current="page" @endif
                         class="{{ $link }} {{ $aktif ? $linkActive : $linkIdle }}">
                         <i data-lucide="{{ $item['icon'] }}" class="w-[18px] h-[18px] shrink-0 {{ $aktif ? 'text-hpanel-text' : $iconIdle }}"></i>

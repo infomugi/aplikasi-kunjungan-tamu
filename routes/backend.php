@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Route;
 use App\Livewire\Backend\Auth\Masuk;
 use App\Livewire\Backend\Auth\Daftar;
 use App\Livewire\Backend\Auth\LupaPassword;
+use App\Livewire\Backend\Auth\AturDuaFaktor;
+use App\Livewire\Backend\Auth\VerifikasiDuaFaktor;
 use App\Livewire\Backend\Dashboard;
 use App\Livewire\Backend\Berita\BeritaKelola;
 use App\Livewire\Backend\Berita\BeritaForm;
@@ -57,7 +59,7 @@ Route::prefix('admin')->group(function () {
     Route::get('/register', Daftar::class);
     Route::get('/lupa-password', LupaPassword::class)->name('admin.lupa-password');
     Route::get('/forgot-password', LupaPassword::class);
-    Route::get('/reset-password', LupaPassword::class);
+    Route::get('/reset-password', LupaPassword::class)->name('admin.reset-password');
     
     Route::post('/masuk', function () {
         request()->validate([
@@ -139,7 +141,13 @@ Route::prefix('admin')->group(function () {
         return redirect()->route('login');
     })->name('admin.impersonate.leave');
 
+    // Di luar 'dua-faktor' supaya kode dapat dimasukkan dan 2FA dapat dipasang.
     Route::middleware('auth')->group(function () {
+        Route::get('/verifikasi-2fa', VerifikasiDuaFaktor::class)->name('admin.2fa.verifikasi');
+        Route::get('/atur-2fa', AturDuaFaktor::class)->name('admin.2fa.atur');
+    });
+
+    Route::middleware(['auth', 'dua-faktor'])->group(function () {
         // Dashboard & Profil Saya
         Route::get('/', Dashboard::class)->name('admin.dashboard');
         Route::get('/dashboard', Dashboard::class);

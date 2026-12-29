@@ -25,12 +25,17 @@ class Pengguna extends Authenticatable
     protected $hidden = [
         'kata_sandi',
         'remember_token',
+        'dua_faktor_rahasia',
+        'dua_faktor_langkah',
     ];
 
     protected $casts = [
         'status_aktif' => 'boolean',
         'terakhir_masuk' => 'datetime',
         'kata_sandi' => 'hashed',
+        'dua_faktor_rahasia' => 'encrypted',
+        'dua_faktor_aktif_pada' => 'datetime',
+        'dua_faktor_langkah' => 'integer',
     ];
 
     public function getAuthPasswordName()

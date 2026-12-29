@@ -63,7 +63,7 @@ class Navbar extends Component
             ];
         }
 
-        $izinkanRegistrasi = filter_var(PengaturanSitus::ambil('izinkan_registrasi', '1'), FILTER_VALIDATE_BOOLEAN);
+        $izinkanRegistrasi = filter_var(PengaturanSitus::ambil('izinkan_registrasi', '0'), FILTER_VALIDATE_BOOLEAN);
 
         return view('livewire.layout.navbar', [
             'menuItems' => $menuItems,

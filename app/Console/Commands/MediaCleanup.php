@@ -50,7 +50,7 @@ class MediaCleanup extends Command
         ['tabel' => 'media_galeri_foto', 'kolom' => 'gambar_url', 'soft_delete' => false],
         ['tabel' => 'media_galeri_album', 'kolom' => 'gambar_sampul', 'soft_delete' => false],
         ['tabel' => 'media_iklan', 'kolom' => 'gambar', 'soft_delete' => true],
-        ['tabel' => 'pengguna', 'kolom' => 'foto_profil', 'soft_delete' => true],
+        ['tabel' => 'sys_pengguna', 'kolom' => 'foto_profil', 'soft_delete' => true],
         ['tabel' => 'portal_laporan_warga', 'kolom' => 'foto_path', 'soft_delete' => false],
     ];
 
@@ -101,6 +101,11 @@ class MediaCleanup extends Command
 
         foreach ($semuaFile as $file) {
             $path = $file['path'];
+
+            // Berkas tamu dikelola BerkasKunjunganService; tidak pernah dianggap yatim.
+            if (Str::startsWith(ltrim($path, '/'), ['kunjungan/', 'berkas-kunjungan/', 'private/berkas-kunjungan/'])) {
+                continue;
+            }
 
             // Lewati path yang dirujuk DB
             if ($pathDirujuk->has($path)) {

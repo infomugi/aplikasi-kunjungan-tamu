@@ -373,6 +373,13 @@
                             {{ $user->isSuperAdmin() ? 'Akses Penuh' : 'Akses Khusus' }}
                         </span>
                     </div>
+                    <a href="{{ route('admin.2fa.atur') }}" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-slate-300 transition-colors">
+                        <span class="flex items-center gap-2 text-slate-600">
+                            <i data-lucide="smartphone" class="w-4 h-4 text-slate-400"></i>
+                            <span>Verifikasi Dua Langkah</span>
+                        </span>
+                        <span class="font-semibold text-slate-800">{{ $user->dua_faktor_aktif_pada ? 'Aktif' : 'Pasang' }}</span>
+                    </a>
                 </div>
             </x-form.card>
 

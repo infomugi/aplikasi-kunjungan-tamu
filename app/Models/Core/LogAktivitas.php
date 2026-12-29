@@ -39,7 +39,7 @@ class LogAktivitas extends ModelDasar
             'data_lama' => $dataLama,
             'data_baru' => $dataBaru,
             'alamat_ip' => request()->ip(),
-            'agen_pengguna' => request()->userAgent(),
+            'agen_pengguna' => mb_substr((string) request()->userAgent(), 0, 255) ?: null,
         ]);
     }
 }

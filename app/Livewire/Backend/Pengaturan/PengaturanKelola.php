@@ -194,7 +194,7 @@ class PengaturanKelola extends Component
 
     public bool $tampilkan_frontend = true;
 
-    public bool $izinkan_registrasi = true;
+    public bool $izinkan_registrasi = false;
 
     // Blok Video Beranda
     public bool $beranda_blok_spotlight_aktif = true;
@@ -653,7 +653,7 @@ class PengaturanKelola extends Component
         $this->alamat_kantor = PengaturanSitus::ambil('alamat_kantor', '');
         $this->gmaps_embed = PengaturanSitus::ambil('gmaps_embed', '');
         $this->tampilkan_frontend = filter_var(PengaturanSitus::ambil('tampilkan_frontend', '1'), FILTER_VALIDATE_BOOLEAN);
-        $this->izinkan_registrasi = filter_var(PengaturanSitus::ambil('izinkan_registrasi', '1'), FILTER_VALIDATE_BOOLEAN);
+        $this->izinkan_registrasi = filter_var(PengaturanSitus::ambil('izinkan_registrasi', '0'), FILTER_VALIDATE_BOOLEAN);
 
         // Blok Video Beranda (baris tidak ada = ON, hanya literal '0' yang mematikan).
         $this->beranda_blok_spotlight_aktif = BlokBeranda::spotlightAktif();

@@ -29,7 +29,7 @@ class Daftar extends Component
             return redirect()->route('admin.dashboard');
         }
 
-        $izinkanRegistrasi = filter_var(\App\Models\Core\PengaturanSitus::ambil('izinkan_registrasi', '1'), FILTER_VALIDATE_BOOLEAN);
+        $izinkanRegistrasi = filter_var(\App\Models\Core\PengaturanSitus::ambil('izinkan_registrasi', '0'), FILTER_VALIDATE_BOOLEAN);
         if (!$izinkanRegistrasi) {
             session()->flash('error', 'Pendaftaran akun baru saat ini sedang dinonaktifkan oleh Administrator.');
             return redirect()->route('login');
@@ -66,7 +66,7 @@ class Daftar extends Component
 
     public function daftar()
     {
-        $izinkanRegistrasi = filter_var(\App\Models\Core\PengaturanSitus::ambil('izinkan_registrasi', '1'), FILTER_VALIDATE_BOOLEAN);
+        $izinkanRegistrasi = filter_var(\App\Models\Core\PengaturanSitus::ambil('izinkan_registrasi', '0'), FILTER_VALIDATE_BOOLEAN);
         if (!$izinkanRegistrasi) {
             $this->addError('email', 'Pendaftaran akun baru saat ini sedang dinonaktifkan oleh Administrator.');
             return;

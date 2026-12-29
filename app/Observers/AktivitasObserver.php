@@ -20,7 +20,7 @@ class AktivitasObserver
         try {
             $dataBaru = $model->getAttributes();
             // Sensor password jika ada
-            unset($dataBaru['kata_sandi'], $dataBaru['remember_token']);
+            unset($dataBaru['kata_sandi'], $dataBaru['remember_token'], $dataBaru['dua_faktor_rahasia'], $dataBaru['dua_faktor_langkah']);
 
             LogAktivitas::catat(
                 jenisAksi: 'tambah',
@@ -47,8 +47,8 @@ class AktivitasObserver
             $dataLama = $model->getOriginal();
             $dataBaru = $model->getChanges();
 
-            unset($dataLama['kata_sandi'], $dataLama['remember_token']);
-            unset($dataBaru['kata_sandi'], $dataBaru['remember_token']);
+            unset($dataLama['kata_sandi'], $dataLama['remember_token'], $dataLama['dua_faktor_rahasia'], $dataLama['dua_faktor_langkah']);
+            unset($dataBaru['kata_sandi'], $dataBaru['remember_token'], $dataBaru['dua_faktor_rahasia'], $dataBaru['dua_faktor_langkah']);
 
             LogAktivitas::catat(
                 jenisAksi: 'ubah',
@@ -73,7 +73,7 @@ class AktivitasObserver
 
         try {
             $dataLama = $model->getOriginal();
-            unset($dataLama['kata_sandi'], $dataLama['remember_token']);
+            unset($dataLama['kata_sandi'], $dataLama['remember_token'], $dataLama['dua_faktor_rahasia'], $dataLama['dua_faktor_langkah']);
 
             LogAktivitas::catat(
                 jenisAksi: 'hapus',
