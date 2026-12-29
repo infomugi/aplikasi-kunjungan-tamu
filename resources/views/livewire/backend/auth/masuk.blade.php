@@ -56,7 +56,7 @@
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $hp ? 'bg-hpanel-green' : 'bg-emerald-400' }} opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2 w-2 {{ $hp ? 'bg-hpanel-green' : 'bg-emerald-500' }}"></span>
                 </span>
-                <span>Portal Sistem Terintegrasi</span>
+                <span>Layanan Kunjungan Tamu</span>
             </div>
 
             <h1 class="{{ $hp ? 'text-2xl xl:text-4xl font-semibold text-hpanel-text tracking-tight leading-[1.2] mb-4' : 'text-3xl xl:text-5xl font-extrabold text-white tracking-tight leading-[1.15] mb-5' }}">
@@ -70,24 +70,24 @@
             <div class="{{ $hp ? 'grid grid-cols-3 gap-3 pt-4 border-t border-gray-100' : 'grid grid-cols-3 gap-3.5 pt-4 border-t border-white/10' }}">
                 <div class="{{ $hp ? 'p-3.5 rounded-xl bg-gray-50 border border-gray-100 hover:bg-gray-100/70 transition-colors' : 'p-3.5 rounded-xl bg-white/[0.05] border border-white/10 backdrop-blur-sm hover:bg-white/[0.08] transition-colors' }}">
                     <div class="{{ $hp ? 'w-7 h-7 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-hpanel-purple mb-2' : 'w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-white mb-2' }}">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <i data-lucide="list-checks" class="w-4 h-4"></i>
                     </div>
-                    <div class="{{ $hp ? 'text-hpanel-text font-medium text-[12px]' : 'text-white font-semibold text-xs' }}">Aman & Terverifikasi</div>
-                    <div class="{{ $hp ? 'text-gray-400 text-[11px] mt-0.5' : 'text-white/60 text-[11px] mt-0.5' }}">RBAC Guard</div>
+                    <div class="{{ $hp ? 'text-hpanel-text font-medium text-[12px]' : 'text-white font-semibold text-xs' }}">Disposisi</div>
+                    <div class="{{ $hp ? 'text-gray-400 text-[11px] mt-0.5' : 'text-white/60 text-[11px] mt-0.5' }}">Dari berkas sampai laporan</div>
                 </div>
                 <div class="{{ $hp ? 'p-3.5 rounded-xl bg-gray-50 border border-gray-100 hover:bg-gray-100/70 transition-colors' : 'p-3.5 rounded-xl bg-white/[0.05] border border-white/10 backdrop-blur-sm hover:bg-white/[0.08] transition-colors' }}">
                     <div class="{{ $hp ? 'w-7 h-7 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-hpanel-purple mb-2' : 'w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-white mb-2' }}">
-                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
                     </div>
-                    <div class="{{ $hp ? 'text-hpanel-text font-medium text-[12px]' : 'text-white font-semibold text-xs' }}">Performa Tinggi</div>
-                    <div class="{{ $hp ? 'text-gray-400 text-[11px] mt-0.5' : 'text-white/60 text-[11px] mt-0.5' }}">Livewire Reactive</div>
+                    <div class="{{ $hp ? 'text-hpanel-text font-medium text-[12px]' : 'text-white font-semibold text-xs' }}">Jadwal ruang</div>
+                    <div class="{{ $hp ? 'text-gray-400 text-[11px] mt-0.5' : 'text-white/60 text-[11px] mt-0.5' }}">Tanpa bentrok waktu</div>
                 </div>
                 <div class="{{ $hp ? 'p-3.5 rounded-xl bg-gray-50 border border-gray-100 hover:bg-gray-100/70 transition-colors' : 'p-3.5 rounded-xl bg-white/[0.05] border border-white/10 backdrop-blur-sm hover:bg-white/[0.08] transition-colors' }}">
                     <div class="{{ $hp ? 'w-7 h-7 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-hpanel-purple mb-2' : 'w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-white mb-2' }}">
-                        <i data-lucide="cpu" class="w-4 h-4"></i>
+                        <i data-lucide="history" class="w-4 h-4"></i>
                     </div>
-                    <div class="{{ $hp ? 'text-hpanel-text font-medium text-[12px]' : 'text-white font-semibold text-xs' }}">Audit Real-Time</div>
-                    <div class="{{ $hp ? 'text-gray-400 text-[11px] mt-0.5' : 'text-white/60 text-[11px] mt-0.5' }}">Aktivitas Terlacak</div>
+                    <div class="{{ $hp ? 'text-hpanel-text font-medium text-[12px]' : 'text-white font-semibold text-xs' }}">Riwayat</div>
+                    <div class="{{ $hp ? 'text-gray-400 text-[11px] mt-0.5' : 'text-white/60 text-[11px] mt-0.5' }}">Setiap keputusan tercatat</div>
                 </div>
             </div>
         </div>
@@ -306,7 +306,7 @@
             <!-- Security Badge Footer Below Card -->
             <div class="{{ $hp ? 'mt-6 flex items-center justify-center gap-2 text-gray-400 text-[11.5px]' : 'mt-6 flex items-center justify-center gap-2 text-slate-400 text-xs' }}">
                 <i data-lucide="lock" class="w-3.5 h-3.5 {{ $hp ? 'text-gray-400' : 'text-slate-400' }}"></i>
-                <span>Enkripsi TLS/SSL 256-bit Aktif</span>
+                <span>Khusus pegawai yang memiliki akun</span>
             </div>
 
         </div>

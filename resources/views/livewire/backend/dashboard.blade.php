@@ -34,30 +34,29 @@
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <x-table.stats-card title="Menunggu Anda" :value="$menunggu" subtitle="Berada di tahap Anda" icon="inbox" color="amber" />
-            <x-table.stats-card title="Masih Berjalan" :value="$berjalan" subtitle="Belum selesai" icon="loader" color="idds" />
+            <x-table.stats-card title="Masih berjalan" :value="$berjalan" subtitle="Belum selesai" icon="loader" color="idds" />
             <x-table.stats-card title="Berlangsung" :value="$berlangsung" subtitle="Tamu sudah check-in" icon="users" color="cyan" />
             <x-table.stats-card title="Selesai" :value="$selesai" subtitle="Laporan sudah disimpan" icon="check-circle-2" color="emerald" />
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-            <x-table.card title="Perlu Tindakan Anda" class="lg:col-span-2">
+            <x-table.card title="Perlu tindakan Anda" class="lg:col-span-2">
                 <x-table.table>
                     <x-table.thead>
                         <tr>
                             <x-table.th>Kunjungan</x-table.th>
                             <x-table.th>Status</x-table.th>
-                            <x-table.th align="right">Masuk</x-table.th>
+                            <x-table.th align="right" class="hidden sm:table-cell">Masuk</x-table.th>
                         </tr>
                     </x-table.thead>
                     <x-table.tbody>
                         @forelse($antrean as $k)
                             <x-table.tr wire:key="kunjungan-{{ $k->id }}">
                                 <x-table.td>
-                                    <a href="{{ route('admin.kunjungan.detail', $k->id) }}" wire:navigate class="text-[13px] font-semibold text-slate-900 hover:underline">{{ $k->instansi?->nama ?? 'Tamu perorangan' }}</a>
-                                    <p class="text-[12px] text-slate-600 line-clamp-1">{{ $k->nomor }}, {{ $k->topik }}</p>
+                                    <x-kunjungan.identitas :k="$k" />
                                 </x-table.td>
                                 <x-table.td><x-kunjungan.status :status="$k->status" /><x-kunjungan.tenggat :tenggat="$kalender->tenggat($k)" class="mt-1" /></x-table.td>
-                                <x-table.td align="right"><span class="whitespace-nowrap">{{ $k->dibuat_pada->timezone('Asia/Jakarta')->locale('id')->isoFormat('D MMM, HH.mm') }}</span></x-table.td>
+                                <x-table.td align="right" class="hidden sm:table-cell"><span class="whitespace-nowrap">{{ $k->dibuat_pada->timezone('Asia/Jakarta')->locale('id')->isoFormat('D MMM, HH.mm') }}</span></x-table.td>
                             </x-table.tr>
                         @empty
                             <x-table.empty colspan="3" icon="inbox" title="Tidak ada yang menunggu" description="Kunjungan yang perlu Anda tindak lanjuti akan muncul di sini." />
@@ -67,11 +66,12 @@
                 <a href="{{ route('admin.kunjungan', $menunggu > 0 ? ['tugas' => 1] : []) }}" wire:navigate class="block px-5 py-3.5 border-t border-slate-100 text-[13px] font-semibold hover:underline {{ $tautan }}">{{ $menunggu > 0 ? 'Lihat semua tugas' : 'Lihat daftar kunjungan' }}</a>
             </x-table.card>
 
-            <x-table.card title="Menurut Status">
+            <x-table.card title="Menurut status">
                 @php $terbanyak = max(1, (int) $perStatus->max()); @endphp
                 <ul class="p-5 space-y-3.5">
                     @foreach(\App\Models\Kunjungan\Kunjungan::STATUS as $kode => $label)
                         @php $jumlah = (int) $perStatus->get($kode, 0); @endphp
+                        @continue($jumlah === 0)
                         <li>
                             <div class="flex justify-between text-[13px]">
                                 <span class="text-slate-700">{{ $label }}</span>
@@ -82,19 +82,20 @@
                             </div>
                         </li>
                     @endforeach
+                    @if((int) $perStatus->sum() === 0)<li class="text-[13px] text-slate-600">Belum ada kunjungan.</li>@endif
                 </ul>
             </x-table.card>
         </div>
     @else
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <x-table.stats-card title="Penugasan Berlaku" :value="$jumlahPenugasan" subtitle="Per hari ini" icon="user-check" color="idds" />
-            <x-table.stats-card title="Unit Kerja Aktif" :value="$jumlahUnit" subtitle="Termasuk Setda" icon="network" color="cyan" />
-            <x-table.stats-card title="Pengguna Aktif" :value="$jumlahPengguna" subtitle="Semua akun panel" icon="users-round" color="emerald" />
-            <x-table.stats-card title="Belum Memasang 2FA" :value="$tanpa2fa" subtitle="Dari akun aktif" icon="smartphone" color="amber" />
+            <x-table.stats-card title="Penugasan berlaku" :value="$jumlahPenugasan" subtitle="Per hari ini" icon="user-check" color="idds" />
+            <x-table.stats-card title="Unit kerja aktif" :value="$jumlahUnit" subtitle="Termasuk Setda" icon="network" color="cyan" />
+            <x-table.stats-card title="Pengguna aktif" :value="$jumlahPengguna" subtitle="Semua akun panel" icon="users-round" color="emerald" />
+            <x-table.stats-card title="Belum memasang 2FA" :value="$tanpa2fa" subtitle="Dari akun aktif" icon="smartphone" color="amber" />
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            <x-table.card title="Perlu Disiapkan">
+            <x-table.card title="Perlu disiapkan">
                 <ul class="divide-y divide-slate-100 text-[13px]">
                     @foreach($peranKosong as $label)
                         <li class="flex items-center justify-between gap-3 px-5 py-3.5">
@@ -132,7 +133,7 @@
                 </ul>
             </x-table.card>
 
-            <x-table.card title="Penugasan Segera Berakhir">
+            <x-table.card title="Penugasan segera berakhir">
                 <ul class="divide-y divide-slate-100 text-[13px]">
                     @forelse($segeraBerakhir as $p)
                         <li class="flex items-center justify-between gap-3 px-5 py-3.5">

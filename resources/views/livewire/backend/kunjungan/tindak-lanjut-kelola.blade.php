@@ -1,14 +1,7 @@
 <div class="space-y-6">
     <x-kunjungan.pesan />
     <x-table.header title="Tindak Lanjut" subtitle="Pekerjaan dari laporan kunjungan yang perlu dituntaskan." badge="Modul Kunjungan" icon="list-checks" color="idds" />
-    @if($terlewat > 0 && $saring !== 'terlewat')
-        <p class="text-[13.5px] text-rose-800">{{ $terlewat }} tindak lanjut melewati tenggat. <button type="button" wire:click="$set('saring', 'terlewat')" class="font-semibold underline cursor-pointer">Tampilkan</button></p>
-    @endif
-    <div class="max-w-[240px]">
-        <x-form.select name="saring" wire:model.live="saring" aria-label="Saring tindak lanjut">
-            <option value="terbuka">Belum tuntas</option><option value="terlewat">Melewati tenggat</option><option value="tuntas">Tuntas</option><option value="semua">Semua</option>
-        </x-form.select>
-    </div>
+    <x-kunjungan.saringan model="saring" :aktif="$saring" label="Saring tindak lanjut" :opsi="[['terbuka', 'Belum tuntas'], ['terlewat', 'Melewati tenggat ('.$terlewat.')'], ['tuntas', 'Tuntas'], ['semua', 'Semua']]" />
     <x-table.card>
         <x-table.table loading-target="saring,tuntaskan">
             <x-table.thead><tr><x-table.th>Tindak lanjut</x-table.th><x-table.th>Penanggung jawab</x-table.th><x-table.th>Tenggat</x-table.th><x-table.th align="right">Status</x-table.th></tr></x-table.thead>
@@ -20,9 +13,9 @@
                         <x-table.td>{{ $t->unitKerja->nama }}</x-table.td>
                         <x-table.td><span class="whitespace-nowrap {{ $telat ? 'font-semibold text-rose-700' : '' }}">{{ $t->tenggat->locale('id')->isoFormat('D MMM Y') }}</span>@if($telat)<p class="text-[12px] text-rose-700">Terlewat</p>@endif</x-table.td>
                         <x-table.td align="right">
-                            @if($t->status === 'TUNTAS')<span class="text-[12.5px] font-semibold text-emerald-800">Tuntas</span>
+                            @if($t->status === 'TUNTAS')<x-kunjungan.lencana nada="sukses">Tuntas</x-kunjungan.lencana>
                             @elseif($bisaLapor[$t->id] || in_array($t->unit_kerja_id, $unitAdmin, true))<x-form.button size="sm" variant="secondary" class="whitespace-nowrap" wire:click="tuntaskan('{{ $t->id }}')" wire:confirm="Tandai tindak lanjut ini tuntas?">Tandai tuntas</x-form.button>
-                            @else<span class="text-[12.5px] text-slate-700">Belum tuntas</span>@endif
+                            @else<x-kunjungan.lencana nada="tunggu">Belum tuntas</x-kunjungan.lencana>@endif
                         </x-table.td>
                     </x-table.tr>
                 @empty

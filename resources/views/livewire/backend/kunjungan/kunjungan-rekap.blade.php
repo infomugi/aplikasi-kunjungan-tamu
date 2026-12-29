@@ -22,8 +22,8 @@
     @if($sah)
         <p class="text-[14px] text-slate-800"><strong>{{ $total }}</strong> kunjungan, <strong>{{ $hadir }}</strong> tamu hadir.@foreach($perStatus as $label => $jumlah) {{ $label }}: {{ $jumlah }}{{ $loop->last ? '.' : ',' }}@endforeach</p>
         @if($ketepatan['unit']->isNotEmpty())
-            <x-table.card title="Ketepatan Tanggapan OPD">
-                <p class="px-5 pt-1 pb-3 text-[13px] text-slate-700">{{ $ketepatan['persen'] === null ? 'Belum ada disposisi yang dapat dinilai.' : $ketepatan['tepat'].' dari '.$ketepatan['dinilai'].' disposisi ditanggapi tepat waktu ('.$ketepatan['persen'].'%). Target uji coba 90%.' }}</p>
+            <x-table.card title="Ketepatan tanggapan OPD">
+                <p class="px-5 py-3 text-[13px] text-slate-700">{{ $ketepatan['persen'] === null ? 'Belum ada disposisi yang dapat dinilai.' : $ketepatan['tepat'].' dari '.$ketepatan['dinilai'].' disposisi ditanggapi tepat waktu ('.$ketepatan['persen'].'%). Target uji coba 90%.' }}</p>
                 <x-table.table>
                     <x-table.thead><tr><x-table.th>OPD koordinator</x-table.th><x-table.th align="right">Tepat waktu</x-table.th><x-table.th align="right">Menunggu</x-table.th><x-table.th align="right">Dikembalikan</x-table.th></tr></x-table.thead>
                     <x-table.tbody>

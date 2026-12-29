@@ -34,6 +34,12 @@ class LacakKunjungan extends Component
     #[Locked]
     public ?string $kunjunganId = null;
 
+    public function mount(): void
+    {
+        $nomor = request()->query('nomor');
+        $this->nomor = is_string($nomor) ? mb_substr($nomor, 0, 20) : '';
+    }
+
     public function buka(): void
     {
         $this->validate(['nomor' => 'required|string|max:20', 'telepon' => 'required|string|max:20'], $this->pesanIsi());

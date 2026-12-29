@@ -29,6 +29,11 @@ class JadwalRuang extends Component
         $this->tanggal = now(KalenderKerja::ZONA)->toDateString();
     }
 
+    public function mingguIni(): void
+    {
+        $this->mount();
+    }
+
     public function geser(int $minggu): void
     {
         $this->tanggal = $this->awal()->addWeeks($minggu <=> 0)->toDateString();

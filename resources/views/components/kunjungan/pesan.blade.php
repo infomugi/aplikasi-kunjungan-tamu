@@ -1,5 +1,6 @@
-@foreach(['pesan' => 'border-emerald-200 bg-emerald-50 text-emerald-900', 'error' => 'border-rose-200 bg-rose-50 text-rose-900'] as $kunci => $warna)
+{{-- Pesan hasil tindakan. Digulirkan ke layar karena tombolnya sering berada jauh di bawah. --}}
+@foreach(['pesan' => 'success', 'error' => 'danger'] as $kunci => $jenis)
     @if(session()->has($kunci))
-        <div role="{{ $kunci === 'error' ? 'alert' : 'status' }}" class="p-3.5 rounded-xl border text-[13px] font-medium {{ $warna }}">{{ session($kunci) }}</div>
+        <x-ui.alert :type="$jenis" wire:key="pesan-{{ \Illuminate\Support\Str::random(6) }}" role="{{ $kunci === 'error' ? 'alert' : 'status' }}" class="scroll-mt-24" x-init="$nextTick(() => $el.scrollIntoView({ block: 'nearest' }))">{{ session($kunci) }}</x-ui.alert>
     @endif
 @endforeach

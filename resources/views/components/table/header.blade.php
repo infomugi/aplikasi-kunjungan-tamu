@@ -119,12 +119,12 @@
                     </div>
                 @endif
 
-                <h1 class="{{ $hp ? 'text-[22px] sm:text-[24px] font-bold text-hpanel-text tracking-tight leading-tight truncate' : 'text-lg sm:text-xl lg:text-2xl font-black text-slate-900 tracking-tight leading-tight truncate' }}">
+                <h1 class="{{ $hp ? 'text-[22px] sm:text-[24px] font-bold text-hpanel-text tracking-tight leading-tight break-words' : 'text-lg sm:text-xl lg:text-2xl font-black text-slate-900 tracking-tight leading-tight break-words' }}">
                     {{ $title }}
                 </h1>
 
                 @if($subtitle)
-                    <p class="{{ $hp ? 'text-[12.5px] text-hpanel-muted leading-snug truncate max-w-xl' : 'text-xs text-slate-500 leading-snug truncate max-w-xl' }}">
+                    <p class="{{ $hp ? 'text-[12.5px] text-hpanel-muted leading-snug max-w-xl' : 'text-xs text-slate-500 leading-snug max-w-xl' }}">
                         {{ $subtitle }}
                     </p>
                 @endif

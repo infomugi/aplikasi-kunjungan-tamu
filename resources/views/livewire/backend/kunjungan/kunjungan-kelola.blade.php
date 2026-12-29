@@ -2,11 +2,7 @@
     <x-kunjungan.pesan />
     <x-table.header title="Daftar Kunjungan" subtitle="Kunjungan yang terlihat mengikuti penugasan Anda." badge="Modul Kunjungan" icon="clipboard-list" color="idds" />
 
-    <div class="flex flex-wrap gap-2" role="group" aria-label="Lingkup daftar">
-        @foreach([['true', 'Perlu tindakan saya ('.$jumlahTugas.')', $tugas], ['false', 'Semua kunjungan', ! $tugas]] as [$nilai, $label, $aktif])
-            <button type="button" wire:click="$set('tugas', {{ $nilai }})" aria-pressed="{{ $aktif ? 'true' : 'false' }}" class="px-3.5 py-2 rounded-xl border text-[13px] font-semibold cursor-pointer {{ $aktif ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50' }}">{{ $label }}</button>
-        @endforeach
-    </div>
+    <x-kunjungan.saringan model="tugas" :aktif="$tugas" label="Lingkup daftar" :opsi="[[true, 'Perlu tindakan saya ('.$jumlahTugas.')'], [false, 'Semua kunjungan']]" />
 
     <x-table.filter-bar search-placeholder="Cari nomor, instansi, atau topik..." search-model="cari">
         <x-form.select name="status" wire:model.live="status" aria-label="Status">
@@ -21,28 +17,35 @@
                 <tr>
                     <x-table.th>Kunjungan</x-table.th>
                     <x-table.th>Status</x-table.th>
-                    <x-table.th>Jadwal</x-table.th>
-                    <x-table.th align="right">Masuk</x-table.th>
+                    <x-table.th class="hidden sm:table-cell">Jadwal</x-table.th>
+                    <x-table.th align="right" class="hidden sm:table-cell">Masuk</x-table.th>
                 </tr>
             </x-table.thead>
             <x-table.tbody>
                 @forelse($daftar as $k)
                     <x-table.tr wire:key="k-{{ $k->id }}">
                         <x-table.td>
-                            <a href="{{ route('admin.kunjungan.detail', $k->id) }}" wire:navigate class="text-[13px] font-semibold text-slate-900 hover:underline">{{ $k->instansi?->nama ?? 'Tamu perorangan' }}</a>
-                            <p class="text-[12px] text-slate-600">{{ $k->nomor }}{{ $k->jenis === \App\Models\Kunjungan\Kunjungan::LANGSUNG ? ' (tanpa janji)' : '' }}, {{ $k->topik }}</p>
+                            <x-kunjungan.identitas :k="$k">
+                                @if($k->jadwalAktif)<p class="sm:hidden text-[12px] text-slate-800">{{ $k->jadwalAktif->mulai->timezone('Asia/Jakarta')->locale('id')->isoFormat('D MMM Y, HH.mm') }}, {{ $k->jadwalAktif->ruang->nama }}</p>@endif
+                            </x-kunjungan.identitas>
                         </x-table.td>
                         <x-table.td><x-kunjungan.status :status="$k->status" /><x-kunjungan.tenggat :tenggat="$kalender->tenggat($k)" class="mt-1" /></x-table.td>
-                        <x-table.td>
+                        <x-table.td class="hidden sm:table-cell">
                             @if($k->jadwalAktif)
                                 <span class="whitespace-nowrap">{{ $k->jadwalAktif->mulai->timezone('Asia/Jakarta')->locale('id')->isoFormat('D MMM Y, HH.mm') }}</span>
                                 <p class="text-[12px] text-slate-600">{{ $k->jadwalAktif->ruang->nama }}</p>
-                            @else - @endif
+                            @else<span class="text-slate-600">Belum ada</span>@endif
                         </x-table.td>
-                        <x-table.td align="right"><span class="whitespace-nowrap">{{ $k->dibuat_pada->timezone('Asia/Jakarta')->locale('id')->isoFormat('D MMM Y') }}</span></x-table.td>
+                        <x-table.td align="right" class="hidden sm:table-cell"><span class="whitespace-nowrap">{{ $k->dibuat_pada->timezone('Asia/Jakarta')->locale('id')->isoFormat('D MMM Y') }}</span></x-table.td>
                     </x-table.tr>
                 @empty
-                    <x-table.empty colspan="4" icon="inbox" title="Belum ada kunjungan" description="Tidak ada kunjungan yang cocok dengan saringan ini." resetAction="resetFilter" />
+                    @if($cari !== '' || $status !== '')
+                        <x-table.empty colspan="4" icon="inbox" title="Kunjungan tidak ditemukan" description="Tidak ada kunjungan yang cocok dengan saringan ini." resetAction="resetFilter" resetText="Hapus saringan" />
+                    @elseif($tugas)
+                        <x-table.empty colspan="4" icon="inbox" title="Tidak ada yang menunggu" description="Kunjungan yang perlu Anda tindak lanjuti akan muncul di sini." />
+                    @else
+                        <x-table.empty colspan="4" icon="inbox" title="Belum ada kunjungan" description="Permohonan yang masuk akan muncul di sini." />
+                    @endif
                 @endforelse
             </x-table.tbody>
         </x-table.table>

@@ -1,17 +1,14 @@
 @php
     $wib = fn ($t, $f = 'D MMM Y, HH.mm') => $t?->timezone('Asia/Jakarta')->locale('id')->isoFormat($f);
-    $statusPenerima = ['TERKIRIM' => 'Menunggu tanggapan', 'DITERIMA' => 'Diterima', 'DIKEMBALIKAN' => 'Dikembalikan', 'DITARIK' => 'Ditarik', 'SELESAI' => 'Selesai'];
 @endphp
 <div class="space-y-5">
     <x-kunjungan.pesan />
 
-    <div class="flex flex-wrap items-start justify-between gap-3">
-        <div class="min-w-0">
-            <a href="{{ route('admin.kunjungan') }}" wire:navigate class="text-[12.5px] text-slate-600 hover:underline">Daftar kunjungan</a>
-            <h1 class="text-xl font-bold text-slate-900">{{ $k->instansi?->nama ?? 'Tamu perorangan' }}</h1>
-            <p class="text-[13px] text-slate-600">{{ $k->nomor }}{{ $k->jenis === \App\Models\Kunjungan\Kunjungan::LANGSUNG ? ', tamu tanpa janji' : '' }}, masuk {{ $wib($k->dibuat_pada) }}</p>
-        </div>
-        <div class="text-right"><x-kunjungan.status :status="$k->status" /><x-kunjungan.tenggat :tenggat="$tenggat" class="mt-1.5" /></div>
+    <div class="space-y-2">
+        <a href="{{ route('admin.kunjungan') }}" wire:navigate class="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-700 hover:underline"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i><span>Daftar kunjungan</span></a>
+        <x-table.header :title="$k->instansi?->nama ?? 'Tamu perorangan'" :subtitle="$k->nomor.($k->jenis === \App\Models\Kunjungan\Kunjungan::LANGSUNG ? ', tamu tanpa janji' : '').', masuk '.$wib($k->dibuat_pada)" badge="Modul Kunjungan" icon="clipboard-list" color="idds">
+            <x-slot:actions><div class="flex flex-wrap items-center gap-2.5"><x-kunjungan.tenggat :tenggat="$tenggat" /><x-kunjungan.status :status="$k->status" /></div></x-slot:actions>
+        </x-table.header>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
@@ -20,19 +17,18 @@
             @if($hak['verifikasi'])
                 <x-kunjungan.panel judul="Verifikasi permohonan">
                     @if($ganda->isNotEmpty())
-                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-[13px] text-amber-950">
-                            <p class="font-semibold">Ada permohonan lain dari instansi dan tanggal yang sama</p>
+                        <x-ui.alert type="warning" title="Ada permohonan lain dari instansi dan tanggal yang sama">
                             @foreach($ganda as $g)<a href="{{ route('admin.kunjungan.detail', $g->id) }}" wire:navigate class="block underline">{{ $g->nomor }}, {{ $g->topik }}</a>@endforeach
-                        </div>
+                        </x-ui.alert>
                     @endif
                     <x-kunjungan.isian label="Bidang pembina" name="bidang" hint="Menentukan Asisten yang memutuskan. Kosongkan bila langsung ke Sekretaris Daerah.">
                         <x-form.select name="bidang" wire:model="bidang"><option value="">Sekretaris Daerah</option>@foreach($unitBidang as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach</x-form.select>
                     </x-kunjungan.isian>
                     <x-kunjungan.isian label="Alasan atau catatan" name="alasan" hint="Wajib untuk minta perbaikan dan usul tolak. Catatan perbaikan dibaca tamu."><x-form.textarea name="alasan" wire:model="alasan" rows="3" maxlength="1000" /></x-kunjungan.isian>
                     <div class="flex flex-wrap gap-2">
-                        <x-form.button wire:click="verifikasi('setuju')" loading-target="verifikasi">Setujui berkas</x-form.button>
-                        <x-form.button variant="secondary" wire:click="verifikasi('perbaiki')">Minta perbaikan</x-form.button>
-                        <x-form.button variant="danger" wire:click="verifikasi('usul_tolak')">Usulkan penolakan</x-form.button>
+                        <x-form.button wire:click="verifikasi('setuju')" loading-target="verifikasi('setuju')">Setujui berkas</x-form.button>
+                        <x-form.button variant="secondary" wire:click="verifikasi('perbaiki')" loading-target="verifikasi('perbaiki')">Minta perbaikan</x-form.button>
+                        <x-form.button variant="danger" wire:click="verifikasi('usul_tolak')" wire:confirm="Usulkan penolakan ke pimpinan?" loading-target="verifikasi('usul_tolak')">Usulkan penolakan</x-form.button>
                     </div>
                 </x-kunjungan.panel>
             @endif
@@ -40,7 +36,7 @@
             @if($hak['konsep'])
                 <x-kunjungan.panel judul="Disposisi" :keterangan="$hak['putuskan'] ? null : 'Anda menyiapkan konsep. Pengiriman dilakukan oleh pimpinan.'">
                     @if($k->usulan_keputusan === 'tolak')
-                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-[13px] text-amber-950"><p class="font-semibold">Verifikator mengusulkan penolakan</p><p class="whitespace-pre-line">{{ $k->usulan_alasan }}</p></div>
+                        <x-ui.alert type="warning" title="Verifikator mengusulkan penolakan"><p class="whitespace-pre-line">{{ $k->usulan_alasan }}</p></x-ui.alert>
                     @endif
                     <x-kunjungan.isian label="Unit koordinator" name="koordinator">
                         <x-form.select name="koordinator" wire:model.live="koordinator"><option value="">Pilih unit</option>@foreach($unitTujuan as $u)<option value="{{ $u->id }}">{{ $u->nama }}</option>@endforeach</x-form.select>
@@ -68,9 +64,9 @@
                 <x-kunjungan.panel :judul="$tolak ? 'Tolak permohonan' : 'Alihkan disposisi'" :keterangan="$tolak ? 'Alasan ini dibaca tamu.' : 'Disposisi ditarik dari semua unit dan PIC dilepas.'">
                     <x-kunjungan.isian label="Alasan" name="alasan"><x-form.textarea name="alasan" wire:model="alasan" rows="2" maxlength="1000" /></x-kunjungan.isian>
                     @if($tolak)
-                        <x-form.button variant="danger" wire:click="tolak" wire:confirm="Tolak permohonan ini? Keputusan tidak dapat diurungkan.">Tolak permohonan</x-form.button>
+                        <x-form.button variant="danger" wire:click="tolak" wire:confirm="Tolak permohonan ini? Keputusan tidak dapat diurungkan." loading-target="tolak">Tolak permohonan</x-form.button>
                     @else
-                        <x-form.button variant="danger" wire:click="alihkan" wire:confirm="Tarik disposisi dari semua unit?">Tarik disposisi</x-form.button>
+                        <x-form.button variant="danger" wire:click="alihkan" wire:confirm="Tarik disposisi dari semua unit?" loading-target="alihkan">Tarik disposisi</x-form.button>
                     @endif
                 </x-kunjungan.panel>
             @endif
@@ -81,8 +77,8 @@
                         <x-kunjungan.panel wire:key="tanggap-{{ $p->id }}" judul="Tanggapi disposisi" :keterangan="$p->unitKerja->nama.' sebagai '.$p->sebagai">
                             <x-kunjungan.isian label="Alasan bila dikembalikan" name="alasan_kembali"><x-form.textarea name="alasan_kembali" wire:model="alasan_kembali" rows="2" maxlength="1000" /></x-kunjungan.isian>
                             <div class="flex flex-wrap gap-2">
-                                <x-form.button wire:click="tanggapi('{{ $p->id }}', true)">Terima</x-form.button>
-                                <x-form.button variant="danger" wire:click="tanggapi('{{ $p->id }}', false)">Kembalikan</x-form.button>
+                                <x-form.button wire:click="tanggapi('{{ $p->id }}', true)" :loading-target="'tanggapi(\''.$p->id.'\', true)'">Terima</x-form.button>
+                                <x-form.button variant="danger" wire:click="tanggapi('{{ $p->id }}', false)" wire:confirm="Kembalikan disposisi ini ke pimpinan?" :loading-target="'tanggapi(\''.$p->id.'\', false)'">Kembalikan</x-form.button>
                             </div>
                         </x-kunjungan.panel>
                     @elseif($p->status === 'DITERIMA' && $terusan[$p->id]->isNotEmpty() && ! in_array($k->status, \App\Models\Kunjungan\Kunjungan::STATUS_AKHIR, true))
@@ -90,7 +86,7 @@
                             <div class="space-y-2">@foreach($terusan[$p->id] as $u)<x-kunjungan.centang wire:key="t-{{ $u->id }}" model="unit_terusan" :nilai="$u->id">{{ $u->nama }}</x-kunjungan.centang>@endforeach</div>
                             @error('unit_terusan')<p role="alert" class="text-[12px] text-rose-700">{{ $message }}</p>@enderror
                             <x-kunjungan.isian label="Instruksi" name="instruksi_terusan"><x-form.textarea name="instruksi_terusan" wire:model="instruksi_terusan" rows="2" maxlength="2000" /></x-kunjungan.isian>
-                            <x-form.button variant="secondary" wire:click="teruskan('{{ $p->id }}')">Teruskan</x-form.button>
+                            <x-form.button variant="secondary" wire:click="teruskan('{{ $p->id }}')" loading-target="teruskan">Teruskan</x-form.button>
                         </x-kunjungan.panel>
                     @endif
                 @endforeach
@@ -127,7 +123,7 @@
                             <x-form.select name="ruang" wire:model.live="ruang"><option value="">Pilih ruang</option>@foreach($daftarRuang as $r)<option value="{{ $r->id }}">{{ $r->nama }}{{ $r->kapasitas ? ' (kapasitas '.$r->kapasitas.')' : '' }}{{ isset($terpakai[$r->id]) ? ', terpakai '.$terpakai[$r->id] : '' }}</option>@endforeach</x-form.select>
                         </x-kunjungan.isian>
                         @php $dipilih = $daftarRuang->firstWhere('id', $ruang); @endphp
-                        @if($dipilih?->kapasitas && $dipilih->kapasitas < $k->jumlah_rencana)<p class="text-[13px] text-amber-900">Rombongan melebihi kapasitas ruang ini.</p>@endif
+                        @if($dipilih?->kapasitas && $dipilih->kapasitas < $k->jumlah_rencana)<x-ui.alert type="warning">Rombongan melebihi kapasitas ruang ini.</x-ui.alert>@endif
                         <x-form.button wire:click="tetapkanJadwal" loading-target="tetapkanJadwal">Tetapkan dan kirim undangan</x-form.button>
                     @else
                         <x-form.button variant="secondary" wire:click="usulkanJadwal" loading-target="usulkanJadwal">Simpan usulan</x-form.button>
@@ -139,10 +135,9 @@
                 <x-kunjungan.panel judul="Laporan hasil kunjungan">
                     <x-kunjungan.isian label="Ringkasan hasil" name="ringkasan"><x-form.textarea name="ringkasan" wire:model="ringkasan" rows="5" maxlength="5000" /></x-kunjungan.isian>
                     <x-kunjungan.isian label="Peserta (opsional)" name="peserta"><x-form.textarea name="peserta" wire:model="peserta" rows="2" maxlength="3000" /></x-kunjungan.isian>
-                    <x-kunjungan.isian label="Dokumentasi (opsional)" name="dokumentasi" hint="PDF, JPG, atau PNG, maksimal 10 berkas.">
-                        <input id="dokumentasi" type="file" multiple wire:model="dokumentasi" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-[13px]">
+                    <x-kunjungan.berkas label="Dokumentasi (opsional)" name="dokumentasi" hint="PDF, JPG, atau PNG, maksimal 10 berkas." multiple>
                         @error('dokumentasi.*')<p role="alert" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
-                    </x-kunjungan.isian>
+                    </x-kunjungan.berkas>
                     @foreach($tindak_lanjut as $i => $t)
                         <fieldset wire:key="tl-{{ $i }}" class="border border-slate-200 rounded-xl p-4 space-y-3">
                             <legend class="px-1 text-[13px] font-medium text-slate-700">Tindak lanjut {{ $i + 1 }}</legend>
@@ -168,9 +163,9 @@
                     @foreach($laporan->tindakLanjut as $t)
                         <div wire:key="tlj-{{ $t->id }}" class="flex flex-wrap items-start justify-between gap-3 border-t border-slate-100 pt-3">
                             <div class="min-w-0"><p class="text-[13px] text-slate-900">{{ $t->uraian }}</p><p class="text-[12px] text-slate-600">{{ $t->unitKerja->nama }}, tenggat {{ $t->tenggat->locale('id')->isoFormat('D MMM Y') }}</p></div>
-                            @if($t->status === 'TUNTAS')<span class="text-[12px] font-semibold text-emerald-800">Tuntas</span>
-                            @elseif($bisaLapor || in_array($t->unit_kerja_id, $unitAdmin, true))<x-form.button size="sm" variant="secondary" wire:click="tuntaskan('{{ $t->id }}')">Tandai tuntas</x-form.button>
-                            @else<span class="text-[12px] font-semibold text-amber-900">Terbuka</span>@endif
+                            @if($t->status === 'TUNTAS')<x-kunjungan.lencana nada="sukses">Tuntas</x-kunjungan.lencana>
+                            @elseif($bisaLapor || in_array($t->unit_kerja_id, $unitAdmin, true))<x-form.button size="sm" variant="secondary" wire:click="tuntaskan('{{ $t->id }}')" wire:confirm="Tandai tindak lanjut ini tuntas?">Tandai tuntas</x-form.button>
+                            @else<x-kunjungan.lencana nada="tunggu">Belum tuntas</x-kunjungan.lencana>@endif
                         </div>
                     @endforeach
                 </x-kunjungan.panel>
@@ -182,7 +177,7 @@
                     <div wire:key="b-{{ $b->id }}" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                         <div class="min-w-0"><p class="text-[13px] font-medium text-slate-900 break-all">{{ $b->nama_asli }}</p><p class="text-[12px] text-slate-600">{{ $b->jenis === 'surat' ? 'Surat permohonan' : 'Dokumentasi' }}, {{ number_format(ceil($b->ukuran / 1024), 0, ',', '.') }} KB</p></div>
                         @if($b->status_pindai === \App\Models\Kunjungan\BerkasKunjungan::BERSIH)<x-form.button size="sm" variant="secondary" wire:click="unduh('{{ $b->id }}')">Unduh</x-form.button>
-                        @else<span class="text-[12px] font-semibold {{ $b->status_pindai === \App\Models\Kunjungan\BerkasKunjungan::MENUNGGU ? 'text-amber-900' : 'text-rose-700' }}">{{ [\App\Models\Kunjungan\BerkasKunjungan::MENUNGGU => 'Sedang dipindai', \App\Models\Kunjungan\BerkasKunjungan::TERINFEKSI => 'Diblokir: terdeteksi malware'][$b->status_pindai] ?? 'Pemindaian gagal' }}</span>@endif
+                        @else<x-kunjungan.lencana :nada="$b->status_pindai === \App\Models\Kunjungan\BerkasKunjungan::MENUNGGU ? 'tunggu' : 'bahaya'">{{ [\App\Models\Kunjungan\BerkasKunjungan::MENUNGGU => 'Sedang dipindai', \App\Models\Kunjungan\BerkasKunjungan::TERINFEKSI => 'Diblokir: terdeteksi malware'][$b->status_pindai] ?? 'Pemindaian gagal' }}</x-kunjungan.lencana>@endif
                     </div>
                 @endforeach
             </x-kunjungan.panel>
@@ -194,8 +189,8 @@
                             <p class="text-[13px] font-semibold text-slate-900">{{ $d->pengirim->nama_lengkap }}</p>
                             <p class="text-[12px] text-slate-600">{{ $d->jabatan_pengirim }}, {{ $wib($d->dikirim_pada) }}{{ $d->sifat !== 'biasa' ? ', '.$d->sifat : '' }}{{ $d->batas_waktu ? ', batas '.$d->batas_waktu->locale('id')->isoFormat('D MMM Y') : '' }}</p>
                             <p class="text-[13px] text-slate-800 whitespace-pre-line mt-1.5">{{ $d->instruksi }}</p>
-                            <ul class="mt-2 space-y-1 text-[12.5px] text-slate-700">
-                                @foreach($d->penerima as $p)<li>{{ $p->unitKerja->nama }} ({{ $p->sebagai }}): {{ $statusPenerima[$p->status] }}{{ $p->alasan ? '. '.$p->alasan : '' }}</li>@endforeach
+                            <ul class="mt-2.5 space-y-2 text-[13px] text-slate-800">
+                                @foreach($d->penerima as $p)<li class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><span>{{ $p->unitKerja->nama }} ({{ $p->sebagai }})</span><x-kunjungan.tanggapan :status="$p->status" />@if($p->alasan)<span class="basis-full text-[12px] text-slate-600">{{ $p->alasan }}</span>@endif</li>@endforeach
                             </ul>
                         </article>
                     @endforeach
@@ -204,12 +199,15 @@
         </div>
 
         <aside class="space-y-5 min-w-0">
+            @if(! in_array($k->status, \App\Models\Kunjungan\Kunjungan::STATUS_AKHIR, true))
+                <x-kunjungan.panel judul="Tahap"><x-kunjungan.langkah :status="$k->status" /></x-kunjungan.panel>
+            @endif
             @if($k->jadwalAktif)
                 <x-kunjungan.panel judul="Jadwal">
                     <div class="text-[13px] text-slate-800"><p class="font-semibold">{{ $wib($k->jadwalAktif->mulai, 'dddd, D MMMM Y') }}</p><p>{{ $wib($k->jadwalAktif->mulai, 'HH.mm') }} sampai {{ $wib($k->jadwalAktif->selesai, 'HH.mm') }} WIB</p><p>{{ $k->jadwalAktif->ruang->nama }}</p></div>
                     @if($hak['ubahJadwal'])
                         <x-kunjungan.isian label="Alasan perubahan" name="alasan"><x-form.textarea name="alasan" wire:model="alasan" rows="2" maxlength="1000" /></x-kunjungan.isian>
-                        <x-form.button size="sm" variant="secondary" wire:click="ubahJadwal" wire:confirm="Cabut jadwal ini? Kode QR yang sudah dikirim tidak berlaku lagi.">Ubah jadwal</x-form.button>
+                        <x-form.button size="sm" variant="secondary" wire:click="ubahJadwal" wire:confirm="Cabut jadwal ini? Kode QR yang sudah dikirim tidak berlaku lagi." loading-target="ubahJadwal">Ubah jadwal</x-form.button>
                     @endif
                 </x-kunjungan.panel>
             @endif

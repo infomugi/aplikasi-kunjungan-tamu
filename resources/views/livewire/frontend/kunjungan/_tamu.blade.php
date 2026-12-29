@@ -10,6 +10,6 @@
     <x-kunjungan.isian label="Provinsi (opsional)" name="provinsi"><x-form.input name="provinsi" wire:model="provinsi" maxlength="100" /></x-kunjungan.isian>
     <x-kunjungan.isian label="Nama penanggung jawab" name="nama"><x-form.input name="nama" wire:model="nama" maxlength="150" autocomplete="name" /></x-kunjungan.isian>
     <x-kunjungan.isian label="Jabatan (opsional)" name="jabatan"><x-form.input name="jabatan" wire:model="jabatan" maxlength="150" /></x-kunjungan.isian>
-    <x-kunjungan.isian label="Nomor WhatsApp" name="telepon"><x-form.input name="telepon" type="tel" wire:model="telepon" maxlength="20" autocomplete="tel" placeholder="08..." /></x-kunjungan.isian>
+    <x-kunjungan.isian label="Nomor WhatsApp" name="telepon" :hint="$petunjukTelepon ?? null"><x-form.input name="telepon" type="tel" wire:model="telepon" maxlength="20" autocomplete="tel" placeholder="08..." /></x-kunjungan.isian>
     <x-kunjungan.isian label="Email (disarankan)" name="email" hint="Dipakai bila pesan WhatsApp gagal."><x-form.input name="email" type="email" wire:model="email" maxlength="150" autocomplete="email" /></x-kunjungan.isian>
 </div>

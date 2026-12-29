@@ -15,4 +15,5 @@
         @if($keterangan)<p class="text-[14px] text-slate-600 mt-1">{{ $keterangan }}</p>@endif
         <div class="mt-6 space-y-5">{{ $slot }}</div>
     </main>
+    <footer class="max-w-2xl mx-auto px-4 pb-8 text-[12.5px] text-slate-600">Sekretariat Daerah Kabupaten Bandung. Petugas? <a href="{{ route('login') }}" class="font-semibold text-slate-900 underline underline-offset-4">Masuk ke panel</a></footer>
 </div>

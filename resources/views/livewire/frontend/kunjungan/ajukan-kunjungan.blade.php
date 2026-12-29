@@ -1,23 +1,28 @@
-<x-kunjungan.publik judul="Ajukan kunjungan" keterangan="Isi data berikut. Nomor kunjungan terbit setelah permohonan terkirim. Pastikan nomor WhatsApp benar, karena dipakai untuk melacak permohonan.">
+<x-kunjungan.publik judul="Ajukan kunjungan" keterangan="Isi data berikut. Nomor kunjungan terbit setelah permohonan terkirim.">
     <x-kunjungan.pesan />
-    @php $kartu = 'bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4'; @endphp
 
     {{-- wire:key wajib: tanpa kunci, isian langkah berikutnya memakai ulang elemen langkah sebelumnya beserta wire:model-nya. --}}
     @if($langkah === 'isi')
         <form wire:key="langkah-ajukan" wire:submit="ajukan" class="space-y-5" novalidate>
-            <section class="{{ $kartu }}"><h2 class="font-semibold text-slate-900">Instansi dan kontak</h2>@include('livewire.frontend.kunjungan._tamu')</section>
-            <section class="{{ $kartu }}"><h2 class="font-semibold text-slate-900">Rencana kunjungan</h2>@include('livewire.frontend.kunjungan._isi') @include('livewire.frontend.kunjungan._jadwal') @include('livewire.frontend.kunjungan._surat')</section>
-            <section class="{{ $kartu }}">
+            <x-kunjungan.panel judul="Instansi dan kontak">@include('livewire.frontend.kunjungan._tamu', ['petunjukTelepon' => 'Pastikan benar, karena dipakai untuk melacak permohonan.'])</x-kunjungan.panel>
+            <x-kunjungan.panel judul="Rencana kunjungan">@include('livewire.frontend.kunjungan._isi') @include('livewire.frontend.kunjungan._jadwal') @include('livewire.frontend.kunjungan._surat')</x-kunjungan.panel>
+            <x-kunjungan.panel judul="Persetujuan">
                 @include('livewire.frontend.kunjungan._setuju', ['teks' => 'Saya setuju data kontak ini dipakai untuk memproses kunjungan. Data kontak dihapus '.config('kunjungan.simpan_kontak_bulan').' bulan setelah kunjungan berakhir.'])
-                @if($errors->any())<p role="alert" class="text-[13px] text-rose-700">Beberapa isian perlu diperbaiki. Periksa keterangan di bawah tiap isian.</p>@endif
-                <x-form.button type="submit" size="lg" class="w-full justify-center" loading-target="ajukan">Ajukan kunjungan</x-form.button>
-            </section>
+                @if($errors->any())<p role="alert" class="text-[13px] text-rose-700">Ada {{ count($errors->keys()) }} isian yang perlu diperbaiki.</p>@endif
+                <x-form.button type="submit" size="lg" class="w-full justify-center" loading-target="ajukan,surat">Ajukan kunjungan</x-form.button>
+            </x-kunjungan.panel>
         </form>
     @else
-        <div class="{{ $kartu }} text-center" role="status">
-            <p class="text-[14px] text-slate-700">Permohonan Anda sudah kami terima. Simpan nomor ini:</p>
-            <p class="text-2xl font-bold text-slate-900 tracking-tight">{{ $nomor }}</p>
-            <a href="{{ route('kunjungan.lacak') }}" class="inline-block font-semibold text-[14px] text-slate-900 underline underline-offset-4">Lacak permohonan</a>
-        </div>
+        <x-kunjungan.panel wire:key="langkah-selesai" judul="Permohonan terkirim" keterangan="Simpan nomor ini untuk melacak permohonan." role="status">
+            <div x-data="{ tersalin: false }" class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <p class="text-2xl font-bold text-slate-900 tracking-tight">{{ $nomor }}</p>
+                <x-form.button size="sm" variant="secondary" x-show="window.isSecureContext" x-on:click="navigator.clipboard.writeText('{{ $nomor }}').then(() => tersalin = true)"><span x-text="tersalin ? 'Tersalin' : 'Salin nomor'">Salin nomor</span></x-form.button>
+            </div>
+            <div>
+                <h3 class="text-[13px] font-semibold text-slate-900 mb-2">Tahap berikutnya</h3>
+                <x-kunjungan.langkah status="DIAJUKAN" />
+            </div>
+            <x-form.button :href="route('kunjungan.lacak', ['nomor' => $nomor])" class="w-full justify-center">Lacak permohonan</x-form.button>
+        </x-kunjungan.panel>
     @endif
 </x-kunjungan.publik>

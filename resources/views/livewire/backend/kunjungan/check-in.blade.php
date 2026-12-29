@@ -7,7 +7,7 @@
             <div wire:ignore data-pemindai class="space-y-3">
                 <video data-video class="hidden w-full aspect-square object-cover rounded-xl bg-slate-900" muted playsinline></video>
                 <p data-pesan role="status" class="text-[13px] text-slate-700">Kamera belum aktif.</p>
-                <button type="button" data-tombol class="w-full px-4 py-2.5 rounded-xl bg-slate-900 text-white text-[13.5px] font-semibold cursor-pointer">Buka kamera</button>
+                <x-form.button data-tombol class="w-full">Buka kamera</x-form.button>
             </div>
         </x-kunjungan.panel>
 
@@ -31,11 +31,11 @@
                             <x-table.tr wire:key="j-{{ $j->id }}">
                                 <x-table.td><p class="text-[13px] font-semibold text-slate-900">{{ $j->kunjungan->instansi?->nama }}</p><p class="text-[12px] text-slate-600">{{ $j->kunjungan->nomor }}, {{ $j->kunjungan->kontak->first()?->nama }}</p></x-table.td>
                                 <x-table.td><span class="whitespace-nowrap">{{ $j->mulai->timezone('Asia/Jakarta')->format('H.i') }} - {{ $j->selesai->timezone('Asia/Jakarta')->format('H.i') }}</span><p class="text-[12px] text-slate-600">{{ $j->ruang->nama }}</p>
-                                    @if($j->kehadiran)<p class="text-[12px] font-semibold {{ $terlewat ? 'text-rose-700' : 'text-emerald-800' }}">Masuk {{ $j->kehadiran->masuk->timezone('Asia/Jakarta')->locale('id')->isoFormat($terlewat ? 'D MMM, HH.mm' : 'HH.mm') }}</p>@endif</x-table.td>
+                                    @if($j->kehadiran)<x-kunjungan.lencana class="mt-1" :nada="$terlewat ? 'bahaya' : 'sukses'">Masuk {{ $j->kehadiran->masuk->timezone('Asia/Jakarta')->locale('id')->isoFormat($terlewat ? 'D MMM, HH.mm' : 'HH.mm') }}</x-kunjungan.lencana>@endif</x-table.td>
                                 <x-table.td align="right">
                                     @if($j->kehadiran)
                                         @if($terlewat)<div class="mb-2"><x-form.input size="sm" name="alasan-{{ $j->id }}" wire:model="alasan" placeholder="Alasan terlambat check-out" aria-label="Alasan terlambat check-out" /></div>@endif
-                                        <x-form.button size="sm" variant="secondary" class="whitespace-nowrap" wire:click="checkOut('{{ $j->kunjungan_id }}')">Check-out</x-form.button>
+                                        <x-form.button size="sm" variant="secondary" class="whitespace-nowrap" wire:click="checkOut('{{ $j->kunjungan_id }}')" :loading-target="'checkOut(\''.$j->kunjungan_id.'\')'">Check-out</x-form.button>
                                     @else
                                         <div class="flex flex-wrap justify-end gap-1.5">
                                             <x-form.button size="sm" class="whitespace-nowrap" wire:click="pilih('{{ $j->id }}')">Check-in</x-form.button>

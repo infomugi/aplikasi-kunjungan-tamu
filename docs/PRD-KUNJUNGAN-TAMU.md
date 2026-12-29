@@ -367,3 +367,14 @@ Persiapan server sebelum rilis:
 | K-07 | Berapa lama kontak dan arsip disimpan? | Kontak 1 tahun; arsip sesuai jadwal retensi | Bagian Hukum dan pengelola arsip |
 
 K-01 memengaruhi `kunjungan_penugasan` dan `KunjunganPolicy`. K-05 memengaruhi F-15. Tahap 0 dapat dimulai lebih dulu bila Setda setuju, karena sebagian besar isinya tidak bergantung pada jawaban tersebut.
+
+### Konsistensi tampilan
+
+Komponen bersama ada di `resources/views/components/kunjungan/`. Pakai komponen ini untuk layar baru, jangan menulis ulang gayanya:
+
+- `lencana`, `status`, `tanggapan`: semua lencana status.
+- `isian`, `centang`, `berkas`: isian formulir. Isian yang salah diberi garis merah dan fokus berpindah ke isian pertama yang salah (lihat `MenanganiAlurKunjungan::exception`).
+- `pesan` dan `x-ui.alert`: pesan hasil tindakan dan peringatan.
+- `identitas`, `saringan`, `langkah`: kolom kunjungan di tabel, saringan cepat, dan tahap kunjungan untuk tamu maupun petugas.
+
+Judul halaman memakai huruf besar tiap kata. Judul kartu, kolom, tombol, dan dialog memakai huruf besar di awal saja.
