@@ -56,6 +56,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
+            // Setelah menunggu kunci baris, pembacaan harus melihat data terbaru (bentrok ruang).
+            'isolation_level' => 'READ COMMITTED',
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
@@ -76,6 +78,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
+            // Setelah menunggu kunci baris, pembacaan harus melihat data terbaru (bentrok ruang).
+            'isolation_level' => 'READ COMMITTED',
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),

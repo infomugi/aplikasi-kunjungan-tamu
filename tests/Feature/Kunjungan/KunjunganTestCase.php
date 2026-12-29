@@ -64,7 +64,7 @@ abstract class KunjunganTestCase extends TestCase
         return $disposisi;
     }
 
-    /** Permohonan lewat layanan (setelah OTP), dengan usulan jadwal WIB. */
+    /** Permohonan lewat layanan, dengan usulan jadwal WIB. */
     protected function permohonan(CarbonImmutable $mulai): Kunjungan
     {
         return app(PermohonanService::class)->ajukan([

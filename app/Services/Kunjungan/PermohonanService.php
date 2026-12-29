@@ -30,8 +30,6 @@ class PermohonanService
     ) {}
 
     /**
-     * Dipanggil setelah OTP benar.
-     *
      * @param  array{instansi: array, kontak: array, topik: string, tujuan: string, jumlah: int}  $data
      * @param  array<int, array{0: CarbonImmutable, 1: CarbonImmutable}>  $usulan
      */
@@ -69,7 +67,7 @@ class PermohonanService
         });
     }
 
-    /** Dipanggil setelah tamu lolos OTP di halaman lacak. */
+    /** Dipanggil setelah tamu membuka kunjungannya di halaman lacak. */
     public function perbaiki(Kunjungan $kunjungan, array $data, array $usulan, ?UploadedFile $surat): void
     {
         $this->periksaUsulan($usulan);
@@ -176,9 +174,11 @@ class PermohonanService
     private function nomorBaru(): string
     {
         $tahun = now(KalenderKerja::ZONA)->year;
-        DB::table('kunjungan_penomoran')->insertOrIgnore(['tahun' => $tahun, 'terakhir' => 0]);
-        $terakhir = (int) DB::table('kunjungan_penomoran')->where('tahun', $tahun)->lockForUpdate()->value('terakhir') + 1;
-        DB::table('kunjungan_penomoran')->where('tahun', $tahun)->update(['terakhir' => $terakhir]);
+        // Satu perintah, supaya permohonan yang masuk bersamaan mengantre dan tidak saling mengunci.
+        DB::table('kunjungan_penomoran')->upsert(
+            [['tahun' => $tahun, 'terakhir' => 1]], ['tahun'], ['terakhir' => DB::raw('kunjungan_penomoran.terakhir + 1')],
+        );
+        $terakhir = (int) DB::table('kunjungan_penomoran')->where('tahun', $tahun)->value('terakhir');
 
         return sprintf('KJ-%d-%06d', $tahun, $terakhir);
     }
@@ -192,11 +192,9 @@ class PermohonanService
     }
 
     /**
-     * Diperiksa juga sebelum OTP dikirim, supaya kode tidak terpakai untuk jadwal yang pasti ditolak.
-     *
      * @param  array<int, array{0: CarbonImmutable, 1: CarbonImmutable}>  $usulan
      */
-    public function periksaUsulan(array $usulan): void
+    private function periksaUsulan(array $usulan): void
     {
         $batas = $this->kalender->batas('pengajuan');
         $paling = $this->kalender->tambah(now(), $batas)->startOfDay();

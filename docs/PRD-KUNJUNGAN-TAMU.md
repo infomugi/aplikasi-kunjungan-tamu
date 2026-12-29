@@ -11,7 +11,7 @@ Dokumen ini menyatukan [PRD Kunjungan Tamu dan Disposisi Setda](https://claude.a
 
 Aplikasi mencatat kunjungan tamu dari luar Pemkab Bandung ke Sekretariat Daerah, lalu meneruskannya ke OPD lewat disposisi digital. Satu nomor kunjungan dipakai sejak permohonan sampai tindak lanjut selesai.
 
-Starterkit sudah menyediakan kerangka panel admin, login, komponen UI, unggah berkas, antrean, WhatsApp, serta ekspor PDF. Yang harus dibangun baru: unit kerja, peran per unit, status kunjungan, disposisi ke OPD, jadwal ruang, OTP, QR, dan 2FA.
+Starterkit sudah menyediakan kerangka panel admin, login, komponen UI, unggah berkas, antrean, WhatsApp, serta ekspor PDF. Yang harus dibangun baru: unit kerja, peran per unit, status kunjungan, disposisi ke OPD, jadwal ruang, QR, dan 2FA.
 
 Modul **Laporan Warga** paling mirip dan layak dijadikan contoh. Tabelnya tidak dipakai ulang, karena disposisinya ditujukan ke orang, sedangkan PRD mewajibkan disposisi ke unit kerja.
 
@@ -46,7 +46,7 @@ Tingkat **Wajib** berarti harus selesai sebelum data tamu asli dimasukkan.
 | B-07 | Middleware `peran` tidak didaftarkan sebagai middleware persisten Livewire | Permintaan Livewire lanjutan tidak otomatis diperiksa ulang | Otorisasi di `boot()` tiap komponen dan di tiap aksi, seperti `LaporanKelola` | Selesai (Tahap 0) |
 | B-08 | `izinkan_registrasi` aktif secara bawaan, dan pendaftar mendapat peran `editor-berita` | Orang luar dapat mendaftar akun panel, meski harus disetujui dulu | Matikan pendaftaran; akun pegawai dibuat admin | Selesai (Tahap 0) |
 | B-09 | Belum ada 2FA; sesi bawaan 120 menit | Tidak memenuhi syarat akun pegawai | Tambah TOTP; `SESSION_LIFETIME=30`; `SESSION_SECURE_COOKIE=true` | Selesai (Tahap 0) |
-| B-10 | `trustProxies(at: '*')` | Alamat IP dapat dipalsukan, sehingga batas OTP per IP lemah | Batasi ke alamat proxy yang dipakai; batasi juga per nomor | Selesai (Tahap 0) |
+| B-10 | `trustProxies(at: '*')` | Alamat IP dapat dipalsukan, sehingga batas percobaan per IP lemah | Batasi ke alamat proxy yang dipakai; batasi juga per nomor | Selesai (Tahap 0) |
 | B-11 | `SecurityHeaders` mengirim `camera=()` | Pemindai QR tidak dapat membuka kamera | `camera=(self)` khusus halaman check-in, dibuka dengan muat penuh tanpa `wire:navigate` | Selesai (Tahap 3) |
 | B-12 | WhatsApp memakai Evolution API, bukan WhatsApp Business API resmi | Akun dan ketersediaannya berbeda dari asumsi PRD | Antarmuka `KanalNotifikasi`; penyedia dipilih setelah keputusan K-05 | Antarmuka selesai; penyedia menunggu K-05 |
 | B-13 | Belum ada pengiriman email di `app/`; `MAIL_MAILER=log` | Cadangan email belum tersedia | `KanalEmail` mengirim teks biasa; SMTP Pemkab diisi di server | Kode selesai; SMTP menunggu server |
@@ -64,7 +64,7 @@ Hal berikut belum diatur PRD. Kolom terakhir adalah usulan agar pengembangan dap
 
 | No | Celah | Usulan |
 | --- | --- | --- |
-| C-01 | OTP belum memiliki tabel | Tambah `kunjungan_otp` yang hanya menyimpan hash kode |
+| C-01 | OTP belum memiliki tabel | Tidak berlaku: OTP tamu ditiadakan, lihat bagian 9 |
 | C-02 | Staf pimpinan menyiapkan konsep, tetapi disposisi tidak punya status konsep | Kolom `dikirim_pada`; nilai kosong berarti konsep dan belum terlihat OPD |
 | C-03 | Pelaku perubahan ke TIDAK_HADIR belum ditentukan | Perintah terjadwal pada akhir hari jadwal; resepsionis juga dapat menandainya |
 | C-04 | Tamu yang lupa check-out tertahan di BERLANGSUNG | Daftar "belum check-out" pada akhir hari; petugas menutup dengan alasan |
@@ -75,7 +75,7 @@ Hal berikut belum diatur PRD. Kolom terakhir adalah usulan agar pengembangan dap
 
 | Peran | Kode | Dapat melakukan | Data yang terlihat |
 | --- | --- | --- | --- |
-| Tamu | tanpa akun | Mengajukan, memperbaiki, membatalkan, melacak | Permohonannya sendiri setelah OTP |
+| Tamu | tanpa akun | Mengajukan, memperbaiki, membatalkan, melacak | Permohonannya sendiri, dengan nomor kunjungan dan nomor WhatsApp |
 | Resepsionis | `resepsionis` | Mendaftarkan tamu tanpa janji, check-in, check-out | Kunjungan hari berjalan |
 | Verifikator Setda | `verifikator` | Memeriksa berkas, mengusulkan OPD, mengatur ruang | Semua kunjungan |
 | Pimpinan | `pimpinan` | Mendisposisi, mengalihkan, menolak, memantau | Semua; Asisten sesuai bidangnya |
@@ -96,7 +96,7 @@ Aturan penerapan:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> DIAJUKAN: OTP benar
+    [*] --> DIAJUKAN: formulir terkirim
     [*] --> TERVERIFIKASI: tamu tanpa janji
     DIAJUKAN --> PERLU_PERBAIKAN
     PERLU_PERBAIKAN --> DIAJUKAN
@@ -148,7 +148,6 @@ Semua tabel memakai UUID, `dibuat_pada`, dan `diperbarui_pada`. Model mewarisi `
 | `kunjungan_kontak` | `kunjungan_id`, `nama`, `jabatan`, `telepon`, `email`, `telepon_hash`, `email_hash` | Telepon dan email memakai cast `encrypted`; hash memakai HMAC |
 | `kunjungan_usulan_jadwal` | `kunjungan_id`, `mulai`, `selesai`, `urutan`, `pengusul` | Maksimal dua dari tamu dan satu dari OPD |
 | `kunjungan_berkas` | `kunjungan_id`, `jenis`, `path`, `mime`, `ukuran`, `sha256`, `status_pindai` | Diunduh hanya bila lolos pemindaian |
-| `kunjungan_otp` | `tujuan_hash`, `kode_hash`, `keperluan`, `percobaan`, `kedaluwarsa_pada`, `dipakai_pada` | 6 digit, 5 menit, maksimal 5 percobaan |
 | `kunjungan_penugasan` | `pengguna_id`, `unit_kerja_id`, `jabatan`, `peran`, `mulai`, `selesai`, `mewakili_id` | Riwayat jabatan dan pelaksana harian |
 | `kunjungan_disposisi` | `kunjungan_id`, `induk_id`, `pengirim_id`, `jabatan_pengirim`, `instruksi`, `sifat`, `batas_waktu`, `dikirim_pada` | `induk_id` membentuk rantai |
 | `kunjungan_disposisi_penerima` | `disposisi_id`, `unit_kerja_id`, `sebagai`, `status`, `dibaca_pada`, `ditanggapi_pada`, `alasan` | Tepat satu koordinator pada disposisi awal |
@@ -180,7 +179,7 @@ app/
 ├── Services/Kunjungan/
 │   ├── KunjunganStateMachine.php
 │   ├── PermohonanService.php, DisposisiService.php, JadwalService.php, LaporanService.php
-│   ├── AuditKunjungan.php, BerkasKunjunganService.php, OtpTamuService.php
+│   ├── AuditKunjungan.php, BerkasKunjunganService.php
 │   ├── KalenderKerja.php, PelaksanaKunjungan.php, TokenQrService.php, RekapService.php
 │   ├── NotifikasiKunjungan.php
 │   └── Notifikasi/             KanalNotifikasi, KanalWhatsapp, KanalEmail
@@ -234,8 +233,8 @@ Kolom **Kesiapan**: *Ada pola* berarti contoh serupa tersedia. *Sebagian* berart
 
 | ID | Kebutuhan | Kriteria penerimaan | Kesiapan | Terkait |
 | --- | --- | --- | --- | --- |
-| F-01 | Formulir permohonan publik | Data instansi, tujuan, topik, rombongan, dua pilihan jadwal, surat PDF/JPG/PNG maks. 10 MB. Nomor terbit setelah OTP benar | Sebagian | B-04, B-05, C-01, C-05 |
-| F-02 | Pelacakan | Status tampil setelah nomor dan OTP benar. Catatan internal dan isi disposisi tidak pernah tampil | Baru | C-01 |
+| F-01 | Formulir permohonan publik | Data instansi, tujuan, topik, rombongan, dua pilihan jadwal, surat PDF/JPG/PNG maks. 10 MB. Nomor langsung terbit setelah formulir terkirim | Sebagian | B-04, B-05, C-01, C-05 |
+| F-02 | Pelacakan | Status tampil setelah nomor kunjungan dan nomor WhatsApp cocok. Catatan internal dan isi disposisi tidak pernah tampil | Baru | C-01 |
 | F-03 | Perbaikan dan pembatalan | Berkas diubah hanya saat PERLU_PERBAIKAN; pembatalan sebelum check-in | Baru | |
 | F-04 | Pendaftaran tanpa janji | Nama, instansi, kontak, tujuan; surat opsional | Ada pola | |
 | F-05 | Verifikasi berkas | Setujui, minta perbaikan, atau usulkan penolakan; dua terakhir wajib beralasan | Ada pola | B-16, C-06 |
@@ -258,7 +257,7 @@ Rilis 2: survei kepuasan (F-19), SSO Pemkab (F-20), API integrasi (F-21), dan ch
 ## 8. Keamanan dan operasional
 
 - **Akun pegawai:** 2FA wajib, sesi 30 menit. Batas lima kali gagal masuk sudah ada, dengan jeda 60 detik.
-- **OTP tamu:** kode disimpan sebagai hash; pengiriman dibatasi per nomor dan per IP.
+- **Akses tamu:** tanpa OTP. Pengajuan dibatasi 5 kali per jam per nomor WhatsApp dan 20 kali per IP. Pelacakan yang salah dibatasi 10 kali per nomor kunjungan dan 15 kali per IP dalam 10 menit.
 - **QR:** token dibentuk dengan HMAC dari id jadwal dan `KUNJUNGAN_HASH_KEY`; basis data hanya menyimpan hash, dan token dicabut setelah check-out. Dengan cara ini undangan dapat dikirim ulang. Akibatnya, mengganti `KUNJUNGAN_HASH_KEY` membatalkan semua undangan aktif dan pencarian kontak.
 - **Pesan keluar:** hanya nomor kunjungan, waktu, lokasi, dan tautan. Instruksi disposisi tidak dikirim lewat WhatsApp atau email.
 - **Audit:** telepon, email, dan isi instruksi disamarkan sebelum ditulis, karena admin sistem dapat membaca log.
@@ -280,7 +279,7 @@ Berita, iklan, video, marketing, dan bot WhatsApp tidak dibutuhkan alur kunjunga
 | Tahap | Isi | Selesai bila |
 | --- | --- | --- |
 | 0. Fondasi | B-01 sampai B-10 dan B-15; migrasi master, penugasan, Policy, audit | Admin OPD hanya melihat data unitnya, dan Super Admin tidak dapat membuka isi disposisi |
-| 1. Permohonan | F-01 sampai F-06, OTP | Permohonan contoh mencapai TERVERIFIKASI |
+| 1. Permohonan | F-01 sampai F-06 | Permohonan contoh mencapai TERVERIFIKASI |
 | 2. Disposisi | F-07 sampai F-10, F-15, F-18 | Permohonan contoh diterima OPD dan memiliki PIC |
 | 3. Hari kunjungan | F-11 sampai F-14, F-16, F-17 | Alur lengkap lulus uji penerimaan pengguna |
 | 4. Uji coba | Setda dan tiga OPD | Tidak ada temuan keamanan kritis atau tinggi yang terbuka |
@@ -298,8 +297,7 @@ Berita, iklan, video, marketing, dan bot WhatsApp tidak dibutuhkan alur kunjunga
 
 - Tahap 3 belum dinyatakan selesai: uji penerimaan pengguna belum dilakukan.
 - OPD yang mengembalikan disposisi tidak dapat lagi membuka kunjungan tersebut.
-- OTP dikirim langsung, bukan lewat antrean, supaya kode tidak tersimpan di tabel `jobs`. WhatsApp dicoba lebih dulu, lalu email.
-- Halaman lacak selalu memberi jawaban yang sama, baik nomor cocok maupun tidak.
+- Halaman lacak memberi pesan yang sama untuk nomor kunjungan yang tidak ada dan nomor WhatsApp yang tidak cocok.
 - Kegagalan WhatsApp yang belum tentu terkirim tidak dicoba ulang supaya pesan tidak ganda; pesannya dilanjutkan lewat email.
 - Pengingat dikirim sekali per tahap. Eskalasi ke pemberi disposisi berlaku untuk tahap tanggapan OPD dan laporan.
 - Jadwal modul bawaan (berita, video, marketing) mati kecuali `JADWAL_CMS=true`.
@@ -313,6 +311,23 @@ Berita, iklan, video, marketing, dan bot WhatsApp tidak dibutuhkan alur kunjunga
 - **Ruang:** jam yang sudah terpakai tampil saat memilih ruang.
 - **Ketepatan tanggapan OPD:** tampil di rekap untuk mengukur target 90% pada Tahap 5. Disposisi yang masih dalam batas waktu atau ditarik sebelum ditanggapi tidak dinilai.
 - **Data contoh:** `php artisan kunjungan:contoh` membuat akun dan kunjungan contoh, hanya di lingkungan lokal.
+
+### Pemeriksaan sebelum uji coba (29 Desember 2026)
+
+- **Pemesanan bersamaan:** diuji di MariaDB 11.8 dengan empat proses serentak. Dari 12 rebutan ruang, selalu tepat satu yang berhasil dan sisanya ditolak dengan pesan yang jelas. Nomor kunjungan tidak ganda, dan check-in ganda hanya tercatat sekali. MySQL 8 belum diuji.
+- **Isolasi transaksi:** koneksi `mysql` dan `mariadb` memakai `READ COMMITTED`. Dengan nilai bawaan MariaDB 11.8, petugas yang kalah cepat menerima galat 500. Jangan dikembalikan.
+- **Penomoran:** memakai satu perintah `upsert`. Cara sebelumnya membuat sebagian besar permohonan serentak gagal karena deadlock.
+- **Formulir bertahap:** tiap langkah wajib memakai `wire:key`. Tanpa itu, ketikan di langkah baru tertulis ke isian langkah sebelumnya. Hanya terlihat di browser, tidak di tes komponen.
+- **Paket PHP:** diperbarui karena `composer audit` melaporkan 70 celah, termasuk satu kritis di Livewire. Setelah pembaruan tidak ada yang tersisa. Jalankan `composer audit` lagi sebelum rilis.
+
+### OTP tamu ditiadakan (29 Desember 2026)
+
+Atas permintaan pemilik aplikasi, tamu tidak lagi memasukkan kode OTP; tabel `kunjungan_otp` dihapus. Risiko yang diterima:
+
+- Nomor WhatsApp tidak terverifikasi, jadi permohonan dan notifikasi dapat memakai nomor orang lain.
+- Siapa pun yang mengetahui nomor kunjungan dan nomor WhatsApp tamu dapat melihat, memperbaiki, atau membatalkan kunjungannya, serta membuka undangannya.
+
+2FA pegawai tidak berubah.
 
 Persiapan server sebelum rilis:
 
@@ -337,7 +352,7 @@ Persiapan server sebelum rilis:
 | 6 | Batas waktu melewati hari libur; pengingat pada hari kerja yang tepat | `KalenderKerjaTest` |
 | 7 | Super Admin, termasuk saat impersonasi, tidak dapat membaca isi disposisi | `AksesUnitTest` |
 
-`phpunit.xml` memakai SQLite di memori. Skenario 2 harus dijalankan di MySQL/MariaDB dengan dua koneksi, karena SQLite tidak membuktikan penguncian baris. Per 29 Desember 2026 berkas uji sudah ditulis tetapi PHPUnit belum dijalankan, dan skenario 2 belum diuji di MySQL/MariaDB.
+`phpunit.xml` memakai SQLite di memori. Skenario 2 harus dijalankan di MySQL/MariaDB dengan dua koneksi, karena SQLite tidak membuktikan penguncian baris. Per 29 Desember 2026 berkas uji sudah ditulis tetapi PHPUnit belum dijalankan. Skenario 2 sudah lulus di MariaDB 11.8 dengan skrip terpisah.
 
 ## 10. Keputusan yang masih terbuka
 
@@ -351,4 +366,4 @@ Persiapan server sebelum rilis:
 | K-06 | Di mana aplikasi dan datanya ditempatkan? | Server yang disetujui Pemkab | Pengelola TI Pemkab |
 | K-07 | Berapa lama kontak dan arsip disimpan? | Kontak 1 tahun; arsip sesuai jadwal retensi | Bagian Hukum dan pengelola arsip |
 
-K-01 memengaruhi `kunjungan_penugasan` dan `KunjunganPolicy`. K-05 memengaruhi OTP dan F-15. Tahap 0 dapat dimulai lebih dulu bila Setda setuju, karena sebagian besar isinya tidak bergantung pada jawaban tersebut.
+K-01 memengaruhi `kunjungan_penugasan` dan `KunjunganPolicy`. K-05 memengaruhi F-15. Tahap 0 dapat dimulai lebih dulu bila Setda setuju, karena sebagian besar isinya tidak bergantung pada jawaban tersebut.

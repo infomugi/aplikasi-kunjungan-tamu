@@ -176,7 +176,7 @@
                 </x-kunjungan.panel>
             @endif
 
-            <x-kunjungan.panel :judul="$k->topik">
+            <x-kunjungan.panel wire:key="isi-permohonan" :judul="$k->topik">
                 <p class="text-[13.5px] text-slate-800 whitespace-pre-line">{{ $k->tujuan }}</p>
                 @foreach($berkas as $b)
                     <div wire:key="b-{{ $b->id }}" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">

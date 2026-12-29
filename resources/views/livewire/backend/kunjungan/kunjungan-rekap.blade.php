@@ -39,7 +39,7 @@
                 <x-table.thead><tr>@foreach(\App\Services\Kunjungan\RekapService::KOLOM as $kolom)<x-table.th>{{ $kolom }}</x-table.th>@endforeach</tr></x-table.thead>
                 <x-table.tbody>
                     @forelse($baris as $b)
-                        <x-table.tr wire:key="b-{{ $b[0] }}">@foreach($b as $sel)<x-table.td>{{ $sel === '' ? '-' : $sel }}</x-table.td>@endforeach</x-table.tr>
+                        <x-table.tr wire:key="b-{{ $b[0] }}">@foreach($b as $sel)<x-table.td class="{{ str_contains((string) $sel, ' ') ? '' : 'whitespace-nowrap' }}">{{ $sel === '' ? '-' : $sel }}</x-table.td>@endforeach</x-table.tr>
                     @empty
                         <x-table.empty colspan="10" icon="file-text" title="Tidak ada data" description="Tidak ada kunjungan pada saringan ini." />
                     @endforelse

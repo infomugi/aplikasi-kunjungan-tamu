@@ -4,7 +4,7 @@
 
         @if($aktif)
             <p class="text-sm text-slate-600 mt-1">2FA aktif untuk akun ini. Masukkan kata sandi bila ingin menonaktifkannya, misalnya saat berganti ponsel.</p>
-            <form wire:submit="nonaktifkan" class="mt-5 space-y-4">
+            <form wire:key="form-nonaktifkan" wire:submit="nonaktifkan" class="mt-5 space-y-4">
                 <div>
                     <label for="kata_sandi" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata sandi</label>
                     <x-form.input name="kata_sandi" type="password" wire:model="kata_sandi" autocomplete="current-password" required />
@@ -19,7 +19,7 @@
             <p class="text-xs text-slate-600 text-center">Tidak bisa memindai? Ketik kunci ini:</p>
             <p class="font-mono text-sm text-slate-900 text-center break-all mt-1">{{ trim(chunk_split($rahasia, 4, ' ')) }}</p>
 
-            <form wire:submit="aktifkan" class="mt-5 space-y-4">
+            <form wire:key="form-aktifkan" wire:submit="aktifkan" class="mt-5 space-y-4">
                 <div>
                     <label for="kode" class="block text-sm font-semibold text-slate-700 mb-1.5">Kode 6 digit</label>
                     <x-form.input name="kode" wire:model="kode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required />

@@ -2,12 +2,14 @@
 
 namespace App\Livewire\Frontend\Kunjungan;
 
+use App\Exceptions\AlurKunjunganException;
 use App\Livewire\Concerns\IsianPermohonan;
 use App\Livewire\Concerns\IsianTamu;
 use App\Livewire\Concerns\MenanganiAlurKunjungan;
+use App\Models\Kunjungan\KontakTamu;
 use App\Services\Kunjungan\KalenderKerja;
-use App\Services\Kunjungan\OtpTamuService;
 use App\Services\Kunjungan\PermohonanService;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -26,43 +28,36 @@ class AjukanKunjungan extends Component
     #[Locked]
     public string $nomor = '';
 
-    public string $kode = '';
-
-    public function kirimKode(OtpTamuService $otp, PermohonanService $layanan): void
+    public function ajukan(PermohonanService $layanan): void
     {
         $this->validasi();
-
-        $terkirim = $this->jalankan(function () use ($otp, $layanan): void {
-            $layanan->periksaUsulan($this->usulan());
-            $otp->kirim($this->telepon, $this->email ?: null, 'ajukan');
-        }, 'Kode verifikasi sudah dikirim.');
-
-        if ($terkirim) {
-            $this->langkah = 'kode';
-            $this->reset('kode');
-        }
-    }
-
-    public function kembali(): void
-    {
-        $this->langkah = 'isi';
-    }
-
-    public function ajukan(OtpTamuService $otp, PermohonanService $layanan): void
-    {
-        abort_unless($this->langkah === 'kode', 409);
-        $this->validasi();
-
-        if (! $otp->periksa($this->telepon, 'ajukan', $this->kode)) {
-            $this->addError('kode', 'Kode salah atau sudah kedaluwarsa.');
-
-            return;
-        }
 
         $berhasil = $this->jalankan(function () use ($layanan): void {
+            $this->batasi();
             $this->nomor = $layanan->ajukan([...$this->dataTamu(), ...$this->isi()], $this->usulan(), $this->surat)->nomor;
         });
-        $this->langkah = $berhasil ? 'selesai' : 'isi';
+
+        if ($berhasil) {
+            $this->langkah = 'selesai';
+        }
+    }
+
+    /** Nomor WhatsApp tidak diverifikasi, jadi pengajuan beruntun dibatasi per nomor dan per alamat IP. */
+    private function batasi(): void
+    {
+        $batas = ['ajukan-nomor:'.KontakTamu::hashTelepon($this->telepon) => 5, 'ajukan-ip:'.request()->ip() => 20];
+
+        foreach ($batas as $kunci => $maks) {
+            if (RateLimiter::tooManyAttempts($kunci, $maks)) {
+                $menit = (int) ceil(RateLimiter::availableIn($kunci) / 60);
+
+                throw new AlurKunjunganException("Terlalu banyak permohonan. Coba lagi dalam {$menit} menit.");
+            }
+        }
+
+        foreach (array_keys($batas) as $kunci) {
+            RateLimiter::hit($kunci, 3600);
+        }
     }
 
     private function validasi(): void

@@ -2,17 +2,12 @@
     <x-kunjungan.pesan />
     @php $kartu = 'bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4'; $zona = \App\Services\Kunjungan\KalenderKerja::ZONA; @endphp
 
+    {{-- wire:key wajib: tanpa kunci, isian langkah berikutnya memakai ulang elemen langkah sebelumnya beserta wire:model-nya. --}}
     @if($langkah === 'cari')
-        <form wire:submit="kirimKode" class="{{ $kartu }}">
+        <form wire:key="langkah-buka" wire:submit="buka" class="{{ $kartu }}">
             <x-kunjungan.isian label="Nomor kunjungan" name="nomor"><x-form.input name="nomor" wire:model="nomor" maxlength="20" placeholder="KJ-2026-000123" /></x-kunjungan.isian>
             <x-kunjungan.isian label="Nomor WhatsApp yang didaftarkan" name="telepon"><x-form.input name="telepon" type="tel" wire:model="telepon" maxlength="20" autocomplete="tel" /></x-kunjungan.isian>
-            <x-form.button type="submit" size="lg" class="w-full justify-center" loading-target="kirimKode">Kirim kode verifikasi</x-form.button>
-        </form>
-    @elseif($langkah === 'kode')
-        <form wire:submit="buka" class="{{ $kartu }}">
-            <x-kunjungan.isian label="Kode verifikasi" name="kode" hint="6 digit, berlaku 5 menit."><x-form.input name="kode" size="lg" wire:model="kode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" autofocus /></x-kunjungan.isian>
             <x-form.button type="submit" size="lg" class="w-full justify-center" loading-target="buka">Lihat status</x-form.button>
-            <button type="button" wire:click="ulangi" class="text-[13.5px] text-slate-700 hover:underline cursor-pointer">Ganti nomor</button>
         </form>
     @elseif($kunjungan)
         <section class="{{ $kartu }}">
@@ -39,7 +34,7 @@
         </section>
 
         @if($kunjungan->status === 'PERLU_PERBAIKAN')
-            <form wire:submit="perbaiki" class="{{ $kartu }}" novalidate>
+            <form wire:key="langkah-perbaiki" wire:submit="perbaiki" class="{{ $kartu }}" novalidate>
                 <h2 class="font-semibold text-slate-900">Perbaiki permohonan</h2>
                 @include('livewire.frontend.kunjungan._isi') @include('livewire.frontend.kunjungan._jadwal')
                 @include('livewire.frontend.kunjungan._surat', ['label' => 'Surat pengganti (opsional)'])
@@ -48,7 +43,7 @@
         @endif
 
         @if($bisaBatal)
-            <form wire:submit="batalkan" wire:confirm="Batalkan kunjungan ini? Pembatalan tidak dapat diurungkan." class="{{ $kartu }}">
+            <form wire:key="langkah-batalkan" wire:submit="batalkan" wire:confirm="Batalkan kunjungan ini? Pembatalan tidak dapat diurungkan." class="{{ $kartu }}">
                 <h2 class="font-semibold text-slate-900">Batalkan kunjungan</h2>
                 <x-kunjungan.isian label="Alasan" name="alasan_batal"><x-form.textarea name="alasan_batal" wire:model="alasan_batal" rows="2" maxlength="500" /></x-kunjungan.isian>
                 <x-form.button type="submit" variant="danger" loading-target="batalkan">Batalkan kunjungan</x-form.button>

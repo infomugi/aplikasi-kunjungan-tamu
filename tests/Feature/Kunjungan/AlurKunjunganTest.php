@@ -2,18 +2,16 @@
 
 namespace Tests\Feature\Kunjungan;
 
-use App\Exceptions\AlurKunjunganException;
 use App\Livewire\Backend\Kunjungan\KunjunganDetail;
 use App\Livewire\Frontend\Kunjungan\AjukanKunjungan;
+use App\Livewire\Frontend\Kunjungan\LacakKunjungan;
 use App\Models\Kunjungan\Kehadiran;
 use App\Models\Kunjungan\Kunjungan;
-use App\Models\Kunjungan\OtpTamu;
 use App\Models\Kunjungan\Ruang;
 use App\Services\Kunjungan\DisposisiService;
 use App\Services\Kunjungan\JadwalService;
 use App\Services\Kunjungan\KalenderKerja;
 use App\Services\Kunjungan\LaporanService;
-use App\Services\Kunjungan\OtpTamuService;
 use App\Services\Kunjungan\PermohonanService;
 use Livewire\Livewire;
 
@@ -73,30 +71,38 @@ class AlurKunjunganTest extends KunjunganTestCase
         $this->assertSame('TERVERIFIKASI', $k->refresh()->status);
     }
 
-    public function test_nomor_tidak_terbit_tanpa_otp_yang_benar(): void
+    private function isiFormulir()
     {
-        Livewire::test(AjukanKunjungan::class)
+        return Livewire::test(AjukanKunjungan::class)
             ->set('instansi', 'DPRD Kota Uji')->set('jenis_instansi', 'legislatif')->set('nama', 'Budi')
             ->set('telepon', '081277788899')->set('email', 'tamu@uji.test')->set('setuju', true)
             ->set('topik', 'Studi tiru')->set('tujuan', 'Belajar layanan digital')->set('jumlah', 5)
             ->set('jadwal.0', ['tanggal' => '2027-01-06', 'mulai' => '09:00', 'selesai' => '11:00'])
-            ->set('surat', $this->pdf())
-            ->call('kirimKode')->assertSet('langkah', 'kode')
-            ->set('kode', 'salah')->call('ajukan')->assertHasErrors('kode')->assertSet('nomor', '');
-
-        $this->assertSame(0, Kunjungan::count());
-        $this->assertSame(1, OtpTamu::sole()->percobaan);
+            ->set('surat', $this->pdf());
     }
 
-    public function test_otp_dibatasi_per_nomor(): void
+    public function test_permohonan_langsung_terbit_dan_dibatasi_per_nomor(): void
     {
-        $otp = app(OtpTamuService::class);
-
-        foreach (range(1, 3) as $_) {
-            $otp->kirim('081277788899', 'tamu@uji.test', 'ajukan');
+        foreach (range(1, 5) as $_) {
+            $this->isiFormulir()->call('ajukan')->assertHasNoErrors()->assertSet('langkah', 'selesai');
         }
 
-        $this->expectException(AlurKunjunganException::class);
-        $otp->kirim('+62 812-7778-8899', 'tamu@uji.test', 'ajukan');
+        $this->isiFormulir()->call('ajukan')->assertSet('nomor', '')->assertSee('Terlalu banyak permohonan');
+        $this->assertSame(5, Kunjungan::count());
+    }
+
+    public function test_lacak_memerlukan_nomor_telepon_yang_cocok(): void
+    {
+        $nomor = $this->isiFormulir()->call('ajukan')->get('nomor');
+        $lacak = fn (string $telepon) => Livewire::test(LacakKunjungan::class)
+            ->set('nomor', $nomor)->set('telepon', $telepon)->call('buka');
+
+        $lacak('+62 812-7778-8899')->assertSet('langkah', 'lihat');
+
+        foreach (range(1, 10) as $_) {
+            $lacak('081200000000')->assertHasErrors('nomor')->assertSet('langkah', 'cari');
+        }
+
+        $lacak('081277788899')->assertSet('langkah', 'cari')->assertSee('Terlalu banyak percobaan');
     }
 }

@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\Kunjungan\KontakTamu;
 use App\Models\Kunjungan\Kunjungan;
-use App\Models\Kunjungan\OtpTamu;
 use App\Services\Kunjungan\AuditKunjungan;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +12,7 @@ class KunjunganAnonimkan extends Command
 {
     protected $signature = 'kunjungan:anonimkan';
 
-    protected $description = 'Hapus identitas kontak tamu setelah masa simpan dan buang OTP lama';
+    protected $description = 'Hapus identitas kontak tamu setelah masa simpan';
 
     public function handle(AuditKunjungan $audit): int
     {
@@ -30,7 +29,6 @@ class KunjunganAnonimkan extends Command
                 $jumlah++;
             });
 
-        OtpTamu::where('kedaluwarsa_pada', '<', now()->subDay())->delete();
         $this->info("{$jumlah} kontak dianonimkan.");
 
         return self::SUCCESS;
