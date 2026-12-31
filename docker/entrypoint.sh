@@ -191,6 +191,11 @@ if [ -n "$APP_URL_EFFECTIVE" ]; then
     esac
 fi
 
+# Tanpa kunci ini pengajuan dan pelacakan tamu gagal di luar local/testing.
+if [ -z "$(env_val KUNJUNGAN_HASH_KEY '')" ] && [ "$(env_val APP_ENV production)" != "local" ]; then
+    echo "PERINGATAN: KUNJUNGAN_HASH_KEY belum diisi - formulir kunjungan akan gagal. Buat dengan: openssl rand -hex 32"
+fi
+
 # Run storage link if not already linked
 php artisan storage:link || true
 
@@ -199,8 +204,8 @@ php artisan storage:link || true
 # ini optimasi dilewati padahal aplikasi sudah berjalan sebagai production.
 APP_ENV_EFFECTIVE="$(env_val APP_ENV production)"
 export APP_ENV="$APP_ENV_EFFECTIVE"
-if [ "$APP_ENV_EFFECTIVE" = "production" ]; then
-    echo "Running production optimization..."
+if [ "$APP_ENV_EFFECTIVE" = "production" ] || [ "$APP_ENV_EFFECTIVE" = "staging" ]; then
+    echo "Running $APP_ENV_EFFECTIVE optimization..."
     php artisan config:cache || true
     php artisan route:cache || true
     php artisan view:cache || true
@@ -212,6 +217,15 @@ fi
 if [ "$RUN_MIGRATIONS" = "true" ] || [ "${SQLITE_FRESH:-0}" = "1" ]; then
     echo "Running database migrations..."
     php artisan migrate --force || true
+fi
+
+# Isi awal deployment baru: peran, unit kerja, menu, dan akun admin dari ADMIN_EMAIL +
+# ADMIN_PASSWORD. Dijalankan sebelum data dummy supaya akun admin bersandi "password"
+# tidak ikut dibuat. Seeder melewati database yang sudah punya pengguna.
+if [ -n "${ADMIN_PASSWORD:-}" ]; then
+    echo "Menyiapkan isi awal dan akun admin..."
+    php artisan db:seed --force --class='Database\Seeders\AwalDeploySeeder' \
+        || echo "Isi awal gagal - periksa ADMIN_EMAIL dan ADMIN_PASSWORD (minimal 12 karakter), lalu deploy ulang."
 fi
 
 # Data dummy saat container naik (flag sama polosannya dengan RUN_MIGRATIONS).
@@ -249,7 +263,12 @@ if [ "${QUEUE_CONNECTION:-database}" = "sync" ]; then
     QUEUE_WORKER_ENABLED=false
 fi
 
-export SCHEDULER_ENABLED QUEUE_WORKER_ENABLED QUEUE_WORKERS
+# Tiga worker modul CMS (marketing dan bot WhatsApp) tidak dipakai alur kunjungan. Matikan
+# dengan CMS_WORKERS_ENABLED=false di server bermemori kecil (mis. 512 MB di Panel PSE).
+: "${CMS_WORKERS_ENABLED:=$QUEUE_WORKER_ENABLED}"
+[ "$QUEUE_WORKER_ENABLED" = "false" ] && CMS_WORKERS_ENABLED=false
+
+export SCHEDULER_ENABLED QUEUE_WORKER_ENABLED QUEUE_WORKERS CMS_WORKERS_ENABLED
 echo "Scheduler: $SCHEDULER_ENABLED | Queue worker: $QUEUE_WORKER_ENABLED (procs: $QUEUE_WORKERS)"
 
 # Execute supervisor to manage Nginx & PHP-FPM
