@@ -7,7 +7,7 @@ return [
     'tautan_menit' => 5,
 
     // clamav = wajib lolos ClamAV sebelum bisa diunduh.
-    // lewati = tanpa pemindaian; hanya berlaku di environment local/testing.
+    // lewati = tanpa pemindaian; hanya berlaku di environment local/testing/staging.
     'pemindai' => env('KUNJUNGAN_PEMINDAI', 'clamav'),
     'clamav_alamat' => env('CLAMAV_ALAMAT', 'tcp://127.0.0.1:3310'),
 

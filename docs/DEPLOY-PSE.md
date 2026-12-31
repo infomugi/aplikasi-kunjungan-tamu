@@ -31,6 +31,7 @@ ADMIN_PASSWORD=
 RUN_MIGRATIONS=true
 CMS_WORKERS_ENABLED=false
 WAJIB_2FA=true
+KUNJUNGAN_PEMINDAI=lewati
 FILESYSTEM_DISK=public
 MAIL_MAILER=log
 ```
@@ -56,7 +57,7 @@ MAIL_MAILER=log
 ## 4. Batasan staging Panel PSE
 
 - **Berkas unggahan hilang saat deploy ulang.** Panel PSE hanya menyediakan volume untuk database, tidak untuk aplikasi. Data kunjungan tetap ada, tetapi surat dan lampirannya tidak.
-- **Lampiran tamu belum bisa diunduh tanpa ClamAV.** Di luar lokal, setiap berkas wajib lolos pemindaian. Isi `CLAMAV_ALAMAT=tcp://HOST:3310` bila ada server ClamAV yang terjangkau.
+- **Lampiran tidak dipindai virus.** `KUNJUNGAN_PEMINDAI=lewati` berlaku di staging, jadi pakai dokumen contoh saja. Di `production` nilai ini diabaikan dan ClamAV wajib ada (`CLAMAV_ALAMAT=tcp://HOST:3310`).
 - **Pemindai QR butuh HTTPS.** Browser menolak kamera di `http://IP:port`. Check-in lewat daftar tetap bisa.
 - **Memori 512 MB.** Karena itu worker CMS dimatikan dengan `CMS_WORKERS_ENABLED=false`.
 - Fitur deploy ini untuk percobaan. Jangan memakai data tamu yang sebenarnya.

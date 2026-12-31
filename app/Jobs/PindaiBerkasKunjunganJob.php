@@ -35,7 +35,7 @@ class PindaiBerkasKunjunganJob implements ShouldQueue
 
         $disk = Storage::disk(config('kunjungan.disk'));
 
-        if (config('kunjungan.pemindai') === 'lewati' && app()->environment('local', 'testing')) {
+        if (config('kunjungan.pemindai') === 'lewati' && app()->environment('local', 'testing', 'staging')) {
             $bersih = true;
         } else {
             $aliran = $disk->readStream($berkas->path)
